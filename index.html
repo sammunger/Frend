@@ -40,6 +40,11 @@ button{cursor:pointer}
 .btn.quiet{border-color:transparent;background:transparent;color:var(--soft)}
 .btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
 .muted{color:var(--soft)}
+.in-t,.search{-webkit-appearance:none;appearance:none}
+select.in-t{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2369635b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:12px 8px;padding-right:38px}
+input[type=date].in-t{display:block;min-width:0;width:100%;text-align:start;line-height:1.4}
+input[type=date]::-webkit-date-and-time-value{text-align:start;min-height:1.4em}
+.row.fill>.btn{flex:1 1 auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -81,7 +86,8 @@ section{margin-top:28px}
 .think .spark{margin:0 0 18px;padding:12px 16px;background:rgba(255,255,255,.12);border-radius:18px;max-width:30em}
 .think .btn{border-color:rgba(243,239,233,.5);background:transparent;color:#f3efe9}
 .think .btn.pri{background:var(--coral);color:var(--on-coral);border-color:var(--coral)}
-.think .btn.quiet{border-color:transparent;color:#bfd6d6;padding-inline:10px}
+.think .btn.quiet{border-color:transparent;color:#bfd6d6;padding-inline:8px;font-size:16px}
+.think .row.sec{margin-top:6px;gap:0;justify-content:space-between;flex-wrap:nowrap}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .empty{padding:14px 0 6px}
 .empty h3{font-size:34px;margin-bottom:8px}
@@ -149,24 +155,28 @@ section{margin-top:28px}
     <div class="sec-h"><h2>Coming up</h2><button id="icsBtn" class="btn quiet k" hidden>Add to calendar</button></div>
     <ul id="bdays" class="list"></ul>
   </section>
-  <div class="foot-links"><button class="why" data-act="travel">Travel</button><button class="why" data-act="about">Why Frend?</button><button class="why" data-act="data">Your data</button></div>
+  <div class="foot-links"><button class="why" data-act="about">Why Frend?</button><button class="why" data-act="data">Your data</button></div>
   <p id="sync" class="muted" style="font-size:14px;margin:4px 0 0;text-align:center"></p>
 </div>
 
 <style>
 .search{width:100%;min-height:46px;padding:10px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-size:16px;margin:4px 0 12px}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:999px;padding:4px;margin:0 0 16px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-radius:999px;padding:4px;margin:0 0 16px}
 .seg button{min-height:42px;border:0;border-radius:999px;background:none;font-weight:800;color:var(--soft)}
 .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .stack-av{display:flex;flex:none}
 .stack-av .av{width:30px;height:30px;font-size:13px;margin-inline-start:-8px;border:2px solid var(--card)}
 .stack-av .av:first-child{margin-inline-start:0}
 .tip{font-size:15px;color:var(--soft);margin:12px 4px 0}
+.vh{font-size:22px;margin:28px 0 10px}
+.panel{background:var(--card);border-radius:24px;padding:16px}
+.panel .in-t,.panel .chip{background:var(--bg)}
+.dates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .tag{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px;background:var(--sun);color:#3a2a00;margin-inline-start:6px;vertical-align:2px}
 </style>
 <div id="friends" hidden>
   <section style="margin-top:22px">
-    <div class="seg" role="group" aria-label="Show"><button data-fv="people" aria-pressed="true">People</button><button data-fv="circles" aria-pressed="false">Circles</button></div>
+    <div class="seg" role="group" aria-label="Show"><button data-fv="people" aria-pressed="true">People</button><button data-fv="circles" aria-pressed="false">Circles</button><button data-fv="travel" aria-pressed="false">Travel</button></div>
     <div id="peopleView">
       <div class="sec-h"><h2>Your people</h2><span id="count" class="muted" style="font-weight:700;font-size:15px"></span></div>
       <input id="q" class="search" type="search" placeholder="Search by name" aria-label="Search friends">
@@ -176,6 +186,36 @@ section{margin-top:28px}
       <div class="sec-h"><h2>Circles</h2><button class="btn sm" data-act="newCircle">New circle</button></div>
       <ul id="clist" class="list"></ul>
       <p class="tip">Circles are groups of friends, like uni mates or your church crew. Frend makes one automatically when two or more friends share where they live or how you know them, and you can make your own too. Getting people together helps them become better friends with each other.</p>
+    </div>
+    <div id="travelView" hidden>
+      <div class="sec-h"><h2>Travel</h2></div>
+      <p class="muted" style="margin:0 0 4px">Heading somewhere your friends live? Add the trip and Frend will remind you who is there, before you go and while you are in town.</p>
+      <h3 class="vh">Your trips</h3>
+      <ul id="tripList" class="list"></ul>
+      <h3 class="vh">Add a trip</h3>
+      <div class="panel">
+        <div id="placeChips" class="chips"></div>
+        <div class="f"><span>Where to</span><div class="pp"><input id="tpPlace" class="in-t" maxlength="60" placeholder="Start typing a town or city" autocomplete="off" autocapitalize="words" aria-label="Where to"><div class="pp-list" hidden></div></div><small class="pp-ok" id="tpPlaceOk"></small></div>
+        <div class="dates">
+          <label class="f"><span>From</span><input type="date" id="tpStart" class="in-t"></label>
+          <label class="f"><span>To</span><input type="date" id="tpEnd" class="in-t"></label>
+        </div>
+        <button type="button" class="btn pri" id="tpAdd">Add trip</button>
+      </div>
+      <div id="fixBox" hidden>
+        <h3 class="vh">Places to check</h3>
+        <p class="muted" style="margin:0 0 8px;font-size:15px">Frend could not find these places. Tap a friend to pick their town from the list.</p>
+        <ul id="fixList" class="list"></ul>
+      </div>
+      <div id="autoBox">
+        <h3 class="vh">Notice when I am travelling</h3>
+        <div class="panel">
+          <p class="muted" style="margin:0 0 12px;font-size:15px">Each time you open Frend away from home, it checks where you are and shows friends nearby. Your exact location is only used on your phone, and is never saved or sent anywhere. To find towns on the map, Frend looks up place names (never people’s names) with Open-Meteo, a free map and weather service.</p>
+          <div class="f"><span>Where you live</span><div class="pp"><input id="tvHome" class="in-t" maxlength="60" placeholder="Start typing your town or city" autocomplete="off" autocapitalize="words" aria-label="Where you live"><div class="pp-list" hidden></div></div><small class="pp-ok" id="tvHomeOk"></small></div>
+          <label class="check"><input type="checkbox" id="tvAuto"> Notice when I am travelling</label>
+          <p id="tvAutoMsg" class="muted" style="font-size:14px;margin:4px 0 0"></p>
+        </div>
+      </div>
     </div>
   </section>
 </div>
@@ -221,11 +261,25 @@ textarea.in-t{min-height:80px;resize:vertical}
 .check input{width:22px;height:22px;accent-color:var(--coral)}
 .caught{background:var(--card);border-radius:22px;padding:14px;margin-bottom:8px}
 .caught p{margin:0 0 10px}
+.another{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-top:12px;font-size:15px;color:var(--soft)}
+.dayrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:8px}
 .foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:24px}
 .danger{color:#c2452d}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .chip{min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-weight:800;font-size:15px}
 .chip[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#f3efe9}
+.pp{position:relative}
+.pp-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--bg);border:2px solid var(--line);border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.14);padding:4px;max-height:280px;overflow-y:auto}
+.pp-list[hidden]{display:none}
+.pp-opt{display:block;width:100%;text-align:start;background:none;border:0;border-radius:12px;padding:9px 12px;min-height:48px}
+.pp-opt:hover,.pp-opt:focus-visible{background:var(--card)}
+.pp-opt b{display:block;font-weight:800}
+.pp-opt small{display:block;color:var(--soft);font-size:14px}
+.pp-note{margin:0;padding:10px 12px;color:var(--soft);font-size:14px}
+.f small.pp-ok{color:light-dark(#2f6b45,#8fd0a6);font-weight:700}
+.f small.pp-ok:empty{display:none}
+.f small.pp-ok:not(.err)::before{content:"\2713  "}
+.f small.pp-ok.err{color:#c2452d}
 .members{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:4px 12px;margin-bottom:8px}
 .about p{margin:0 0 14px}
 .about .lead{font:600 24px/1.25 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 1}
@@ -241,37 +295,37 @@ textarea.in-t{min-height:80px;resize:vertical}
     <h2 id="sTitle">Add a friend</h2>
     <div id="caughtBox" class="caught">
       <p id="caughtText"></p>
-      <div class="row"><button type="button" class="btn pri" id="caughtToday">We caught up today</button><button type="button" class="btn" id="msgBtn">Write a message</button></div>
-      <label class="muted" style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px">Caught up another day? <input type="date" id="caughtDate" class="in-t" style="width:auto"></label>
+      <div class="row fill"><button type="button" class="btn pri" id="caughtToday">We caught up today</button><button type="button" class="btn" id="msgBtn">Write a message</button></div>
+      <label class="another">Another day?<input type="date" id="caughtDate" class="in-t"></label>
     </div>
     <label class="f" style="margin-top:14px"><span>Name</span><input id="fName" class="in-t" required maxlength="60"></label>
     <div class="f"><span>Birthday</span>
       <div class="two"><select id="fDay" class="in-t" aria-label="Birthday day"></select><select id="fMon" class="in-t" aria-label="Birthday month"></select></div>
       <small>Optional. Only the day and month are needed.</small></div>
-    <label class="f"><span>Where they live</span><input id="fPlace" class="in-t" maxlength="60" list="placeList" placeholder="Brisbane, Adelaide, Newcastle…" autocapitalize="words"></label>
+    <div class="f"><span>Where they live</span><div class="pp"><input id="fPlace" class="in-t" maxlength="60" placeholder="Start typing a town or city" autocomplete="off" autocapitalize="words" aria-label="Where they live"><div class="pp-list" hidden></div></div><small class="pp-ok" id="fPlaceOk"></small></div>
     <label class="f"><span>How you know each other</span><input id="fMet" class="in-t" maxlength="120" list="metList" placeholder="Uni, church, the old netball team…">
       <small>Friends who share a place or a way you know them are grouped into circles for you.</small></label>
-    <datalist id="placeList"></datalist><datalist id="metList"></datalist>
+    <datalist id="metList"></datalist>
     <label class="f"><span>I'd like to be in touch</span><select id="fRhythm" class="in-t"></select>
       <small>Just a private sense of rhythm, so Frend can gently bring them to mind. No alerts, no scores.</small></label>
 
     <h3>Things to remember</h3><small>What's happening in their life, so you can ask about it. Tap "Plan it" to turn something into an idea for you two.</small>
     <ul id="noteList" class="notes"></ul>
-    <div class="addrow"><input id="noteIn" class="in-t" maxlength="200" placeholder="Wants to try the new ramen place" aria-label="New thing to remember"><button type="button" class="btn" data-add="notes">Add</button></div>
+    <div class="addrow"><input id="noteIn" class="in-t" maxlength="200" placeholder="Started a new job" aria-label="New thing to remember"><button type="button" class="btn" data-add="notes">Add</button></div>
 
     <h3>Things to do together</h3><small>Ideas for your next catch-up. Tick them off when you do them.</small>
     <ul id="ideaList" class="notes"></ul>
-    <div class="addrow"><input id="ideaIn" class="in-t" maxlength="160" placeholder="Hike Mt Coot-tha at sunrise" aria-label="New idea"><button type="button" class="btn" data-add="ideas">Add</button></div>
+    <div class="addrow"><input id="ideaIn" class="in-t" maxlength="160" placeholder="Try the new ramen place" aria-label="New idea"><button type="button" class="btn" data-add="ideas">Add</button></div>
     <ul id="doneList" class="notes done"></ul>
 
     <h3>Big days</h3><small>Exams, interviews, moves, anniversaries. Frend will bring them up so you can wish them well.</small>
     <ul id="dayList" class="notes"></ul>
-    <input id="dayText" class="in-t" maxlength="100" placeholder="The job interview, moving day…" aria-label="What's happening">
-    <div class="row" style="margin-top:8px;align-items:center"><input type="date" id="dayDate" class="in-t" style="width:auto" aria-label="Date"><label class="check"><input type="checkbox" id="dayYearly"> Every year</label><button type="button" class="btn" data-add="days">Add</button></div>
+    <div class="addrow"><input id="dayText" class="in-t" maxlength="100" placeholder="Job interview, moving day…" aria-label="What's happening"><button type="button" class="btn" data-add="days">Add</button></div>
+    <div class="dayrow"><input type="date" id="dayDate" class="in-t" aria-label="Date"><label class="check"><input type="checkbox" id="dayYearly"> Every year</label></div>
 
     <h3>What I appreciate about them</h3><small>Write it as if you're telling them, so it's ready for a birthday or thank-you message.</small>
     <ul id="thanksList" class="notes"></ul>
-    <div class="addrow"><input id="thanksIn" class="in-t" maxlength="200" placeholder="You always make time to listen." aria-label="Something you appreciate"><button type="button" class="btn" data-add="thanks">Add</button></div>
+    <div class="addrow"><input id="thanksIn" class="in-t" maxlength="200" placeholder="You always make time for me." aria-label="Something you appreciate"><button type="button" class="btn" data-add="thanks">Add</button></div>
 
     <h3>Gift ideas</h3>
     <textarea id="fGift" class="in-t" maxlength="500" aria-label="Gift ideas" style="margin-top:6px"></textarea>
@@ -288,7 +342,7 @@ textarea.in-t{min-height:80px;resize:vertical}
     <h2 id="cTitle">New circle</h2>
     <div id="cActions" class="caught">
       <p id="cCaught"></p>
-      <div class="row"><button type="button" class="btn pri" id="cCaughtBtn">We all caught up today</button><button type="button" class="btn" id="cMsgBtn">Message the group</button></div>
+      <div class="row fill"><button type="button" class="btn pri" id="cCaughtBtn">We all caught up today</button><button type="button" class="btn" id="cMsgBtn">Message the group</button></div>
     </div>
     <label class="f" style="margin-top:14px"><span>Circle name</span><input id="cName" class="in-t" required maxlength="50" placeholder="Uni mates, church crew, the hiking group…"></label>
     <h3>Who's in it</h3>
@@ -296,7 +350,7 @@ textarea.in-t{min-height:80px;resize:vertical}
     <div id="cMembers" class="members"></div>
     <h3>Things to do together</h3><small>Ideas for a group catch-up.</small>
     <ul id="cIdeaList" class="notes"></ul>
-    <div class="addrow"><input id="cIdeaIn" class="in-t" maxlength="160" placeholder="Picnic and board games at New Farm Park" aria-label="New group idea"><button type="button" class="btn" id="cIdeaAdd">Add</button></div>
+    <div class="addrow"><input id="cIdeaIn" class="in-t" maxlength="160" placeholder="Picnic at New Farm Park" aria-label="New group idea"><button type="button" class="btn" id="cIdeaAdd">Add</button></div>
     <ul id="cDoneList" class="notes done"></ul>
     <div class="foot">
       <button type="button" class="btn quiet danger" id="cDelBtn">Remove</button>
@@ -314,33 +368,6 @@ textarea.in-t{min-height:80px;resize:vertical}
     <label class="f"><span>Your message</span><textarea id="mText" class="in-t" style="min-height:150px"></textarea>
       <small>A starting point. Make it your own, then copy it into Messages, WhatsApp or wherever you chat.</small></label>
     <div class="foot" style="margin-top:8px"><button type="button" class="btn" data-close="mveil">Close</button><button type="button" class="btn pri" id="mCopy">Copy message</button></div>
-  </div>
-</div>
-
-<!-- Travel -->
-<div id="tveil" class="veil" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tTitle">
-    <h2 id="tTitle">Travel</h2>
-    <p class="muted" style="margin:-6px 0 4px">Heading somewhere your friends live? Add the trip and Frend will remind you who is there, before you go and while you are in town.</p>
-    <h3>Your trips</h3>
-    <ul id="tripList" class="notes"></ul>
-    <h3>Add a trip</h3>
-    <div id="placeChips" class="chips"></div>
-    <label class="f"><span>Where to</span><input id="tpPlace" class="in-t" maxlength="60" list="tripPlaces" placeholder="Adelaide" autocapitalize="words"></label>
-    <datalist id="tripPlaces"></datalist>
-    <div class="two" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
-      <label class="f"><span>From</span><input type="date" id="tpStart" class="in-t"></label>
-      <label class="f"><span>To</span><input type="date" id="tpEnd" class="in-t"></label>
-    </div>
-    <button type="button" class="btn pri" id="tpAdd">Add trip</button>
-    <div id="autoBox">
-      <h3>Notice when I am travelling</h3>
-      <small>Each time you open Frend away from home, it checks where you are and shows friends nearby. Your exact location is only used on your phone, and is never saved or sent anywhere. To place towns on the map, Frend looks up the place names you have typed (not names of people) with Open-Meteo, a free map and weather service.</small>
-      <label class="f"><span>Where you live</span><input id="tvHome" class="in-t" maxlength="60" placeholder="Brisbane" autocapitalize="words"></label>
-      <label class="check"><input type="checkbox" id="tvAuto"> Notice when I am travelling</label>
-      <p id="tvAutoMsg" class="muted" style="font-size:14px;margin:4px 0 0"></p>
-    </div>
-    <div class="foot"><span></span><button type="button" class="btn pri" data-close="tveil">Done</button></div>
   </div>
 </div>
 
@@ -517,7 +544,7 @@ function nextDay(d){
 let S={friends:[],circles:[],meta:{},updated:0};
 function norm(s){
   s=Object.assign({friends:[],circles:[],meta:{},updated:0},s);
-  s.friends=(s.friends||[]).map(f=>Object.assign({notes:[],ideas:[],days:[],thanks:[],history:[],gift:'',met:'',place:'',birthday:'',rhythm:0,last:null},f));
+  s.friends=(s.friends||[]).map(f=>Object.assign({notes:[],ideas:[],days:[],thanks:[],history:[],gift:'',met:'',place:'',geo:null,birthday:'',rhythm:0,last:null},f));
   s.circles=(s.circles||[]).map(c=>Object.assign({members:[],ideas:[],last:null},c));
   const cut=ymd(new Date(Date.now()-60*864e5));
   s.trips=(s.trips||[]).filter(t=>t.end>=cut).map(t=>Object.assign({told:[]},t));
@@ -589,7 +616,7 @@ function weight(f){
 }
 function urgent(f){
   const b=nextBday(f.birthday);
-  return (b&&b.days<=1)||f.days.some(d=>{const n=nextDay(d);return n&&n.days<=2})||S.trips.some(t=>tripPhase(t)==='active'&&friendsIn(t.place).includes(f));
+  return (b&&b.days<=1)||f.days.some(d=>{const n=nextDay(d);return n&&n.days<=2})||S.trips.some(t=>tripPhase(t)==='active'&&friendsIn(t.place,t.geo).includes(f));
 }
 function seeded(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
 function buildDay(){
@@ -650,8 +677,8 @@ function renderThink(){
   const since=f.last?'You last caught up '+ago(f.last)+'.':'You have not noted a catch-up yet.';
   const sp=sparkFor(f);currentSpark={id:f.id,...sp};
   box.innerHTML=RIDGE+'<p class="k lbl">Thinking of'+(f.met?' · '+esc(f.met):'')+'</p><h3>'+esc(f.name)+'</h3><p class="since">'+esc(since)+'</p><p class="spark">'+esc(sp.text)+'</p>'+
-    '<div class="row"><button class="btn pri" data-act="caught" data-id="'+esc(f.id)+'">We caught up</button><button class="btn" data-act="say" data-id="'+esc(f.id)+'">Write a message</button></div>'+
-    '<div class="row" style="margin-top:6px;gap:0">'+(c.length>1?'<button class="btn quiet" data-act="next">Someone else</button>':'')+
+    '<div class="row fill"><button class="btn pri" data-act="caught" data-id="'+esc(f.id)+'">We caught up</button><button class="btn" data-act="say" data-id="'+esc(f.id)+'">Write a message</button></div>'+
+    '<div class="row sec">'+(c.length>1?'<button class="btn quiet" data-act="next">Someone else</button>':'')+
     '<button class="btn quiet" data-act="open" data-id="'+esc(f.id)+'">Details</button><button class="btn quiet" data-act="snooze">Not today</button></div>';
 }
 
@@ -661,12 +688,12 @@ function avatar(f){return '<span class="av" style="background:'+AVC[hash(f.id)%A
 const geo=()=>S.meta.geo||(S.meta.geo={});
 function distKm(a,b){const R=6371,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lon-a.lon);const q=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(q))}
 const gOf=name=>{const g=geo()[gkey(name)];return g&&!g.none?g:null};
-function friendsIn(place){
-  const k=gkey(place);if(!k)return [];const g=gOf(place);
+function friendsIn(place,pg){
+  const k=gkey(place);if(!k)return [];const g=pg||gOf(place);
   return S.friends.filter(f=>{
     const fk=gkey(f.place);if(!fk)return false;
     if(fk===k||fk.startsWith(k+' ')||k.startsWith(fk+' '))return true;
-    const fg=gOf(f.place);return !!(g&&fg&&distKm(g,fg)<=60);
+    const fg=f.geo||gOf(f.place);return !!(g&&fg&&distKm(g,fg)<=60);
   });
 }
 function tripPhase(t){
@@ -678,20 +705,20 @@ async function geocodeAll(){
   if(inClaude||geoBusy||!navigator.onLine)return;geoBusy=true;let changed=false;
   try{
     const home=(S.meta.travel||{}).home||'';
-    const names=[home,...S.friends.map(f=>f.place),...S.trips.map(t=>t.place)].map(s=>(s||'').trim()).filter(Boolean);
+    const names=[(S.meta.travel||{}).homeGeo?'':home,...S.friends.filter(f=>!f.geo).map(f=>f.place),...S.trips.filter(t=>!t.geo).map(t=>t.place)].map(s=>(s||'').trim()).filter(Boolean);
     const seen=new Set();
     for(const n of names){
-      const k=gkey(n);if(seen.has(k)||geo()[k])continue;seen.add(k);
+      const k=gkey(n),c0=geo()[k];if(seen.has(k)||(c0&&(c0.none||'admin' in c0)))continue;seen.add(k);
       try{
         const res=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&format=json&name='+encodeURIComponent(n));
         const j=await res.json();const list=(j&&j.results)||[];
         const homeCc=(gOf(home)||{}).cc||'AU';
         const pick=list.find(x=>x.country_code===homeCc)||list[0];
-        geo()[k]=pick?{lat:pick.latitude,lon:pick.longitude,cc:pick.country_code,label:pick.name}:{none:1};changed=true;
+        geo()[k]=pick?{lat:pick.latitude,lon:pick.longitude,cc:pick.country_code,admin:pick.admin1||'',country:pick.country||'',label:pick.name}:{none:1};changed=true;
       }catch(e){}
     }
   }finally{geoBusy=false}
-  if(changed){persist();renderTravel()}
+  if(changed){persist();if(['veil','cveil','mveil'].every(v=>$(v).hidden))render()}
 }
 let lastHereCheck=0;
 function checkHere(force){
@@ -700,9 +727,9 @@ function checkHere(force){
   if(!force&&Date.now()-lastHereCheck<30*60*1000)return;lastHereCheck=Date.now();
   navigator.geolocation.getCurrentPosition(async pos=>{
     await geocodeAll();
-    const me={lat:pos.coords.latitude,lon:pos.coords.longitude},home=gOf(tv.home||'');
+    const me={lat:pos.coords.latitude,lon:pos.coords.longitude},home=tv.homeGeo||gOf(tv.home||'');
     if(home&&distKm(me,home)<100){S.meta.here=null;persist();renderTravel();setAutoMsg('You are at home, so nothing to show right now.');return}
-    const near=S.friends.filter(f=>{const g=gOf(f.place);return g&&distKm(me,g)<=60});
+    const near=S.friends.filter(f=>{const g=f.geo||gOf(f.place);return g&&distKm(me,g)<=60});
     if(!near.length){S.meta.here=null;persist();renderTravel();setAutoMsg('None of your friends live near where you are right now.');return}
     const counts={};near.forEach(f=>{const k=gkey(f.place);counts[k]=(counts[k]||{n:0,label:f.place.trim()});counts[k].n++});
     const top=Object.values(counts).sort((a,b)=>b.n-a.n)[0];
@@ -718,11 +745,11 @@ function activeTravel(){
   const act=trips.filter(t=>tripPhase(t)==='active').concat(trips.filter(t=>tripPhase(t)==='soon'));
   for(const t of act){
     const ph=tripPhase(t),key=t.id+':'+ph;if(hide[key])continue;
-    const fs=friendsIn(t.place);if(!fs.length)continue;
+    const fs=friendsIn(t.place,t.geo);if(!fs.length)continue;
     return {key,phase:ph,place:t.place.trim(),trip:t,friends:fs};
   }
   const here=S.meta.here;
-  if(here&&here.date===today()&&!S.trips.some(t=>tripPhase(t)==='active'&&friendsIn(t.place).some(f=>here.ids.includes(f.id)))){
+  if(here&&here.date===today()&&!S.trips.some(t=>tripPhase(t)==='active'&&friendsIn(t.place,t.geo).some(f=>here.ids.includes(f.id)))){
     const key='here:'+gkey(here.place)+':'+today();
     const fs=here.ids.map(friendById).filter(Boolean);
     if(!hide[key]&&fs.length)return {key,phase:'here',place:here.place,trip:null,friends:fs};
@@ -754,45 +781,122 @@ function visitLine(tr,group){
   return 'I’m in '+tr.place+until+'. '+(group?'Anyone keen to catch up while I’m here?':'Keen to catch up while I’m here?');
 }
 
-/* travel sheet */
-function openTravel(){
+/* travel view */
+function openTravel(){fview='travel';show('friends')}
+function renderTravelView(){
   const tv=S.meta.travel||{};
-  $('tvHome').value=tv.home||'';$('tvAuto').checked=!!tv.auto;$('autoBox').hidden=inClaude;setAutoMsg('');
-  $('tpPlace').value='';$('tpStart').value='';$('tpEnd').value='';$('tpStart').min=today();
-  renderTrips();openVeil('tveil');geocodeAll();
+  if(document.activeElement!==$('tvHome'))ppSet('tvHome',tv.home||'',tv.homeGeo||gOf(tv.home||''));
+  $('tvAuto').checked=!!tv.auto;$('autoBox').hidden=inClaude;$('tpStart').min=today();
+  renderTrips();geocodeAll();
 }
 function renderTrips(){
   const ts=S.trips.filter(t=>tripPhase(t)!=='past').sort((a,b)=>a.start.localeCompare(b.start));
   const fd=s=>fmtDay(parse(s));
-  $('tripList').innerHTML=ts.length?ts.map(t=>{const n=friendsIn(t.place).length;return '<li><span>'+esc(t.place)+'<em>'+esc(t.start===t.end?fd(t.start):fd(t.start)+' to '+fd(t.end))+' · '+(n?n+NB+(n===1?'friend':'friends')+' there':'no friends noted there yet')+'</em></span><button type="button" class="x" data-trip="'+esc(t.id)+'" aria-label="Remove trip">×</button></li>'}).join(''):'<li class="muted" style="border:0">No trips yet.</li>';
-  const counts={};S.friends.forEach(f=>{const k=gkey(f.place);if(!k)return;const home=gkey((S.meta.travel||{}).home);if(k===home)return;counts[k]=counts[k]||{label:f.place.trim(),n:0};counts[k].n++});
+  $('tripList').innerHTML=ts.length?ts.map(t=>{const n=friendsIn(t.place,t.geo).length;return '<li><div class="item"><span class="av trip"><svg aria-hidden="true"><use href="#mark"/></svg></span><span class="t"><span class="n">'+esc(t.place)+(tripPhase(t)==='active'?'<span class="tag told">Now</span>':'')+'</span><span class="s">'+esc(t.start===t.end?fd(t.start):fd(t.start)+' to '+fd(t.end))+' · '+(n?n+NB+(n===1?'friend':'friends')+' there':'no friends noted there')+'</span></span><button type="button" class="x" data-trip="'+esc(t.id)+'" aria-label="Remove trip">×</button></div></li>'}).join(''):'<li class="muted" style="padding:14px 2px">No trips yet. Add one below.</li>';
+  const home=gkey((S.meta.travel||{}).home),counts={};
+  S.friends.forEach(f=>{const k=gkey(f.place);if(!k||k===home||!(f.geo||gOf(f.place)))return;counts[k]=counts[k]||{label:f.place.trim(),geo:f.geo||gOf(f.place),n:0};counts[k].n++});
   const places=Object.values(counts).sort((a,b)=>b.n-a.n||a.label.localeCompare(b.label));
-  $('placeChips').innerHTML=places.map(p=>'<button type="button" class="chip" data-place="'+esc(p.label)+'">'+esc(p.label)+' ('+p.n+')</button>').join('');
-  $('tripPlaces').innerHTML=places.map(p=>'<option value="'+esc(p.label)+'">').join('');
+  placeChipData=places;
+  $('placeChips').innerHTML=places.length?places.map((p,i)=>'<button type="button" class="chip" data-pc="'+i+'">'+esc(p.label)+' ('+p.n+')</button>').join(''):'';
+  $('placeChips').hidden=!places.length;
+  const fix=S.friends.filter(f=>f.place&&!f.geo&&(geo()[gkey(f.place)]||{}).none);
+  $('fixBox').hidden=!fix.length;
+  $('fixList').innerHTML=fix.map(f=>'<li><button class="item" data-act="open" data-id="'+esc(f.id)+'">'+avatar(f)+'<span class="t"><span class="n">'+esc(f.name)+'</span><span class="s">“'+esc(f.place)+'” was not found</span></span></button></li>').join('');
 }
-$('tveil').addEventListener('click',e=>{
-  const c=e.target.closest('[data-place]'),x=e.target.closest('[data-trip]');
-  if(c){$('tpPlace').value=c.dataset.place;$('tpStart').focus()}
+let placeChipData=[];
+$('travelView').addEventListener('click',e=>{
+  const c=e.target.closest('[data-pc]'),x=e.target.closest('[data-trip]');
+  if(c){const p=placeChipData[Number(c.dataset.pc)];if(p){ppSet('tpPlace','',null);PP.tpPlace.inp.value=p.label;PP.tpPlace.chosen={name:p.label,geo:p.geo};PP.tpPlace.ok.textContent=p.geo&&placeDesc(p.geo)?p.label+', '+placeDesc(p.geo):p.label;$('tpStart').focus()}}
   else if(x){S.trips=S.trips.filter(t=>t.id!==x.dataset.trip);persist();renderTrips();renderTravel();renderBdays()}
 });
 $('tpStart').addEventListener('change',()=>{const s=$('tpStart').value;$('tpEnd').min=s;if(!$('tpEnd').value||$('tpEnd').value<s)$('tpEnd').value=s});
 $('tpAdd').onclick=()=>{
   const place=$('tpPlace').value.trim(),start=$('tpStart').value;let end=$('tpEnd').value||start;
-  if(!place){$('tpPlace').focus();return}if(!start){$('tpStart').focus();toast('Pick the date you arrive.');return}
+  if(!place){$('tpPlace').focus();PP.tpPlace.ok.textContent='Where are you heading?';PP.tpPlace.ok.classList.add('err');return}
+  if(!ppValid('tpPlace')){ppError('tpPlace');return}
+  if(!start){$('tpStart').focus();toast('Pick the date you arrive.');return}
   if(end<start)end=start;
-  S.trips.push({id:uid(),place,start,end,told:[]});persist();
-  $('tpPlace').value='';$('tpStart').value='';$('tpEnd').value='';
-  renderTrips();renderTravel();renderBdays();
-  const n=friendsIn(place).length;toast(n?'Trip added. You have '+n+NB+(n===1?'friend':'friends')+' in '+place+'.':'Trip added.');
-  geocodeAll();
+  const g=ppGeo('tpPlace');
+  S.trips.push({id:uid(),place,geo:g,start,end,told:[]});persist();
+  ppSet('tpPlace','',null);$('tpStart').value='';$('tpEnd').value='';
+  renderTrips();renderBdays();
+  const n=friendsIn(place,g).length;toast(n?'Trip added. You have '+n+NB+(n===1?'friend':'friends')+' in '+place+'.':'Trip added.');
 };
-$('tvHome').addEventListener('change',()=>{S.meta.travel=Object.assign({},S.meta.travel,{home:$('tvHome').value.trim()});persist();renderTrips();geocodeAll()});
+function saveHome(){
+  const v=$('tvHome').value.trim();
+  S.meta.travel=Object.assign({},S.meta.travel,{home:v,homeGeo:ppGeo('tvHome')});persist();renderTrips();
+}
+$('tvHome').addEventListener('placepicked',()=>{saveHome();ppSet('tvHome',S.meta.travel.home,S.meta.travel.homeGeo)});
+$('tvHome').addEventListener('blur',()=>setTimeout(()=>{
+  const v=$('tvHome').value.trim();
+  if(!v&&(S.meta.travel||{}).home){saveHome();return}
+  if(v&&!ppValid('tvHome')&&PP.tvHome.list.hidden){PP.tvHome.ok.textContent='Choose your town from the list.';PP.tvHome.ok.classList.add('err')}
+},250));
 $('tvAuto').addEventListener('change',e=>{
-  const home=$('tvHome').value.trim();
-  if(e.target.checked&&!home){e.target.checked=false;$('tvHome').focus();setAutoMsg('Add where you live first, so Frend knows when you are away.');return}
-  S.meta.travel=Object.assign({},S.meta.travel,{home,auto:e.target.checked});persist();
+  const tv=S.meta.travel||{};
+  if(e.target.checked&&!tv.home){e.target.checked=false;$('tvHome').focus();setAutoMsg('Add where you live first, so Frend knows when you are away.');return}
+  S.meta.travel=Object.assign({},tv,{auto:e.target.checked});persist();
   if(e.target.checked){setAutoMsg('Checking where you are…');checkHere(true)}else{S.meta.here=null;persist();renderTravel();setAutoMsg('')}
 });
+
+/* ---------- place picker: towns come from a list, so they are spelt the same every time ---------- */
+const PP={};
+const placeDesc=g=>[g.admin,g.country].filter(Boolean).join(', ');
+function knownPlaces(){
+  const out=[];const add=(name,g)=>{if(!name||!g)return;if(!out.some(o=>gkey(o.name)===gkey(name)&&distKm(o.geo,g)<15))out.push({name:name.trim(),geo:g})};
+  const tv=S.meta.travel||{};add(tv.home,tv.homeGeo||gOf(tv.home||''));
+  S.friends.forEach(f=>add(f.place,f.geo||gOf(f.place||'')));S.trips.forEach(t=>add(t.place,t.geo||gOf(t.place)));
+  return out;
+}
+function ppInit(id){
+  const inp=$(id),list=inp.parentNode.querySelector('.pp-list'),ok=$(id+'Ok');
+  const st=PP[id]={inp,list,ok,chosen:null,orig:'',origGeo:null,opts:[],timer:null,seq:0};
+  inp.addEventListener('input',()=>{st.chosen=null;ok.textContent='';ok.classList.remove('err');clearTimeout(st.timer);st.timer=setTimeout(()=>ppSearch(id),250)});
+  inp.addEventListener('focus',()=>{if(inp.value.trim().length>=2&&!(st.chosen||inp.value.trim()===st.orig))ppSearch(id)});
+  inp.addEventListener('blur',()=>setTimeout(()=>{list.hidden=true},200));
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!list.hidden&&st.opts.length)ppPick(id,0)}else if(e.key==='Escape'){list.hidden=true}});
+  list.addEventListener('pointerdown',e=>{if(e.target.closest('[data-i]'))e.preventDefault()});
+  list.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)ppPick(id,Number(b.dataset.i))});
+}
+async function ppSearch(id){
+  const st=PP[id],q=st.inp.value.trim(),my=++st.seq;
+  if(q.length<2){st.list.hidden=true;st.opts=[];return}
+  const k=gkey(q);let opts=knownPlaces().filter(p=>gkey(p.name).startsWith(k));let note='';
+  if(inClaude){}
+  else if(navigator.onLine){
+    try{
+      const res=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&format=json&name='+encodeURIComponent(q));
+      const j=await res.json();if(my!==st.seq)return;
+      const tv=S.meta.travel||{},cc=((tv.homeGeo||gOf(tv.home||''))||{}).cc||'AU';
+      const rs=((j&&j.results)||[]).filter(x=>!x.feature_code||/^PPL/.test(x.feature_code));
+      rs.sort((a,b)=>(b.country_code===cc)-(a.country_code===cc));
+      for(const x of rs){
+        const g={lat:x.latitude,lon:x.longitude,cc:x.country_code,admin:x.admin1||'',country:x.country||'',label:x.name};
+        if(!opts.some(o=>gkey(o.name)===gkey(x.name)&&distKm(o.geo,g)<15))opts.push({name:x.name,geo:g});
+      }
+    }catch(e){note='Could not look up places just now. You can choose one you have used before.'}
+  }else note='You are offline. Choose a place you have used before, or try again when you are online.';
+  if(my!==st.seq)return;
+  st.opts=opts.slice(0,7);
+  st.list.innerHTML=st.opts.map((o,i)=>'<button type="button" class="pp-opt" data-i="'+i+'"><b>'+esc(o.name)+'</b><small>'+esc(placeDesc(o.geo))+'</small></button>').join('')+
+    (st.opts.length?(note?'<p class="pp-note">'+esc(note)+'</p>':''):'<p class="pp-note">'+esc(note||'No towns found. Check the spelling, or try a nearby city.')+'</p>');
+  st.list.hidden=false;
+}
+function ppPick(id,i){
+  const st=PP[id],o=st.opts[i];if(!o)return;
+  st.inp.value=o.name;st.chosen=o;st.list.hidden=true;st.ok.classList.remove('err');
+  st.ok.textContent=placeDesc(o.geo)?o.name+', '+placeDesc(o.geo):o.name;
+  const c=geo()[gkey(o.name)];if(!c||c.none)geo()[gkey(o.name)]=o.geo;
+  st.inp.dispatchEvent(new CustomEvent('placepicked'));
+}
+function ppSet(id,val,g){
+  const st=PP[id];st.inp.value=val||'';st.orig=(val||'').trim();st.origGeo=g||null;st.chosen=null;st.list.hidden=true;st.ok.classList.remove('err');
+  st.ok.textContent=val&&g?(placeDesc(g)?val+', '+placeDesc(g):val):'';
+}
+function ppValid(id){const st=PP[id],v=st.inp.value.trim();return !v||inClaude||!!(st.chosen&&st.chosen.name===v)||(!!st.orig&&v===st.orig)}
+function ppGeo(id){const st=PP[id],v=st.inp.value.trim();if(!v)return null;if(st.chosen&&st.chosen.name===v)return st.chosen.geo||null;return v===st.orig?st.origGeo:null}
+function ppError(id){const st=PP[id];st.ok.textContent='Choose a town from the list, so it is spelt the same way every time.';st.ok.classList.add('err');st.inp.focus();ppSearch(id)}
+['fPlace','tpPlace','tvHome'].forEach(ppInit);
 
 function upcoming(){
   const out=[];
@@ -806,7 +910,7 @@ function upcoming(){
 function renderBdays(){
   const up=upcoming();
   $('icsBtn').hidden=!canSave()||!S.friends.some(f=>f.birthday||f.days.length);
-  $('bdays').innerHTML=up.length?up.map(({f,n,sub,label,trip})=>trip?'<li><button class="item" data-act="travel"><span class="av trip"><svg aria-hidden="true"><use href="#mark"/></svg></span><span class="t"><span class="n">Trip to '+esc(trip.place)+'</span><span class="s">'+(()=>{const k=friendsIn(trip.place).length;return k?k+NB+(k===1?'friend':'friends')+' there':'Add friends who live there'})()+'</span></span><span class="when"><b>'+esc(fmtDay(n.date))+'</b><br>'+(tripPhase(trip)==='active'?'now':inDays(n.days))+'</span></button></li>':'<li><button class="item" data-act="open" data-id="'+esc(f.id)+'">'+avatar(f)+'<span class="t"><span class="n">'+esc(f.name)+'</span><span class="s">'+esc(label==='Birthday'?sub:sub)+'</span></span><span class="when"><b>'+esc(fmtDay(n.date))+'</b><br>'+inDays(n.days)+'</span></button></li>').join('')
+  $('bdays').innerHTML=up.length?up.map(({f,n,sub,label,trip})=>trip?'<li><button class="item" data-act="travel"><span class="av trip"><svg aria-hidden="true"><use href="#mark"/></svg></span><span class="t"><span class="n">Trip to '+esc(trip.place)+'</span><span class="s">'+(()=>{const k=friendsIn(trip.place,trip.geo).length;return k?k+NB+(k===1?'friend':'friends')+' there':'Add friends who live there'})()+'</span></span><span class="when"><b>'+esc(fmtDay(n.date))+'</b><br>'+(tripPhase(trip)==='active'?'now':inDays(n.days))+'</span></button></li>':'<li><button class="item" data-act="open" data-id="'+esc(f.id)+'">'+avatar(f)+'<span class="t"><span class="n">'+esc(f.name)+'</span><span class="s">'+esc(label==='Birthday'?sub:sub)+'</span></span><span class="when"><b>'+esc(fmtDay(n.date))+'</b><br>'+inDays(n.days)+'</span></button></li>').join('')
     :'<li class="muted" style="padding:14px 2px">Nothing in the next six weeks. Birthdays, big days and trips you add will show up here.</li>';
 }
 
@@ -826,7 +930,8 @@ function renderReflect(){
 
 function renderFriends(){
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fv===fview)));
-  $('peopleView').hidden=fview!=='people';$('circleView').hidden=fview!=='circles';
+  $('peopleView').hidden=fview!=='people';$('circleView').hidden=fview!=='circles';$('travelView').hidden=fview!=='travel';
+  if(fview==='travel')renderTravelView();
   const q=$('q').value.trim().toLowerCase();
   const list=S.friends.filter(f=>!q||f.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
   $('count').textContent=S.friends.length?S.friends.length+NB+(S.friends.length===1?'friend':'friends'):'';
@@ -846,7 +951,7 @@ function render(){
   const now=new Date(),h=now.getHours();
   $('date').textContent=now.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
   $('greet').textContent=h<12?'Good morning!':h<17?'Good afternoon!':'Good evening!';
-  $('greetSub').textContent=view==='home'?'Who’s on your mind today?':'All the good people in your life.';
+  $('greetSub').textContent=view==='home'?'Who\u2019s on your mind today?':fview==='travel'?'Catch up with friends wherever you go.':'All the good people in your life.';
   if(view==='home'){renderThink();renderTravel();renderBdays();renderReflect();$('sync').textContent=syncMsg}
   else renderFriends();
 }
@@ -854,10 +959,10 @@ function render(){
 /* ---------- sheets ---------- */
 let tt;function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,2600)}
 function openVeil(id){$(id).hidden=false;document.body.style.overflow='hidden';const s=$(id).querySelector('.sheet');if(s)s.scrollTop=0}
-function closeVeil(id){$(id).hidden=true;if(['veil','cveil','mveil','aveil','dveil','tveil'].every(v=>$(v).hidden))document.body.style.overflow=''}
+function closeVeil(id){$(id).hidden=true;if(['veil','cveil','mveil','aveil','dveil'].every(v=>$(v).hidden))document.body.style.overflow=''}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c){closeVeil(c.dataset.close);if(c.dataset.close==='veil')draft=null}});
-['veil','cveil','mveil','aveil','dveil','tveil'].forEach(v=>$(v).addEventListener('click',e=>{if(e.target===$(v))closeVeil(v)}));
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const v=['mveil','tveil','dveil','aveil','cveil','veil'].find(v=>!$(v).hidden);if(v)closeVeil(v)});
+['veil','cveil','mveil','aveil','dveil'].forEach(v=>$(v).addEventListener('click',e=>{if(e.target===$(v))closeVeil(v)}));
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const v=['mveil','dveil','aveil','cveil','veil'].find(v=>!$(v).hidden);if(v)closeVeil(v)});
 
 function logCatch(f,date){
   if(!f.last||date>f.last)f.last=date;
@@ -883,9 +988,8 @@ function openSheet(id){
   $('sTitle').textContent=f?f.name:'Add a friend';
   $('fName').value=draft.name;
   const [m,d]=(draft.birthday||'-').split('-');$('fMon').value=m||'';$('fDay').value=d||'';
-  $('fMet').value=draft.met||'';$('fPlace').value=draft.place||'';
+  $('fMet').value=draft.met||'';ppSet('fPlace',draft.place||'',draft.geo||gOf(draft.place||''));
   const uniq=k=>[...new Map(S.friends.map(f=>(f[k]||'').trim()).filter(Boolean).map(v=>[gkey(v),v])).values()].sort();
-  $('placeList').innerHTML=uniq('place').map(v=>'<option value="'+esc(v)+'">').join('');
   $('metList').innerHTML=uniq('met').map(v=>'<option value="'+esc(v)+'">').join('');$('fRhythm').value=String(draft.rhythm||0);$('fGift').value=draft.gift||'';
   ['caughtDate','noteIn','ideaIn','dayText','dayDate','thanksIn'].forEach(k=>$(k).value='');$('dayYearly').checked=false;
   $('caughtDate').max=today();
@@ -924,10 +1028,11 @@ $('sheet').addEventListener('click',e=>{
 [['noteIn','notes'],['ideaIn','ideas'],['thanksIn','thanks'],['dayText','days']].forEach(([i,k])=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTo(k)}}));
 function collectDraft(){
   const m=$('fMon').value,d=$('fDay').value;
-  Object.assign(draft,{name:$('fName').value.trim()||draft.name,birthday:m&&d?m+'-'+d:'',met:$('fMet').value.trim(),place:$('fPlace').value.trim(),rhythm:Number($('fRhythm').value)||0,gift:$('fGift').value.trim()});
+  Object.assign(draft,{name:$('fName').value.trim()||draft.name,birthday:m&&d?m+'-'+d:'',met:$('fMet').value.trim(),place:$('fPlace').value.trim(),geo:ppGeo('fPlace'),rhythm:Number($('fRhythm').value)||0,gift:$('fGift').value.trim()});
 }
 $('sheet').addEventListener('submit',e=>{
   e.preventDefault();const name=$('fName').value.trim();if(!name){$('fName').focus();return}
+  if(!ppValid('fPlace')){ppError('fPlace');return}
   if($('noteIn').value.trim())addTo('notes');if($('ideaIn').value.trim())addTo('ideas');if($('thanksIn').value.trim())addTo('thanks');
   if($('dayText').value.trim()&&$('dayDate').value)addTo('days');
   collectDraft();
@@ -1092,7 +1197,7 @@ document.addEventListener('click',e=>{
   else if(a==='openCircle')openCircle(b.dataset.id);
 });
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.v));
-document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{fview=b.dataset.fv;renderFriends()});
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{fview=b.dataset.fv;render()});
 $('addBtn').onclick=()=>{if(view==='friends'&&fview==='circles')openCircle();else openSheet()};
 $('q').addEventListener('input',renderFriends);
 $('reflectDone').onclick=()=>{S.meta.reflected=today();persist();renderReflect()};
