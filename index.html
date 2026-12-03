@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Frend">
+<meta name="theme-color" content="#ffffff">
+<meta name="frend-standalone" content="1">
+<meta name="description" content="Frend helps you be the friend you want to be.">
+<meta property="og:title" content="Frend">
+<meta property="og:description" content="Keep the good people close.">
+<meta property="og:image" content="thumb.png">
+<title>Frend</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600,100,1&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly and warm; a postcard from a mate, with an outdoors heart
+   IDEA: a sunny weekend away with friends: two rolling hills side by side under the sun
+   PICTURE: the "Thinking of" card, sea teal with soft hills and a sun
+   COLOUR and TYPE: white page, sea teal, sunset coral, sun yellow, soft sand cards; Fraunces (soft) + Nunito
+   LAYOUT: one phone-width column, rounded cards, pill tab bar, sheets slide up for editing */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121517);--ink:light-dark(#191714,#f3efe9);--soft:light-dark(#69635b,#a7a29a);--line:light-dark(#e4dfd8,#2c3134);--card:light-dark(#f7f2ec,#1b2124);--sea:light-dark(#0e4a52,#0d3d44);--sun:#ffc94a;--coral:#ff6a3d;--on-coral:#2a0e04}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;font-variation-settings:"SOFT" 100,"WONK" 1;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left)) 120px}
+.k{font-weight:800;font-size:15px}
+.btn{min-height:44px;padding:10px 18px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-weight:800}
+.btn.pri{background:var(--coral);color:var(--on-coral);border-color:var(--coral)}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--soft)}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.muted{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="mark" viewBox="0 0 64 64"><circle cx="42" cy="19" r="9.5" fill="#ffc94a"/><path d="M3 54c0-16 9.5-29 21.5-29S46 38 46 54z" fill="#ff6a3d"/><path d="M20 54c0-13 9.5-22.5 21-22.5S62 41 62 54z" fill="currentColor"/></symbol>
+</defs></svg>
+
+<style>
+.mast{padding:calc(env(safe-area-inset-top) + 18px) max(18px,env(safe-area-inset-left)) 0}
+.mast .in{max-width:640px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:8px;color:light-dark(#0e4a52,#5fb3b3)}
+.brand svg{width:44px;height:44px;flex:none}
+.brand h1{font-size:38px;color:var(--ink)}
+.pill{background:var(--card);border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px;color:var(--soft);white-space:nowrap}
+.hello{max-width:640px;margin:18px auto 0}
+.hello h2{font-size:clamp(28px,8vw,36px)}
+.hello p{margin:4px 0 0;color:var(--soft)}
+</style>
+<header class="mast">
+  <div class="in">
+    <div class="brand"><svg aria-hidden="true"><use href="#mark"/></svg><h1>Frend</h1></div>
+    <div class="pill" id="date"></div>
+  </div>
+  <div class="hello"><h2 id="greet">Hello!</h2><p id="greetSub">Who's on your mind today?</p></div>
+</header>
+
+<main class="wrap">
+
+<style>
+section{margin-top:28px}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.sec-h h2{font-size:26px}
+.think{background:var(--sea);color:#f3efe9;border-radius:30px;padding:22px 20px 96px;position:relative;overflow:hidden;isolation:isolate}
+.think .ridge{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:auto;z-index:-1}
+.think .lbl{color:var(--sun);margin:0 0 4px}
+.think h3{font-size:clamp(40px,12vw,54px);margin-bottom:8px}
+.think .since{margin:0 0 12px;color:#bfd6d6}
+.think .spark{margin:0 0 18px;padding:12px 16px;background:rgba(255,255,255,.12);border-radius:18px;max-width:30em}
+.think .btn{border-color:rgba(243,239,233,.5);background:transparent;color:#f3efe9}
+.think .btn.pri{background:var(--coral);color:var(--on-coral);border-color:var(--coral)}
+.think .btn.quiet{border-color:transparent;color:#bfd6d6;padding-inline:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.empty{padding:14px 0 6px}
+.empty h3{font-size:34px;margin-bottom:8px}
+.empty p{color:#bfd6d6;max-width:26em}
+</style>
+<div id="home">
+  <section id="thinkSec" aria-live="polite" style="margin-top:22px">
+    <div id="think" class="think"></div>
+  </section>
+
+<style>
+.list{list-style:none;margin:0;padding:4px 14px;background:var(--card);border-radius:24px}
+.list li+li{border-top:1px solid var(--line)}
+.item{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 2px;background:none;border:0;text-align:start}
+.av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:800 18px Nunito,sans-serif;color:#191714}
+.item .t{flex:1}
+.item .n{font-weight:700;display:block}
+.item .s{font-size:15px;color:var(--soft);display:block}
+.when{flex:none;font-size:15px;color:var(--soft);white-space:nowrap;text-align:end;line-height:1.3}
+.when b{color:var(--ink);font-weight:700}
+.reflect{background:var(--sun);color:#191714;border-radius:30px;padding:22px 20px}
+.reflect .k{margin:0;color:#6b4c00}
+.reflect p.q{margin:6px 0 16px;font:600 25px/1.2 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 1}
+.reflect .btn{border-color:#191714;background:transparent;color:#191714}
+.foot-links{display:flex;justify-content:center;gap:18px;margin-top:32px}
+.why{display:block;margin:0;background:none;border:0;color:var(--soft);font-weight:800;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+</style>
+  <section id="bdaySec">
+    <div class="sec-h"><h2>Coming up</h2><button id="icsBtn" class="btn quiet k" hidden>Add to calendar</button></div>
+    <ul id="bdays" class="list"></ul>
+  </section>
+
+  <section id="reflectSec" hidden>
+    <div class="reflect">
+      <p class="k">A thought for this month</p>
+      <p class="q" id="reflectText"></p>
+      <button class="btn" id="reflectDone">Thanks, noted</button>
+    </div>
+  </section>
+  <div class="foot-links"><button class="why" data-act="about">Why Frend?</button><button class="why" data-act="data">Your data</button></div>
+  <p id="sync" class="muted" style="font-size:14px;margin:4px 0 0;text-align:center"></p>
+</div>
+
+<style>
+.search{width:100%;min-height:46px;padding:10px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-size:16px;margin:4px 0 12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:999px;padding:4px;margin:0 0 16px}
+.seg button{min-height:42px;border:0;border-radius:999px;background:none;font-weight:800;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.stack-av{display:flex;flex:none}
+.stack-av .av{width:30px;height:30px;font-size:13px;margin-inline-start:-8px;border:2px solid var(--card)}
+.stack-av .av:first-child{margin-inline-start:0}
+.tip{font-size:15px;color:var(--soft);margin:12px 4px 0}
+</style>
+<div id="friends" hidden>
+  <section style="margin-top:22px">
+    <div class="seg" role="group" aria-label="Show"><button data-fv="people" aria-pressed="true">People</button><button data-fv="circles" aria-pressed="false">Circles</button></div>
+    <div id="peopleView">
+      <div class="sec-h"><h2>Your people</h2><span id="count" class="muted" style="font-weight:700;font-size:15px"></span></div>
+      <input id="q" class="search" type="search" placeholder="Search by name" aria-label="Search friends">
+      <ul id="flist" class="list"></ul>
+    </div>
+    <div id="circleView" hidden>
+      <div class="sec-h"><h2>Circles</h2><button class="btn sm" data-act="newCircle">New circle</button></div>
+      <ul id="clist" class="list"></ul>
+      <p class="tip">Circles are groups of friends, like uni mates or your church crew. Getting people together helps them become better friends with each other too.</p>
+    </div>
+  </section>
+</div>
+</main>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px max(18px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));z-index:5}
+.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
+.tab{min-height:48px;border:0;border-radius:999px;background:none;font-weight:800;font-size:17px;color:var(--soft)}
+.tab[aria-current=page]{color:var(--ink);background:var(--card)}
+.add{width:54px;height:54px;border-radius:50%;border:0;background:var(--coral);color:var(--on-coral);font-size:30px;line-height:1;font-weight:600}
+</style>
+<nav class="tabs" aria-label="Sections"><div class="in">
+  <button class="tab" data-v="home" aria-current="page">Home</button>
+  <button class="tab" data-v="friends">Friends</button>
+  <button class="add" id="addBtn" aria-label="Add a friend">+</button>
+</div></nav>
+
+<style>
+.veil{position:fixed;inset:0;background:rgba(12,20,22,.5);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.veil.top{z-index:15}
+.veil[hidden]{display:none}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:30px 30px 0 0;padding:22px max(18px,env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h2{font-size:32px;margin-bottom:18px}
+.sheet h3{font-size:22px;margin:26px 0 4px}
+.sheet h3+small{display:block;color:var(--soft);font-size:14px;margin-bottom:8px}
+.f{display:block;margin-bottom:16px}
+.f>span{display:block;font-weight:800;font-size:16px;margin-bottom:6px}
+.f small{display:block;color:var(--soft);font-size:14px;margin-top:4px}
+.in-t{width:100%;min-height:46px;padding:10px 14px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-size:16px}
+textarea.in-t{min-height:80px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px}
+.notes{list-style:none;padding:0;margin:0 0 8px}
+.notes li{display:flex;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.notes li>span{flex:1}
+.notes li em{display:block;font-style:normal;font-size:14px;color:var(--soft)}
+.notes.done li{color:var(--soft)}
+.x{flex:none;width:44px;height:44px;margin:-6px -8px -6px 0;border:0;background:none;color:var(--soft);font-size:22px}
+.addrow{display:flex;gap:8px}
+.addrow .in-t{flex:1}
+.check{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:700}
+.check input{width:22px;height:22px;accent-color:var(--coral)}
+.caught{background:var(--card);border-radius:22px;padding:14px;margin-bottom:8px}
+.caught p{margin:0 0 10px}
+.foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:24px}
+.danger{color:#c2452d}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-weight:800;font-size:15px}
+.chip[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#f3efe9}
+.members{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:4px 12px;margin-bottom:8px}
+.about p{margin:0 0 14px}
+.about .lead{font:600 24px/1.25 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 1}
+.about ol{padding-inline-start:22px;margin:0 0 10px}
+.about li{margin-bottom:8px}
+.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:700;z-index:20;max-width:calc(100% - 32px);text-align:center}
+.toast[hidden]{display:none}
+</style>
+
+<!-- Friend sheet -->
+<div id="veil" class="veil" hidden>
+  <form id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle" autocomplete="off">
+    <h2 id="sTitle">Add a friend</h2>
+    <div id="caughtBox" class="caught">
+      <p id="caughtText"></p>
+      <div class="row"><button type="button" class="btn pri" id="caughtToday">We caught up today</button><button type="button" class="btn" id="msgBtn">Write a message</button></div>
+      <label class="muted" style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px">Caught up another day? <input type="date" id="caughtDate" class="in-t" style="width:auto"></label>
+    </div>
+    <label class="f" style="margin-top:14px"><span>Name</span><input id="fName" class="in-t" required maxlength="60"></label>
+    <div class="f"><span>Birthday</span>
+      <div class="two"><select id="fDay" class="in-t" aria-label="Birthday day"></select><select id="fMon" class="in-t" aria-label="Birthday month"></select></div>
+      <small>Optional. Only the day and month are needed.</small></div>
+    <label class="f"><span>How you know each other</span><input id="fMet" class="in-t" maxlength="120" placeholder="Uni, church, the old netball team…"></label>
+    <label class="f"><span>I'd like to be in touch</span><select id="fRhythm" class="in-t"></select>
+      <small>Just a private sense of rhythm, so Frend can gently bring them to mind. No alerts, no scores.</small></label>
+
+    <h3>Things to remember</h3><small>What's happening in their life, so you can ask about it. Tap "Plan it" to turn something into an idea for you two.</small>
+    <ul id="noteList" class="notes"></ul>
+    <div class="addrow"><input id="noteIn" class="in-t" maxlength="200" placeholder="Wants to try the new ramen place" aria-label="New thing to remember"><button type="button" class="btn" data-add="notes">Add</button></div>
+
+    <h3>Things to do together</h3><small>Ideas for your next catch-up. Tick them off when you do them.</small>
+    <ul id="ideaList" class="notes"></ul>
+    <div class="addrow"><input id="ideaIn" class="in-t" maxlength="160" placeholder="Hike Mt Coot-tha at sunrise" aria-label="New idea"><button type="button" class="btn" data-add="ideas">Add</button></div>
+    <ul id="doneList" class="notes done"></ul>
+
+    <h3>Big days</h3><small>Exams, interviews, moves, anniversaries. Frend will bring them up so you can wish them well.</small>
+    <ul id="dayList" class="notes"></ul>
+    <input id="dayText" class="in-t" maxlength="100" placeholder="The job interview, moving day…" aria-label="What's happening">
+    <div class="row" style="margin-top:8px;align-items:center"><input type="date" id="dayDate" class="in-t" style="width:auto" aria-label="Date"><label class="check"><input type="checkbox" id="dayYearly"> Every year</label><button type="button" class="btn" data-add="days">Add</button></div>
+
+    <h3>What I appreciate about them</h3><small>Write it as if you're telling them, so it's ready for a birthday or thank-you message.</small>
+    <ul id="thanksList" class="notes"></ul>
+    <div class="addrow"><input id="thanksIn" class="in-t" maxlength="200" placeholder="You always make time to listen." aria-label="Something you appreciate"><button type="button" class="btn" data-add="thanks">Add</button></div>
+
+    <h3>Gift ideas</h3>
+    <textarea id="fGift" class="in-t" maxlength="500" aria-label="Gift ideas" style="margin-top:6px"></textarea>
+    <div class="foot">
+      <button type="button" class="btn quiet danger" id="delBtn">Remove</button>
+      <div class="row"><button type="button" class="btn" data-close="veil">Cancel</button><button type="submit" class="btn pri">Save</button></div>
+    </div>
+  </form>
+</div>
+
+<!-- Circle sheet -->
+<div id="cveil" class="veil" hidden>
+  <form id="csheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="cTitle" autocomplete="off">
+    <h2 id="cTitle">New circle</h2>
+    <div id="cActions" class="caught">
+      <p id="cCaught"></p>
+      <div class="row"><button type="button" class="btn pri" id="cCaughtBtn">We all caught up today</button><button type="button" class="btn" id="cMsgBtn">Message the group</button></div>
+    </div>
+    <label class="f" style="margin-top:14px"><span>Circle name</span><input id="cName" class="in-t" required maxlength="50" placeholder="Uni mates, church crew, the hiking group…"></label>
+    <h3>Who's in it</h3>
+    <div id="cMembers" class="members"></div>
+    <h3>Things to do together</h3><small>Ideas for a group catch-up.</small>
+    <ul id="cIdeaList" class="notes"></ul>
+    <div class="addrow"><input id="cIdeaIn" class="in-t" maxlength="160" placeholder="Picnic and board games at New Farm Park" aria-label="New group idea"><button type="button" class="btn" id="cIdeaAdd">Add</button></div>
+    <ul id="cDoneList" class="notes done"></ul>
+    <div class="foot">
+      <button type="button" class="btn quiet danger" id="cDelBtn">Remove</button>
+      <div class="row"><button type="button" class="btn" data-close="cveil">Cancel</button><button type="submit" class="btn pri">Save</button></div>
+    </div>
+  </form>
+</div>
+
+<!-- Message helper -->
+<div id="mveil" class="veil top" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h2 id="mTitle">A message</h2>
+    <div id="mChips" class="chips" role="group" aria-label="What's it for"></div>
+    <div id="mOpts"></div>
+    <label class="f"><span>Your message</span><textarea id="mText" class="in-t" style="min-height:150px"></textarea>
+      <small>A starting point. Make it your own, then copy it into Messages, WhatsApp or wherever you chat.</small></label>
+    <div class="foot" style="margin-top:8px"><button type="button" class="btn" data-close="mveil">Close</button><button type="button" class="btn pri" id="mCopy">Copy message</button></div>
+  </div>
+</div>
+
+<!-- About -->
+<div id="aveil" class="veil" hidden>
+  <div class="sheet about" role="dialog" aria-modal="true" aria-labelledby="aTitle">
+    <h2 id="aTitle">Why Frend?</h2>
+    <p class="lead">Frend helps you be the friend you want to be.</p>
+    <p><b>Why.</b> Good friendships are one of the strongest foundations of a happy, healthy life. They rarely end with a falling out. More often they fade quietly, when life gets busy and we forget to show we care.</p>
+    <p><b>How.</b> Frend remembers the little things for you, brings people to mind at the right moments, and turns care into small, real actions: a message, a plan, a thank you. Then it gets out of the way, so your time goes into your friendships, not the app.</p>
+    <h3>What Frend stands for</h3>
+    <ol>
+      <li><b>Prompts, not pressure.</b> No scores, streaks, rankings, overdue alerts or guilt.</li>
+      <li><b>People first, app second.</b> Most visits should take under a minute.</li>
+      <li><b>Remembering is caring.</b> The details show you were listening.</li>
+      <li><b>Private by default.</b> Your notes are yours. Frend never contacts your friends on its own.</li>
+      <li><b>Grounded, but warm.</b> Time together, small check-ins, gratitude and following up are what build closeness.</li>
+      <li><b>Everything optional.</b> Ignore anything you like, with no consequence.</li>
+    </ol>
+    <div class="foot"><span></span><button type="button" class="btn pri" data-close="aveil">Back to my people</button></div>
+  </div>
+</div>
+<!-- Your data -->
+<div id="dveil" class="veil" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <h2 id="dTitle">Your data</h2>
+    <p id="dWhere" style="margin:0 0 6px"></p>
+    <p class="muted" style="margin:0 0 4px;font-size:15px">Frend never sends your notes anywhere. A backup is a small file with everything in it, so you can keep it safe or move Frend to another device.</p>
+    <h3>Back up</h3>
+    <div class="row" style="margin-top:8px"><button type="button" class="btn pri" id="bkSave">Save a backup file</button><button type="button" class="btn" id="bkCopy">Copy backup</button></div>
+    <h3>Restore</h3><small>This replaces what is in Frend now with the backup.</small>
+    <label class="btn" style="display:inline-flex;align-items:center;margin-bottom:10px">Choose a backup file<input type="file" id="rsFile" accept=".json,application/json,text/plain" hidden></label>
+    <textarea id="rsText" class="in-t" placeholder="Or paste a copied backup here" aria-label="Paste a backup"></textarea>
+    <div class="foot"><button type="button" class="btn" data-close="dveil">Close</button><button type="button" class="btn pri" id="rsBtn">Restore</button></div>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+{
+const NB=' ';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RHYTHMS=[[0,'No set rhythm'],[7,'About weekly'],[21,'Every few weeks'],[30,'About monthly'],[90,'Every few months'],[180,'A couple of times a year']];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const SPARKS=['A short message just to say you thought of them often means more than people expect.','Seen anything lately they would enjoy? A photo, a song or a link is an easy way in.','You could suggest a walk, a coffee or a quick call this week.','Ask how something in their life is going, then really listen.','Is there something they did that you never thanked them for?'];
+const REFLECT=['Who has made your life a little better lately? You could tell them.','Is there someone you have drifted from that you miss?','Which friend would you like to know more deeply this year?','Who might need some encouragement right now?','Which friendships give you energy? How could you make more room for them?','Who has been there for you when it counted?'];
+const AVC=['#ffc94a','#ffb199','#9fd3d1','#e8d5b5','#c9b8e8','#b8dba2'];
+const LS='tend-book-v1';
+const RIDGE='<svg class="ridge" viewBox="0 0 400 100" aria-hidden="true"><circle cx="318" cy="38" r="20" fill="#ffc94a"/><path d="M0 100C50 52 120 40 190 66s150-8 210-24v58z" fill="#155e66"/><path d="M60 100c18-36 52-52 92-52s66 22 84 52z" fill="#ff6a3d"/><path d="M220 100c18-26 48-40 84-40s70 18 96 34v6z" fill="#ffb199"/></svg>';
+
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const daysBetween=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+const first=n=>(n||'').trim().split(/\s+/)[0];
+const lc1=s=>s?s.charAt(0).toLowerCase()+s.slice(1):s;
+const toIdea=s=>{const t=s.trim().replace(/^(?:(?:they|he|she)\s+)?(?:really\s+)?(?:wants?|would\s+(?:love|like)|is\s+keen|keen|hopes?|wanna|mentioned)\s+(?:to\s+)?/i,'');return t.charAt(0).toUpperCase()+t.slice(1)};
+const sent=s=>{s=s.trim();return /[.!?]$/.test(s)?s:s+'.'};
+const fmtDate=s=>parse(s).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});
+const fmtDay=d=>d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
+const inDays=n=>n===0?'today':n===1?'tomorrow':'in'+NB+n+NB+'days';
+
+function ago(d){
+  if(!d)return null;const n=daysBetween(d,today());
+  if(n<=0)return 'today';if(n===1)return 'yesterday';if(n<14)return n+NB+'days ago';
+  if(n<60)return 'about'+NB+Math.round(n/7)+NB+'weeks ago';if(n<365)return 'about'+NB+Math.round(n/30)+NB+'months ago';
+  return 'over a year ago';
+}
+function nextBday(mmdd){
+  if(!mmdd)return null;const [m,d]=mmdd.split('-').map(Number);const t=parse(today());
+  let n=new Date(t.getFullYear(),m-1,d);if(n<t)n=new Date(t.getFullYear()+1,m-1,d);
+  return {date:n,days:Math.round((n-t)/864e5)};
+}
+function nextDay(d){
+  if(d.yearly)return nextBday(d.date.slice(5));
+  const n=daysBetween(today(),d.date);return n<0?null:{date:parse(d.date),days:n};
+}
+
+/* ---------- state ---------- */
+let S={friends:[],circles:[],meta:{},updated:0};
+function norm(s){
+  s=Object.assign({friends:[],circles:[],meta:{},updated:0},s);
+  s.friends=(s.friends||[]).map(f=>Object.assign({notes:[],ideas:[],days:[],thanks:[],history:[],gift:'',met:'',birthday:'',rhythm:0,last:null},f));
+  s.circles=(s.circles||[]).map(c=>Object.assign({members:[],ideas:[],last:null},c));
+  return s;
+}
+try{const raw=localStorage.getItem(LS);if(raw)S=norm(JSON.parse(raw))}catch(e){}
+
+let ref=null,writing=false,queued=false,timer=null,syncMsg='Saved on this device';
+function persist(){
+  S.updated=Date.now();
+  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+  if(!ref)return;clearTimeout(timer);timer=setTimeout(flush,600);
+}
+async function flush(){
+  if(writing){queued=true;return}
+  writing=true;
+  try{await ref.set(JSON.parse(JSON.stringify(S)));setSync('Saved to your Claude account, on all your devices')}
+  catch(e){setSync('Saved on this device. Syncing will resume when possible.')}
+  writing=false;if(queued){queued=false;flush()}
+}
+function setSync(t){syncMsg=t;$('sync').textContent=t}
+const friendById=id=>S.friends.find(x=>x.id===id);
+
+/* ---------- views ---------- */
+let view='home',fview='people',thinkIdx=0;
+function show(v){
+  view=v;$('home').hidden=v!=='home';$('friends').hidden=v!=='friends';
+  document.querySelectorAll('.tab').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  render();window.scrollTo(0,0);
+}
+
+function score(f){
+  const since=f.last?daysBetween(f.last,today()):null;
+  if(f.rhythm>0)return since==null?1.2:since/f.rhythm;
+  return since==null?0.6:since/120;
+}
+function candidates(){
+  const list=S.friends.slice().sort((a,b)=>score(b)-score(a));
+  const soon=list.filter(f=>f.days.some(d=>{const n=nextDay(d);return n&&n.days<=2}));
+  const due=list.filter(f=>score(f)>=1&&!soon.includes(f));
+  const c=soon.concat(due);return c.concat(list.filter(f=>!c.includes(f)));
+}
+function sparkFor(f){
+  const big=f.days.map(d=>({d,n:nextDay(d)})).filter(x=>x.n&&x.n.days<=3).sort((a,b)=>a.n.days-b.n.days)[0];
+  if(big)return {text:big.d.text+' is '+inDays(big.n.days)+'. A quick good-luck message would mean a lot.',occ:'bigday',ref:big.d.id};
+  const b=nextBday(f.birthday);
+  if(b&&b.days<=14)return {text:b.days===0?'It is their birthday today!':'Their birthday is '+inDays(b.days)+'.',occ:'birthday'};
+  const opts=[];
+  if(f.notes.length)opts.push({text:'You noted: “'+f.notes[f.notes.length-1].text+'”',occ:'hi'});
+  const open=f.ideas.filter(i=>!i.done);
+  if(open.length){const i=open[hash(f.id+today())%open.length];opts.push({text:'An idea for you two: '+i.text,occ:'plan',ref:i.id})}
+  if(f.thanks.length){const t=f.thanks[hash(today()+f.id)%f.thanks.length];opts.push({text:'Something you appreciate: “'+t.text+'” Maybe tell them?',occ:'thanks',ref:t.id})}
+  if(opts.length)return opts[hash(f.id+today())%opts.length];
+  return {text:SPARKS[hash(f.id+today())%SPARKS.length],occ:'hi'};
+}
+let currentSpark=null;
+function renderThink(){
+  const box=$('think');
+  if(!S.friends.length){
+    box.innerHTML=RIDGE+'<div class="empty"><p class="k lbl">Welcome to Frend</p><h3>Start with one person</h3><p>Add a friend you would like to stay close to. Frend will quietly bring them to mind now and then.</p><button class="btn pri" data-act="add">Add a friend</button></div>';return;
+  }
+  if(S.meta.snooze===today()){
+    box.innerHTML=RIDGE+'<div class="empty"><p class="k lbl">Rest day</p><h3>Nothing for today</h3><p>Enjoy your day. Frend will be here when you are ready.</p><button class="btn" data-act="unsnooze">Show someone anyway</button></div>';return;
+  }
+  const c=candidates();const f=c[thinkIdx%c.length];
+  const since=f.last?'You last caught up '+ago(f.last)+'.':'You have not noted a catch-up yet.';
+  const sp=sparkFor(f);currentSpark={id:f.id,...sp};
+  box.innerHTML=RIDGE+'<p class="k lbl">Thinking of'+(f.met?' · '+esc(f.met):'')+'</p><h3>'+esc(f.name)+'</h3><p class="since">'+esc(since)+'</p><p class="spark">'+esc(sp.text)+'</p>'+
+    '<div class="row"><button class="btn pri" data-act="caught" data-id="'+esc(f.id)+'">We caught up</button><button class="btn" data-act="say" data-id="'+esc(f.id)+'">Write a message</button></div>'+
+    '<div class="row" style="margin-top:6px;gap:0">'+(c.length>1?'<button class="btn quiet" data-act="next">Someone else</button>':'')+
+    '<button class="btn quiet" data-act="open" data-id="'+esc(f.id)+'">Details</button><button class="btn quiet" data-act="snooze">Not today</button></div>';
+}
+
+function avatar(f){return '<span class="av" style="background:'+AVC[hash(f.id)%AVC.length]+'">'+esc((f.name||'?').trim().charAt(0).toUpperCase())+'</span>'}
+
+function upcoming(){
+  const out=[];
+  for(const f of S.friends){
+    const b=nextBday(f.birthday);if(b)out.push({f,n:b,label:'Birthday',sub:f.gift?'Gift idea: '+f.gift.split('\n')[0]:'Birthday'});
+    for(const d of f.days){const n=nextDay(d);if(n)out.push({f,n,label:d.text,sub:d.text})}
+  }
+  return out.filter(x=>x.n.days<=45).sort((a,b)=>a.n.days-b.n.days);
+}
+function renderBdays(){
+  const up=upcoming();
+  $('icsBtn').hidden=!canSave()||!S.friends.some(f=>f.birthday||f.days.length);
+  $('bdays').innerHTML=up.length?up.map(({f,n,sub,label})=>'<li><button class="item" data-act="open" data-id="'+esc(f.id)+'">'+avatar(f)+'<span class="t"><span class="n">'+esc(f.name)+'</span><span class="s">'+esc(label==='Birthday'?sub:sub)+'</span></span><span class="when"><b>'+esc(fmtDay(n.date))+'</b><br>'+inDays(n.days)+'</span></button></li>').join('')
+    :'<li class="muted" style="padding:14px 2px">Nothing in the next six weeks. Birthdays and big days you add will show up here.</li>';
+}
+
+function renderReflect(){
+  const m=today().slice(0,7);const sec=$('reflectSec');
+  if(!S.friends.length||S.meta.reflected===m){sec.hidden=true;return}
+  const [y,mo]=m.split('-').map(Number);
+  $('reflectText').textContent=REFLECT[(y*12+mo)%REFLECT.length];sec.hidden=false;
+}
+
+function renderFriends(){
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fv===fview)));
+  $('peopleView').hidden=fview!=='people';$('circleView').hidden=fview!=='circles';
+  const q=$('q').value.trim().toLowerCase();
+  const list=S.friends.filter(f=>!q||f.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+  $('count').textContent=S.friends.length?S.friends.length+NB+(S.friends.length===1?'friend':'friends'):'';
+  $('flist').innerHTML=list.length?list.map(f=>{
+    const sub=f.last?'Caught up '+ago(f.last):(f.met||'No catch-ups noted yet');
+    return '<li><button class="item" data-act="open" data-id="'+esc(f.id)+'">'+avatar(f)+'<span class="t"><span class="n">'+esc(f.name)+'</span><span class="s">'+esc(sub)+'</span></span></button></li>'}).join('')
+    :'<li class="muted" style="padding:14px 2px">'+(S.friends.length?'No one by that name.':'No friends added yet. Tap + to add someone.')+'</li>';
+  const cs=S.circles.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  $('clist').innerHTML=cs.length?cs.map(c=>{
+    const ms=c.members.map(friendById).filter(Boolean);
+    const sub=ms.length?ms.map(m=>first(m.name)).join(', '):'No one added yet';
+    return '<li><button class="item" data-act="openCircle" data-id="'+esc(c.id)+'"><span class="t"><span class="n">'+esc(c.name)+'</span><span class="s">'+esc(sub)+'</span></span><span class="stack-av">'+ms.slice(0,4).map(avatar).join('')+'</span></button></li>'}).join('')
+    :'<li class="muted" style="padding:14px 2px">No circles yet. Start one for a group you would love to see more of.</li>';
+}
+
+function render(){
+  const now=new Date(),h=now.getHours();
+  $('date').textContent=now.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
+  $('greet').textContent=h<12?'Good morning!':h<17?'Good afternoon!':'Good evening!';
+  $('greetSub').textContent=view==='home'?'Who’s on your mind today?':'All the good people in your life.';
+  if(view==='home'){renderThink();renderBdays();renderReflect();$('sync').textContent=syncMsg}
+  else renderFriends();
+}
+
+/* ---------- sheets ---------- */
+let tt;function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,2600)}
+function openVeil(id){$(id).hidden=false;document.body.style.overflow='hidden';const s=$(id).querySelector('.sheet');if(s)s.scrollTop=0}
+function closeVeil(id){$(id).hidden=true;if(['veil','cveil','mveil','aveil','dveil'].every(v=>$(v).hidden))document.body.style.overflow=''}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c){closeVeil(c.dataset.close);if(c.dataset.close==='veil')draft=null}});
+['veil','cveil','mveil','aveil','dveil'].forEach(v=>$(v).addEventListener('click',e=>{if(e.target===$(v))closeVeil(v)}));
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const v=['mveil','dveil','aveil','cveil','veil'].find(v=>!$(v).hidden);if(v)closeVeil(v)});
+
+function logCatch(f,date){
+  if(!f.last||date>f.last)f.last=date;
+  f.history=(f.history||[]).concat(date).sort().slice(-60);
+}
+function caught(id,date){
+  const f=friendById(id);if(!f)return;logCatch(f,date);
+  persist();thinkIdx=0;render();toast('Lovely! Glad you caught up with '+first(f.name)+'.');
+}
+
+/* ---------- friend sheet ---------- */
+let editing=null,draft=null,delArm=false;
+(function fillSelects(){
+  let d='<option value="">Day</option>';for(let i=1;i<=31;i++)d+='<option value="'+pad(i)+'">'+i+'</option>';$('fDay').innerHTML=d;
+  $('fMon').innerHTML='<option value="">Month</option>'+MONTHS.map((m,i)=>'<option value="'+pad(i+1)+'">'+m+'</option>').join('');
+  $('fRhythm').innerHTML=RHYTHMS.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('');
+})();
+
+function openSheet(id){
+  editing=id||null;delArm=false;
+  const f=id?friendById(id):null;
+  draft=f?JSON.parse(JSON.stringify(f)):norm({friends:[{id:uid(),name:''}]}).friends[0];
+  $('sTitle').textContent=f?f.name:'Add a friend';
+  $('fName').value=draft.name;
+  const [m,d]=(draft.birthday||'-').split('-');$('fMon').value=m||'';$('fDay').value=d||'';
+  $('fMet').value=draft.met||'';$('fRhythm').value=String(draft.rhythm||0);$('fGift').value=draft.gift||'';
+  ['caughtDate','noteIn','ideaIn','dayText','dayDate','thanksIn'].forEach(k=>$(k).value='');$('dayYearly').checked=false;
+  $('caughtDate').max=today();
+  $('caughtBox').hidden=!f;$('delBtn').hidden=!f;$('delBtn').textContent='Remove';
+  renderDraft();openVeil('veil');
+  if(!f)setTimeout(()=>$('fName').focus(),50);
+}
+const delBtn=(k,i)=>'<button type="button" class="x" data-del="'+k+'" data-i="'+i+'" aria-label="Remove">×</button>';
+function renderDraft(){
+  $('caughtText').textContent=draft.last?'Last caught up '+ago(draft.last)+'.':'No catch-ups noted yet.';
+  $('noteList').innerHTML=draft.notes.map((n,i)=>'<li><span>'+esc(n.text)+'<em>'+esc(fmtDate(n.date))+'</em></span><button type="button" class="btn sm" data-plan="'+i+'">Plan it</button>'+delBtn('notes',i)+'</li>').join('');
+  const open=draft.ideas.map((x,i)=>({x,i})).filter(o=>!o.x.done),done=draft.ideas.map((x,i)=>({x,i})).filter(o=>o.x.done).slice(-5).reverse();
+  $('ideaList').innerHTML=open.map(({x,i})=>'<li><span>'+esc(x.text)+'</span><button type="button" class="btn sm" data-done="'+i+'">Did it</button>'+delBtn('ideas',i)+'</li>').join('');
+  $('doneList').innerHTML=done.map(({x,i})=>'<li><span>'+esc(x.text)+'<em>Done together, '+esc(fmtDate(x.done))+'</em></span>'+delBtn('ideas',i)+'</li>').join('');
+  $('dayList').innerHTML=draft.days.map((d,i)=>'<li><span>'+esc(d.text)+'<em>'+esc(d.yearly?parse(d.date).toLocaleDateString('en-AU',{day:'numeric',month:'long'})+', every year':fmtDate(d.date))+'</em></span>'+delBtn('days',i)+'</li>').join('');
+  $('thanksList').innerHTML=draft.thanks.map((t,i)=>'<li><span>'+esc(t.text)+'</span>'+delBtn('thanks',i)+'</li>').join('');
+}
+function addTo(k){
+  if(k==='days'){
+    const t=$('dayText').value.trim(),d=$('dayDate').value;
+    if(!t){$('dayText').focus();return}if(!d){$('dayDate').focus();toast('Pick a date for this big day.');return}
+    draft.days.push({id:uid(),text:t,date:d,yearly:$('dayYearly').checked});$('dayText').value='';$('dayDate').value='';$('dayYearly').checked=false;
+  }else{
+    const inp=$({notes:'noteIn',ideas:'ideaIn',thanks:'thanksIn'}[k]);const t=inp.value.trim();if(!t)return;
+    draft[k].push(k==='ideas'?{id:uid(),text:t,done:null}:{id:uid(),text:t,date:today()});inp.value='';
+  }
+  renderDraft();
+}
+$('sheet').addEventListener('click',e=>{
+  const a=e.target.closest('[data-add]'),dl_=e.target.closest('[data-del]'),pl=e.target.closest('[data-plan]'),dn=e.target.closest('[data-done]');
+  if(a)addTo(a.dataset.add);
+  else if(dl_){draft[dl_.dataset.del].splice(Number(dl_.dataset.i),1);renderDraft()}
+  else if(pl){const n=draft.notes[Number(pl.dataset.plan)];draft.ideas.push({id:uid(),text:toIdea(n.text),done:null});renderDraft();toast('Added to things to do together.')}
+  else if(dn){const x=draft.ideas[Number(dn.dataset.done)];x.done=today();logCatch(draft,today());renderDraft();toast('Lovely! Saved as a memory.')}
+});
+[['noteIn','notes'],['ideaIn','ideas'],['thanksIn','thanks'],['dayText','days']].forEach(([i,k])=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTo(k)}}));
+function collectDraft(){
+  const m=$('fMon').value,d=$('fDay').value;
+  Object.assign(draft,{name:$('fName').value.trim()||draft.name,birthday:m&&d?m+'-'+d:'',met:$('fMet').value.trim(),rhythm:Number($('fRhythm').value)||0,gift:$('fGift').value.trim()});
+}
+$('sheet').addEventListener('submit',e=>{
+  e.preventDefault();const name=$('fName').value.trim();if(!name){$('fName').focus();return}
+  if($('noteIn').value.trim())addTo('notes');if($('ideaIn').value.trim())addTo('ideas');if($('thanksIn').value.trim())addTo('thanks');
+  if($('dayText').value.trim()&&$('dayDate').value)addTo('days');
+  collectDraft();
+  const i=S.friends.findIndex(x=>x.id===draft.id);if(i>=0)S.friends[i]=draft;else S.friends.push(draft);
+  const isNew=i<0,nm=first(draft.name);persist();closeVeil('veil');draft=null;render();toast(isNew?nm+' added.':'Saved.');
+});
+$('caughtToday').onclick=()=>{logCatch(draft,today());renderDraft();toast('Noted. Save to keep it.')};
+$('caughtDate').addEventListener('change',e=>{const v=e.target.value;if(v&&v<=today()){logCatch(draft,v);renderDraft()}});
+$('msgBtn').onclick=()=>{collectDraft();openComposer('friend',draft)};
+$('delBtn').onclick=()=>{
+  if(!delArm){delArm=true;$('delBtn').textContent='Tap again to remove';return}
+  const nm=first(draft.name),id=editing;S.friends=S.friends.filter(x=>x.id!==id);
+  S.circles.forEach(c=>c.members=c.members.filter(m=>m!==id));
+  persist();closeVeil('veil');draft=null;render();toast(nm+' removed.');
+};
+
+/* ---------- circle sheet ---------- */
+let cdraft=null,cDelArm=false;
+function openCircle(id){
+  const c=id?S.circles.find(x=>x.id===id):null;cDelArm=false;
+  cdraft=c?JSON.parse(JSON.stringify(c)):{id:uid(),name:'',members:[],ideas:[],last:null};
+  $('cTitle').textContent=c?c.name:'New circle';$('cName').value=cdraft.name;$('cIdeaIn').value='';
+  $('cActions').hidden=!c;$('cDelBtn').hidden=!c;$('cDelBtn').textContent='Remove';
+  renderCDraft();openVeil('cveil');if(!c)setTimeout(()=>$('cName').focus(),50);
+}
+function renderCDraft(){
+  $('cCaught').textContent=cdraft.last?'You last got together '+ago(cdraft.last)+'.':'No group catch-ups noted yet.';
+  const fs=S.friends.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  $('cMembers').innerHTML=fs.length?fs.map(f=>'<label class="check"><input type="checkbox" value="'+esc(f.id)+'"'+(cdraft.members.includes(f.id)?' checked':'')+'> '+esc(f.name)+'</label>').join(''):'<p class="muted" style="margin:0">Add some friends first, then you can group them here.</p>';
+  const open=cdraft.ideas.map((x,i)=>({x,i})).filter(o=>!o.x.done),done=cdraft.ideas.map((x,i)=>({x,i})).filter(o=>o.x.done).slice(-5).reverse();
+  $('cIdeaList').innerHTML=open.map(({x,i})=>'<li><span>'+esc(x.text)+'</span><button type="button" class="btn sm" data-cdone="'+i+'">Did it</button><button type="button" class="x" data-cdel="'+i+'" aria-label="Remove">×</button></li>').join('');
+  $('cDoneList').innerHTML=done.map(({x,i})=>'<li><span>'+esc(x.text)+'<em>Done together, '+esc(fmtDate(x.done))+'</em></span><button type="button" class="x" data-cdel="'+i+'" aria-label="Remove">×</button></li>').join('');
+}
+function cIdeaAdd(){const t=$('cIdeaIn').value.trim();if(!t)return;cdraft.ideas.push({id:uid(),text:t,done:null});$('cIdeaIn').value='';renderCDraft()}
+$('cIdeaAdd').onclick=cIdeaAdd;
+$('cIdeaIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();cIdeaAdd()}});
+$('cMembers').addEventListener('change',e=>{const v=e.target.value;if(e.target.checked){if(!cdraft.members.includes(v))cdraft.members.push(v)}else cdraft.members=cdraft.members.filter(m=>m!==v)});
+$('csheet').addEventListener('click',e=>{
+  const d=e.target.closest('[data-cdone]'),x=e.target.closest('[data-cdel]');
+  if(d){cdraft.ideas[Number(d.dataset.cdone)].done=today();cdraft.last=today();renderCDraft();toast('Lovely! Saved as a memory.')}
+  else if(x){cdraft.ideas.splice(Number(x.dataset.cdel),1);renderCDraft()}
+});
+function groupCaught(){
+  const t=today();cdraft.last=t;
+  cdraft.members.forEach(id=>{const f=friendById(id);if(f)logCatch(f,t)});
+}
+$('cCaughtBtn').onclick=()=>{groupCaught();const c=S.circles.find(x=>x.id===cdraft.id);if(c)c.last=cdraft.last;persist();renderCDraft();toast('Lovely! Noted for everyone.')};
+$('cMsgBtn').onclick=()=>{cdraft.name=$('cName').value.trim()||cdraft.name;openComposer('circle',cdraft)};
+$('csheet').addEventListener('submit',e=>{
+  e.preventDefault();const name=$('cName').value.trim();if(!name){$('cName').focus();return}
+  if($('cIdeaIn').value.trim())cIdeaAdd();
+  cdraft.name=name;const i=S.circles.findIndex(x=>x.id===cdraft.id);if(i>=0)S.circles[i]=cdraft;else S.circles.push(cdraft);
+  persist();closeVeil('cveil');render();toast(i<0?name+' created.':'Saved.');
+});
+$('cDelBtn').onclick=()=>{
+  if(!cDelArm){cDelArm=true;$('cDelBtn').textContent='Tap again to remove';return}
+  S.circles=S.circles.filter(x=>x.id!==cdraft.id);persist();closeVeil('cveil');render();toast('Circle removed.');
+};
+
+/* ---------- message helper ---------- */
+let comp=null;
+function occasions(kind,t){
+  if(kind==='circle')return [['plan','Make a plan'],['hi','Just saying hi']];
+  const o=[['hi','Just saying hi']];
+  if(t.birthday)o.push(['birthday','Birthday']);
+  if(t.days.length)o.push(['bigday','Big day']);
+  o.push(['thanks','Thank you']);
+  o.push(['plan','Make a plan']);
+  return o;
+}
+function openComposer(kind,t,occ,refId){
+  const ok=occasions(kind,t).map(o=>o[0]);
+  comp={kind,t,occ:ok.includes(occ)?occ:ok[0],idea:null,day:null,thanks:[]};
+  const open=t.ideas.filter(i=>!i.done);
+  comp.idea=(open.find(i=>i.id===refId)||open[0]||{}).id||null;
+  if(kind==='friend'){
+    const ds=t.days.map(d=>({d,n:nextDay(d)})).filter(x=>x.n).sort((a,b)=>a.n.days-b.n.days);
+    comp.day=(t.days.find(d=>d.id===refId)||(ds[0]&&ds[0].d)||t.days[0]||{}).id||null;
+    const tk=t.thanks.find(x=>x.id===refId);
+    comp.thanks=tk?[tk.id]:t.thanks.slice(0,2).map(x=>x.id);
+  }
+  $('mTitle').textContent='A message for '+(kind==='circle'?t.name||'the group':first(t.name));
+  renderComposer();openVeil('mveil');
+}
+function buildMsg(){
+  const {kind,t,occ}=comp;
+  const ideas=t.ideas.filter(i=>!i.done),idea=ideas.find(i=>i.id===comp.idea);
+  if(kind==='circle'){
+    if(occ==='plan')return idea?'Hey team! I had an idea for our next get-together: '+sent(idea.text)+' Who’s keen?':'Hey team! It’s been too long. Keen to get together soon? Who’s free?';
+    return 'Hey team! Just thinking of you all. How’s everyone going? Would love to catch up soon.';
+  }
+  const n=first(t.name);
+  const tx=t.thanks.filter(x=>comp.thanks.includes(x.id)).map(x=>sent(x.text)).join(' ');
+  const add=s=>s?' '+s:'';
+  if(occ==='birthday')return 'Happy birthday, '+n+'! I hope you have a wonderful day.'+add(tx)+' Let’s celebrate soon.';
+  if(occ==='bigday'){const d=t.days.find(x=>x.id===comp.day);return 'Hey '+n+'! Just wanted to say good luck for '+(d?lc1(d.text).replace(/[.!?]$/,''):'the big day')+'. You’ve got this, and I’m thinking of you.'}
+  if(occ==='thanks')return 'Hey '+n+', no particular reason, I just wanted to say I really appreciate you.'+add(tx);
+  if(occ==='plan')return idea?'Hey '+n+'! I had an idea for our next catch-up: '+sent(idea.text)+' Keen? Let me know what suits.':'Hey '+n+'! It’s been a while. Keen to catch up soon? Let me know what suits.';
+  return 'Hey '+n+'! Was just thinking of you. How’s everything going?'+add(tx);
+}
+function renderComposer(){
+  const {kind,t,occ}=comp;
+  $('mChips').innerHTML=occasions(kind,t).map(([k,l])=>'<button type="button" class="chip" data-occ="'+k+'" aria-pressed="'+(k===occ)+'">'+l+'</button>').join('');
+  let h='';
+  const ideas=t.ideas.filter(i=>!i.done);
+  if(occ==='plan'&&ideas.length)h+='<label class="f"><span>Which idea?</span><select class="in-t" data-opt="idea">'+ideas.map(i=>'<option value="'+esc(i.id)+'"'+(i.id===comp.idea?' selected':'')+'>'+esc(i.text)+'</option>').join('')+'</select></label>';
+  if(occ==='plan'&&!ideas.length)h+='<p class="muted" style="margin:0 0 14px;font-size:15px">Add things to do together and Frend can suggest one here.</p>';
+  if(occ==='bigday'&&t.days.length>1)h+='<label class="f"><span>Which big day?</span><select class="in-t" data-opt="day">'+t.days.map(d=>'<option value="'+esc(d.id)+'"'+(d.id===comp.day?' selected':'')+'>'+esc(d.text)+'</option>').join('')+'</select></label>';
+  if(kind==='friend'&&['hi','birthday','thanks'].includes(occ)){
+    h+=t.thanks.length?'<div class="f"><span>Include what you appreciate</span>'+t.thanks.map(x=>'<label class="check" style="font-weight:600"><input type="checkbox" data-thx="'+esc(x.id)+'"'+(comp.thanks.includes(x.id)?' checked':'')+'> '+esc(x.text)+'</label>').join('')+'</div>'
+      :(occ==='hi'?'':'<p class="muted" style="margin:0 0 14px;font-size:15px">Tip: add a few things you appreciate about '+esc(first(t.name))+' and they can go straight into messages like this.</p>');
+  }
+  $('mOpts').innerHTML=h;$('mText').value=buildMsg();
+}
+$('mveil').addEventListener('click',e=>{const c=e.target.closest('[data-occ]');if(c){comp.occ=c.dataset.occ;renderComposer()}});
+$('mOpts').addEventListener('change',e=>{
+  const el=e.target;
+  if(el.dataset.opt)comp[el.dataset.opt]=el.value;
+  if(el.dataset.thx){const id=el.dataset.thx;comp.thanks=el.checked?comp.thanks.concat(id):comp.thanks.filter(x=>x!==id)}
+  $('mText').value=buildMsg();
+});
+$('mCopy').onclick=async()=>{
+  const v=$('mText').value;
+  try{await navigator.clipboard.writeText(v);toast('Copied. Paste it wherever you chat.')}
+  catch(e){$('mText').focus();$('mText').select();toast('Select the text and copy it from here.')}
+};
+
+/* ---------- actions ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='add')openSheet();
+  else if(a==='open')openSheet(b.dataset.id);
+  else if(a==='caught')caught(b.dataset.id,today());
+  else if(a==='say'){const f=friendById(b.dataset.id);if(f){const sp=currentSpark&&currentSpark.id===f.id?currentSpark:{};openComposer('friend',f,sp.occ,sp.ref)}}
+  else if(a==='next'){thinkIdx++;renderThink()}
+  else if(a==='snooze'){S.meta.snooze=today();persist();renderThink()}
+  else if(a==='unsnooze'){S.meta.snooze='';persist();renderThink()}
+  else if(a==='about')openVeil('aveil');
+  else if(a==='data')openData();
+  else if(a==='newCircle')openCircle();
+  else if(a==='openCircle')openCircle(b.dataset.id);
+});
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.v));
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{fview=b.dataset.fv;renderFriends()});
+$('addBtn').onclick=()=>{if(view==='friends'&&fview==='circles')openCircle();else openSheet()};
+$('q').addEventListener('input',renderFriends);
+$('reflectDone').onclick=()=>{S.meta.reflected=today().slice(0,7);persist();renderReflect()};
+
+/* ---------- calendar export ---------- */
+let dl=null;
+const inClaude=!document.querySelector('meta[name=frend-standalone]');
+const canSave=()=>!!dl||!inClaude;
+async function saveFile(filename,data,type){
+  if(dl){await dl.save({filename,data});return}
+  if(inClaude)throw new Error('no downloads');
+  const url=URL.createObjectURL(new Blob([data],{type}));
+  const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+$('icsBtn').onclick=async()=>{
+  if(!canSave())return;
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+  const icsEsc=s=>s.replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+  const ev=(id,start,yearly,summary,before)=>['BEGIN:VEVENT','UID:frend-'+id+'@frend','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+start,...(yearly?['RRULE:FREQ=YEARLY']:[]),'SUMMARY:'+icsEsc(summary),'TRANSP:TRANSPARENT',
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(before),'TRIGGER:'+(yearly?'-P7D':'-P1D'),'END:VALARM',
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(summary+' today'),'TRIGGER:PT9H','END:VALARM','END:VEVENT'].join('\r\n');
+  const out=[];
+  for(const f of S.friends){
+    if(f.birthday){const n=nextBday(f.birthday).date;out.push(ev(f.id,n.getFullYear()+f.birthday.replace('-',''),true,f.name+"'s birthday",f.name+"'s birthday is in a week"))}
+    for(const d of f.days){const n=nextDay(d);if(!n)continue;out.push(ev(d.id,ymd(n.date).replace(/-/g,''),d.yearly,first(f.name)+': '+d.text,first(f.name)+': '+d.text+(d.yearly?' is in a week':' is tomorrow')))}
+  }
+  const data=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Frend//Friends//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:Frend',...out,'END:VCALENDAR'].join('\r\n');
+  try{await saveFile('Frend dates.ics',data,'text/calendar');toast('Open the file to add these dates to your calendar.')}catch(e){toast('The calendar file was not saved.')}
+};
+
+/* ---------- your data ---------- */
+const backup=()=>JSON.stringify({app:'frend',version:1,exported:new Date().toISOString(),data:S});
+function openData(){
+  const n=S.friends.length,c=S.circles.length;
+  $('dWhere').textContent=(n?n+NB+(n===1?'friend':'friends')+(c?' and '+c+NB+(c===1?'circle':'circles'):''):'Nothing saved yet')+'. '+(ref?'Saved to your Claude account.':'Saved on this device.');
+  $('bkSave').hidden=!canSave();$('rsText').value='';rsArm=false;$('rsBtn').textContent='Restore';
+  openVeil('dveil');
+}
+$('bkSave').onclick=async()=>{try{await saveFile('Frend backup '+today()+'.json',backup(),'application/json');toast('Backup saved.')}catch(e){toast('The backup was not saved.')}};
+$('bkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(backup());toast('Backup copied. Paste it into Restore in the other Frend.')}catch(e){$('rsText').value=backup();$('rsText').select();toast('Copy the text in the box below.')}};
+$('rsFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;$('rsText').value=await f.text();e.target.value='';toast('Backup loaded. Tap Restore.')});
+let rsArm=false;
+$('rsBtn').onclick=()=>{
+  let o;try{o=JSON.parse($('rsText').value.trim())}catch(e){toast('That does not look like a Frend backup.');return}
+  const d=o&&o.data?o.data:o;
+  if(!d||!Array.isArray(d.friends)){toast('That does not look like a Frend backup.');return}
+  if(S.friends.length&&!rsArm){rsArm=true;$('rsBtn').textContent='Tap again to replace';return}
+  S=norm(d);persist();if(ref)flush();closeVeil('dveil');thinkIdx=0;render();toast('Restored '+S.friends.length+NB+(S.friends.length===1?'friend':'friends')+'.');
+};
+
+render();
+
+/* ---------- standalone: offline + keep storage ---------- */
+if(!inClaude){
+  setSync('Saved on this device. Make a backup now and then under Your data.');
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+/* ---------- sync ---------- */
+(async()=>{
+  if(!inClaude)return;
+  try{
+    const [db,user,d]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('downloads')]);
+    dl=d||null;if(view==='home')renderBdays();
+    if(!db||!user){setSync('Saved on this device');return}
+    const id=await user.id();if(!id){setSync('Saved on this device');return}
+    ref=db.doc('data/users/'+id+'/book');
+    let firstSnap=true;const wait=setTimeout(()=>setSync('Saved on this device. Your account copy cannot be reached yet.'),10000);
+    const stop=ref.onSnapshot(snap=>{
+      if(snap.metadata.fromCache&&firstSnap)return;
+      clearTimeout(wait);
+      if(snap.metadata.hasPendingWrites)return;
+      const r=snap.exists?snap.data():null;
+      if(firstSnap){firstSnap=false;
+        if(!r){if(S.friends.length)flush();else setSync('Saved to your Claude account, on all your devices');return}
+      }
+      if(r&&(r.updated||0)>(S.updated||0)){
+        S=norm(JSON.parse(JSON.stringify(r)));
+        try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+        if(['veil','cveil','mveil'].every(v=>$(v).hidden))render();
+      }else if(r&&(r.updated||0)<(S.updated||0))flush();
+      setSync('Saved to your Claude account, on all your devices');
+    },()=>{clearTimeout(wait);setSync('Saved on this device')});
+    window.addEventListener('pagehide',()=>stop());
+  }catch(e){setSync('Saved on this device')}
+})();
+}
+</script>
+</body>
+</html>
