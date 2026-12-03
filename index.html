@@ -87,6 +87,7 @@ section{margin-top:28px}
 .think .btn{border-color:rgba(243,239,233,.5);background:transparent;color:#f3efe9}
 .think .btn.pri{background:var(--coral);color:var(--on-coral);border-color:var(--coral)}
 .think .btn.quiet{border-color:transparent;color:#bfd6d6;padding-inline:8px;font-size:16px}
+.think .row.fill .btn{font-size:16px;padding-inline:12px}
 .think .row.sec{margin-top:6px;gap:0;justify-content:space-between;flex-wrap:nowrap}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .empty{padding:14px 0 6px}
@@ -237,6 +238,16 @@ section{margin-top:28px}
 <style>
 .veil{position:fixed;inset:0;background:rgba(12,20,22,.5);z-index:10;display:flex;align-items:flex-end;justify-content:center}
 .veil.top{z-index:15}
+.veil.mid{z-index:12}
+.ichip{display:inline-flex;align-items:center;gap:2px;min-height:40px;padding:2px 2px 2px 14px;border-radius:999px;background:var(--sun);color:#3a2a00;font-weight:800;font-size:15px}
+.ichip .x{width:36px;height:36px;margin:0;color:#3a2a00;font-size:20px}
+.ideas{padding:4px 0;background:none}
+.idea{background:var(--card);border-radius:22px;padding:14px 16px;margin-bottom:10px}
+.idea b{display:block;font-size:18px;line-height:1.3}
+.idea small{display:block;color:var(--soft);font-size:14px;margin:4px 0 10px}
+.idea .row{gap:6px}
+.idea a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.btn[disabled]{opacity:.55}
 .veil[hidden]{display:none}
 .sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:30px 30px 0 0;padding:22px max(18px,env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom));animation:up .25s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
@@ -305,6 +316,11 @@ textarea.in-t{min-height:80px;resize:vertical}
     <div class="f"><span>Where they live</span><div class="pp"><input id="fPlace" class="in-t" maxlength="60" placeholder="Start typing a town or city" autocomplete="off" autocapitalize="words" aria-label="Where they live"><div class="pp-list" hidden></div></div><small class="pp-ok" id="fPlaceOk"></small></div>
     <label class="f"><span>How you know each other</span><input id="fMet" class="in-t" maxlength="120" list="metList" placeholder="Uni, church, the old netball team…">
       <small>Friends who share a place or a way you know them are grouped into circles for you.</small></label>
+    <div class="f"><span>Interests</span>
+      <div id="intChips" class="chips" style="margin-bottom:8px"></div>
+      <div class="addrow"><input id="intIn" class="in-t" maxlength="60" list="intList" placeholder="Coffee, camping…" aria-label="Add an interest"><button type="button" class="btn" data-add="interests">Add</button></div>
+      <datalist id="intList"></datalist>
+      <small>What they love doing. Frend uses these to suggest things to do together.</small></div>
     <datalist id="metList"></datalist>
     <label class="f"><span>I'd like to be in touch</span><select id="fRhythm" class="in-t"></select>
       <small>Just a private sense of rhythm, so Frend can gently bring them to mind. No alerts, no scores.</small></label>
@@ -317,6 +333,7 @@ textarea.in-t{min-height:80px;resize:vertical}
     <ul id="ideaList" class="notes"></ul>
     <div class="addrow"><input id="ideaIn" class="in-t" maxlength="160" placeholder="Try the new ramen place" aria-label="New idea"><button type="button" class="btn" data-add="ideas">Add</button></div>
     <ul id="doneList" class="notes done"></ul>
+    <button type="button" class="btn sm" id="ideasBtn" style="margin-top:10px">Ideas from their interests</button>
 
     <h3>Big days</h3><small>Exams, interviews, moves, anniversaries. Frend will bring them up so you can wish them well.</small>
     <ul id="dayList" class="notes"></ul>
@@ -368,6 +385,17 @@ textarea.in-t{min-height:80px;resize:vertical}
     <label class="f"><span>Your message</span><textarea id="mText" class="in-t" style="min-height:150px"></textarea>
       <small>A starting point. Make it your own, then copy it into Messages, WhatsApp or wherever you chat.</small></label>
     <div class="foot" style="margin-top:8px"><button type="button" class="btn" data-close="mveil">Close</button><button type="button" class="btn pri" id="mCopy">Copy message</button></div>
+  </div>
+</div>
+
+<!-- Catch-up ideas -->
+<div id="iveil" class="veil mid" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="iTitle">
+    <h2 id="iTitle">Ideas</h2>
+    <p id="iSub" class="muted" style="margin:-8px 0 14px"></p>
+    <div id="iBody"></div>
+    <p class="muted" style="font-size:13px;margin:14px 0 0">Nearby places come from OpenStreetMap, looked up by town, never by name. Check opening hours before you go.</p>
+    <div class="foot"><button type="button" class="btn" id="iMore">Show different ideas</button><button type="button" class="btn pri" data-close="iveil">Done</button></div>
   </div>
 </div>
 
@@ -544,7 +572,7 @@ function nextDay(d){
 let S={friends:[],circles:[],meta:{},updated:0};
 function norm(s){
   s=Object.assign({friends:[],circles:[],meta:{},updated:0},s);
-  s.friends=(s.friends||[]).map(f=>Object.assign({notes:[],ideas:[],days:[],thanks:[],history:[],gift:'',met:'',place:'',geo:null,birthday:'',rhythm:0,last:null},f));
+  s.friends=(s.friends||[]).map(f=>Object.assign({interests:[],notes:[],ideas:[],days:[],thanks:[],history:[],gift:'',met:'',place:'',geo:null,birthday:'',rhythm:0,last:null},f));
   s.circles=(s.circles||[]).map(c=>Object.assign({members:[],ideas:[],last:null},c));
   const cut=ymd(new Date(Date.now()-60*864e5));
   s.trips=(s.trips||[]).filter(t=>t.end>=cut).map(t=>Object.assign({told:[]},t));
@@ -677,7 +705,7 @@ function renderThink(){
   const since=f.last?'You last caught up '+ago(f.last)+'.':'You have not noted a catch-up yet.';
   const sp=sparkFor(f);currentSpark={id:f.id,...sp};
   box.innerHTML=RIDGE+'<p class="k lbl">Thinking of'+(f.met?' · '+esc(f.met):'')+'</p><h3>'+esc(f.name)+'</h3><p class="since">'+esc(since)+'</p><p class="spark">'+esc(sp.text)+'</p>'+
-    '<div class="row fill"><button class="btn pri" data-act="caught" data-id="'+esc(f.id)+'">We caught up</button><button class="btn" data-act="say" data-id="'+esc(f.id)+'">Write a message</button></div>'+
+    '<div class="row fill"><button class="btn pri" data-act="caught" data-id="'+esc(f.id)+'">We caught up</button></div><div class="row fill" style="margin-top:8px"><button class="btn" data-act="say" data-id="'+esc(f.id)+'">Write a message</button><button class="btn" data-act="ideas" data-id="'+esc(f.id)+'">Catch-up ideas</button></div>'+
     '<div class="row sec">'+(c.length>1?'<button class="btn quiet" data-act="next">Someone else</button>':'')+
     '<button class="btn quiet" data-act="open" data-id="'+esc(f.id)+'">Details</button><button class="btn quiet" data-act="snooze">Not today</button></div>';
 }
@@ -959,10 +987,10 @@ function render(){
 /* ---------- sheets ---------- */
 let tt;function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,2600)}
 function openVeil(id){$(id).hidden=false;document.body.style.overflow='hidden';const s=$(id).querySelector('.sheet');if(s)s.scrollTop=0}
-function closeVeil(id){$(id).hidden=true;if(['veil','cveil','mveil','aveil','dveil'].every(v=>$(v).hidden))document.body.style.overflow=''}
+function closeVeil(id){$(id).hidden=true;if(['veil','cveil','mveil','aveil','dveil','iveil'].every(v=>$(v).hidden))document.body.style.overflow=''}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c){closeVeil(c.dataset.close);if(c.dataset.close==='veil')draft=null}});
-['veil','cveil','mveil','aveil','dveil'].forEach(v=>$(v).addEventListener('click',e=>{if(e.target===$(v))closeVeil(v)}));
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const v=['mveil','dveil','aveil','cveil','veil'].find(v=>!$(v).hidden);if(v)closeVeil(v)});
+['veil','cveil','mveil','aveil','dveil','iveil'].forEach(v=>$(v).addEventListener('click',e=>{if(e.target===$(v))closeVeil(v)}));
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const v=['mveil','iveil','dveil','aveil','cveil','veil'].find(v=>!$(v).hidden);if(v)closeVeil(v)});
 
 function logCatch(f,date){
   if(!f.last||date>f.last)f.last=date;
@@ -988,6 +1016,7 @@ function openSheet(id){
   $('sTitle').textContent=f?f.name:'Add a friend';
   $('fName').value=draft.name;
   const [m,d]=(draft.birthday||'-').split('-');$('fMon').value=m||'';$('fDay').value=d||'';
+  $('intIn').value='';$('intList').innerHTML=[...new Set(INTERESTS.map(s=>s.label).concat(S.friends.flatMap(f=>f.interests)))].sort().map(v=>'<option value="'+esc(v)+'">').join('');
   $('fMet').value=draft.met||'';ppSet('fPlace',draft.place||'',draft.geo||gOf(draft.place||''));
   const uniq=k=>[...new Map(S.friends.map(f=>(f[k]||'').trim()).filter(Boolean).map(v=>[gkey(v),v])).values()].sort();
   $('metList').innerHTML=uniq('met').map(v=>'<option value="'+esc(v)+'">').join('');$('fRhythm').value=String(draft.rhythm||0);$('fGift').value=draft.gift||'';
@@ -1006,12 +1035,16 @@ function renderDraft(){
   $('doneList').innerHTML=done.map(({x,i})=>'<li><span>'+esc(x.text)+'<em>Done together, '+esc(fmtDate(x.done))+'</em></span>'+delBtn('ideas',i)+'</li>').join('');
   $('dayList').innerHTML=draft.days.map((d,i)=>'<li><span>'+esc(d.text)+'<em>'+esc(d.yearly?parse(d.date).toLocaleDateString('en-AU',{day:'numeric',month:'long'})+', every year':fmtDate(d.date))+'</em></span>'+delBtn('days',i)+'</li>').join('');
   $('thanksList').innerHTML=draft.thanks.map((t,i)=>'<li><span>'+esc(t.text)+'</span>'+delBtn('thanks',i)+'</li>').join('');
+  $('intChips').innerHTML=draft.interests.map((x,i)=>'<span class="ichip">'+esc(x)+'<button type="button" class="x" data-del="interests" data-i="'+i+'" aria-label="Remove '+esc(x)+'">\u00d7</button></span>').join('');
+  $('intChips').hidden=!draft.interests.length;
 }
 function addTo(k){
   if(k==='days'){
     const t=$('dayText').value.trim(),d=$('dayDate').value;
     if(!t){$('dayText').focus();return}if(!d){$('dayDate').focus();toast('Pick a date for this big day.');return}
     draft.days.push({id:uid(),text:t,date:d,yearly:$('dayYearly').checked});$('dayText').value='';$('dayDate').value='';$('dayYearly').checked=false;
+  }else if(k==='interests'){
+    const inp=$('intIn');addInterests(draft,inp.value);inp.value='';
   }else{
     const inp=$({notes:'noteIn',ideas:'ideaIn',thanks:'thanksIn'}[k]);const t=inp.value.trim();if(!t)return;
     draft[k].push(k==='ideas'?{id:uid(),text:t,done:null}:{id:uid(),text:t,date:today()});inp.value='';
@@ -1025,7 +1058,7 @@ $('sheet').addEventListener('click',e=>{
   else if(pl){const n=draft.notes[Number(pl.dataset.plan)];draft.ideas.push({id:uid(),text:toIdea(n.text),done:null});renderDraft();toast('Added to things to do together.')}
   else if(dn){const x=draft.ideas[Number(dn.dataset.done)];x.done=today();logCatch(draft,today());renderDraft();toast('Lovely! Saved as a memory.')}
 });
-[['noteIn','notes'],['ideaIn','ideas'],['thanksIn','thanks'],['dayText','days']].forEach(([i,k])=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTo(k)}}));
+[['intIn','interests'],['noteIn','notes'],['ideaIn','ideas'],['thanksIn','thanks'],['dayText','days']].forEach(([i,k])=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTo(k)}}));
 function collectDraft(){
   const m=$('fMon').value,d=$('fDay').value;
   Object.assign(draft,{name:$('fName').value.trim()||draft.name,birthday:m&&d?m+'-'+d:'',met:$('fMet').value.trim(),place:$('fPlace').value.trim(),geo:ppGeo('fPlace'),rhythm:Number($('fRhythm').value)||0,gift:$('fGift').value.trim()});
@@ -1033,7 +1066,7 @@ function collectDraft(){
 $('sheet').addEventListener('submit',e=>{
   e.preventDefault();const name=$('fName').value.trim();if(!name){$('fName').focus();return}
   if(!ppValid('fPlace')){ppError('fPlace');return}
-  if($('noteIn').value.trim())addTo('notes');if($('ideaIn').value.trim())addTo('ideas');if($('thanksIn').value.trim())addTo('thanks');
+  if($('intIn').value.trim())addTo('interests');if($('noteIn').value.trim())addTo('notes');if($('ideaIn').value.trim())addTo('ideas');if($('thanksIn').value.trim())addTo('thanks');
   if($('dayText').value.trim()&&$('dayDate').value)addTo('days');
   collectDraft();
   const i=S.friends.findIndex(x=>x.id===draft.id);if(i>=0)S.friends[i]=draft;else S.friends.push(draft);
@@ -1103,6 +1136,131 @@ $('cDelBtn').onclick=()=>{
   if(cdraft.auto)S.meta.hiddenAuto=(S.meta.hiddenAuto||[]).concat(cdraft.id);
   S.circles=S.circles.filter(x=>x.id!==cdraft.id);persist();closeVeil('cveil');render();toast(cdraft.auto?'Circle hidden.':'Circle removed.');
 };
+
+/* ---------- catch-up ideas from interests ---------- */
+const INTERESTS=[
+ {key:'coffee',label:'Coffee',w:['coffee','cafe','café','cafes','cafés','brunch'],q:['amenity=cafe'],r:3,kind:'Café',t:['Grab a coffee at {v}','Try a new café together: {v}','Catch up over brunch at {v}'],g:['Grab a coffee somewhere neither of you has tried']},
+ {key:'mtb',label:'Mountain biking',w:['mountain bik','mtb'],q:['route=mtb'],r:50,kind:'Trail',t:['Go for a ride at {v}','Do a morning ride at {v}, then breakfast'],g:['Go for a mountain bike ride together']},
+ {key:'cycling',label:'Cycling',w:['cycl','bike','biking','road bik'],q:['route=bicycle'],r:30,kind:'Bike route',t:['Ride {v} together','Do a weekend ride along {v}'],g:['Go for a ride together, with a coffee stop']},
+ {key:'camping',label:'Camping',w:['camp'],q:['tourism=camp_site'],r:120,kind:'Campsite',t:['Go camping for a night at {v}','Plan a weekend away camping at {v}'],g:['Plan a night of camping together']},
+ {key:'hiking',label:'Hiking',w:['hik','bushwalk','walking','trek','tramp'],q:['route=hiking','natural=peak'],r:60,kind:'Walk',t:['Do a bushwalk at {v}','Hike up {v} and bring snacks for the top'],g:['Go for a bushwalk together']},
+ {key:'beach',label:'Beach',w:['beach','surf','ocean','sea'],q:['natural=beach'],r:80,kind:'Beach',t:['Spend a morning at {v}','Go for a swim and fish and chips at {v}'],g:['Head to the beach for a morning']},
+ {key:'swimming',label:'Swimming',w:['swim'],q:['leisure=swimming_pool','natural=beach'],r:15,kind:'Pool or beach',t:['Go for a swim at {v}'],g:['Go for a swim together']},
+ {key:'food',label:'Food',w:['food','eat','restaurant','dining','foodie','dinner'],q:['amenity=restaurant'],r:4,kind:'Restaurant',t:['Share a meal at {v}','Try somewhere new for dinner: {v}'],g:['Try a new restaurant together']},
+ {key:'cooking',label:'Cooking',w:['cook','baking','bake'],q:[],r:0,kind:'',t:[],g:['Cook a meal together at one of your places','Bake something together and share it']},
+ {key:'beer',label:'Craft beer',w:['beer','brew','pub'],q:['craft=brewery','microbrewery=yes'],r:15,kind:'Brewery',t:['Try a tasting paddle at {v}','Grab a drink at {v}'],g:['Find a local brewery to try']},
+ {key:'wine',label:'Wine',w:['wine','vino'],q:['craft=winery'],r:90,kind:'Winery',t:['Spend an afternoon at {v}','Do a tasting at {v}'],g:['Share a bottle of wine and a long chat']},
+ {key:'movies',label:'Movies',w:['movie','film','cinema'],q:['amenity=cinema'],r:12,kind:'Cinema',t:['Catch a film at {v}'],g:['Have a movie night in']},
+ {key:'music',label:'Live music',w:['music','gig','concert','band','guitar','sing'],q:['amenity=music_venue','amenity=theatre'],r:12,kind:'Venue',t:['See a gig at {v}','Check what is on at {v} and go together'],g:['Go to a gig together']},
+ {key:'art',label:'Art',w:['art','gallery','galleries','museum','history','design'],q:['tourism=gallery','tourism=museum'],r:15,kind:'Gallery or museum',t:['Wander through {v} together'],g:['Visit a gallery or museum together']},
+ {key:'books',label:'Books',w:['book','read','library'],q:['shop=books','amenity=library'],r:8,kind:'Bookshop or library',t:['Browse the shelves at {v}, then swap recommendations'],g:['Swap favourite books over a coffee']},
+ {key:'games',label:'Board games',w:['board game','games','gaming','cards','puzzle'],q:['shop=games','shop=video_games'],r:12,kind:'Game shop',t:['Pick up a new game at {v} and play it together'],g:['Have a board game night']},
+ {key:'climbing',label:'Climbing',w:['climb','boulder'],q:['sport=climbing'],r:25,kind:'Climbing',t:['Try a climbing session at {v}'],g:['Go climbing together']},
+ {key:'fishing',label:'Fishing',w:['fish'],q:['leisure=fishing','man_made=pier'],r:50,kind:'Fishing spot',t:['Throw a line in at {v}'],g:['Go fishing for a morning']},
+ {key:'golf',label:'Golf',w:['golf'],q:['leisure=golf_course'],r:25,kind:'Golf course',t:['Play nine holes at {v}'],g:['Hit some balls at a driving range']},
+ {key:'tennis',label:'Tennis',w:['tennis','pickleball','badminton','squash'],q:['sport=tennis'],r:8,kind:'Courts',t:['Book a court at {v}'],g:['Have a hit of tennis together']},
+ {key:'running',label:'Running',w:['run','parkrun','jog'],q:['leisure=park'],r:6,kind:'Park',t:['Go for a run around {v}','Do a slow run at {v}, then coffee'],g:['Do a parkrun together on Saturday']},
+ {key:'gym',label:'Gym',w:['gym','fitness','workout','weights','crossfit'],q:['leisure=fitness_centre'],r:6,kind:'Gym',t:['Do a session together at {v}'],g:['Train together for a session']},
+ {key:'yoga',label:'Yoga',w:['yoga','pilates'],q:['sport=yoga'],r:10,kind:'Studio',t:['Try a class together at {v}'],g:['Do a yoga class together']},
+ {key:'picnics',label:'Picnics',w:['picnic','park','nature','outdoors','outside'],q:['tourism=picnic_site','leisure=park'],r:10,kind:'Park',t:['Have a picnic at {v}','Take a picnic and a frisbee to {v}'],g:['Have a picnic somewhere green']},
+ {key:'markets',label:'Markets',w:['market','shopping','op shop','thrift','vintage'],q:['amenity=marketplace'],r:20,kind:'Market',t:['Wander the stalls at {v}'],g:['Go to a weekend market together']},
+ {key:'dogs',label:'Dogs',w:['dog','puppy','pets'],q:['leisure=dog_park'],r:10,kind:'Dog park',t:['Take the dogs to {v}'],g:['Take the dogs for a long walk together']},
+ {key:'gardening',label:'Gardening',w:['garden','plants','plant'],q:['leisure=garden','shop=garden_centre'],r:20,kind:'Garden',t:['Wander around {v} together'],g:['Visit a botanic garden together']},
+ {key:'paddling',label:'Kayaking',w:['kayak','canoe','paddl','sup'],q:['sport=canoe','leisure=slipway'],r:40,kind:'Launch spot',t:['Go for a paddle from {v}'],g:['Hire kayaks for a morning paddle']},
+ {key:'sport',label:'Watching sport',w:['footy','football','soccer','cricket','rugby','sport','netball','basketball'],q:['leisure=stadium'],r:25,kind:'Stadium',t:['Catch a game at {v}'],g:['Watch a game together']},
+ {key:'photography',label:'Photography',w:['photo','camera','sunset','sunrise'],q:['tourism=viewpoint'],r:40,kind:'Lookout',t:['Head to {v} for golden hour photos'],g:['Go out for golden hour photos']},
+ {key:'dessert',label:'Ice cream',w:['ice cream','gelato','dessert','sweet'],q:['amenity=ice_cream'],r:6,kind:'Dessert',t:['Get a gelato at {v} and go for a walk'],g:['Go for dessert and a walk']},
+ {key:'bowling',label:'Bowling',w:['bowling','tenpin','arcade','mini golf'],q:['leisure=bowling_alley','leisure=miniature_golf'],r:15,kind:'Bowling or mini golf',t:['Have a game at {v}'],g:['Go bowling or play mini golf']},
+ {key:'faith',label:'Church',w:['church','faith','bible','prayer'],q:[],r:0,kind:'',t:[],g:['Go to a service together, then lunch','Grab a coffee and share what has been encouraging you lately']}
+];
+const UNIVERSAL=['Go for a long walk and a proper catch-up','Cook dinner together at one of your places','Find a spot with a view and bring snacks','Grab breakfast somewhere new'];
+function matchInterest(s){const k=gkey(s);return INTERESTS.find(x=>x.w.some(w=>k===w||new RegExp('(^|\\s)'+w).test(k)))||null}
+function addInterests(f,text){
+  for(let s of String(text).split(',')){s=s.trim();if(!s)continue;s=cap1(s);if(!f.interests.some(x=>gkey(x)===gkey(s)))f.interests.push(s)}
+}
+const VKEY='frend-venues';
+function venueCache(){try{return JSON.parse(localStorage.getItem(VKEY)||'{}')}catch(e){return {}}}
+function saveVenueCache(c){try{const ks=Object.keys(c);if(ks.length>60)ks.sort((a,b)=>c[a].t-c[b].t).slice(0,ks.length-60).forEach(k=>delete c[k]);localStorage.setItem(VKEY,JSON.stringify(c))}catch(e){}}
+async function venuesFor(spec,g){
+  const ck=spec.key+'|'+g.lat.toFixed(2)+','+g.lon.toFixed(2),c=venueCache();
+  if(c[ck]&&Date.now()-c[ck].t<21*864e5)return c[ck].list;
+  const R=spec.r*1000,q='[out:json][timeout:20];('+spec.q.map(f=>{const [k,v]=f.split('=');return 'nwr["'+k+'"="'+v+'"]["name"](around:'+R+','+g.lat+','+g.lon+');'}).join('')+');out center 60;';
+  const res=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});
+  if(!res.ok)throw new Error('overpass '+res.status);
+  const j=await res.json(),seen=new Set(),list=[];
+  for(const el of (j.elements||[])){
+    const n=(el.tags&&el.tags.name||'').trim(),lat=el.lat!=null?el.lat:el.center&&el.center.lat,lon=el.lon!=null?el.lon:el.center&&el.center.lon;
+    if(!n||lat==null||seen.has(n.toLowerCase()))continue;seen.add(n.toLowerCase());
+    list.push({n,lat,lon,d:distKm(g,{lat,lon})});
+  }
+  list.sort((a,b)=>a.d-b.d);const out=list.slice(0,40);
+  c[ck]={t:Date.now(),list:out};saveVenueCache(c);return out;
+}
+let ideaCtx=null;
+function openIdeas(f,fromDraft){
+  ideaCtx={f,fromDraft,offset:0,venues:{},loading:false,seq:(ideaCtx?ideaCtx.seq:0)+1,list:[]};
+  renderIdeas();openVeil('iveil');loadVenues();
+}
+function ideaList(){
+  const {f,offset:off,venues}=ideaCtx,g=f.geo||gOf(f.place||''),seed=hash(f.id+today()),town=f.place?f.place.trim():'';
+  const out=[],used=new Set();
+  f.interests.slice(0,6).forEach((it,idx)=>{
+    const sp=matchInterest(it);
+    if(!sp){out.push({text:'Plan a catch-up around '+it.toLowerCase()+', and let '+first(f.name)+' choose the spot',meta:it});return}
+    if(used.has(sp.key))return;used.add(sp.key);
+    const vs=venues[sp.key];
+    if(vs&&vs.length&&sp.t.length){
+      const near=vs.slice(0,12),v=near[(seed+off*5+idx*3)%near.length];
+      const d=v.d<1?'under 1'+NB+'km':'about '+Math.round(v.d)+NB+'km';
+      out.push({text:sp.t[(seed+off+idx)%sp.t.length].replace('{v}',v.n),meta:sp.kind+' · '+d+(town?' from '+town:'')+' · '+it,map:v});
+    }else out.push({text:sp.g[(seed+off+idx)%sp.g.length],meta:it});
+  });
+  for(let i=0;out.length<3&&i<UNIVERSAL.length;i++){const u=UNIVERSAL[(seed+off+i)%UNIVERSAL.length];if(!out.some(o=>o.text===u))out.push({text:u,meta:'Something simple'})}
+  return out;
+}
+function renderIdeas(){
+  if(!ideaCtx)return;const f=ideaCtx.f,n=first(f.name);
+  $('iTitle').textContent='Ideas for you and '+n;
+  if(!f.interests.length){
+    $('iSub').textContent='What does '+n+' enjoy? Tap a few, and Frend will suggest things to do together'+(f.place?' near '+f.place.trim():'')+'.';
+    $('iBody').innerHTML='<div class="chips">'+INTERESTS.map(s=>'<button type="button" class="chip" data-addint="'+esc(s.label)+'">'+esc(s.label)+'</button>').join('')+'</div>';
+    $('iMore').hidden=true;return;
+  }
+  const g=f.geo||gOf(f.place||'');
+  $('iSub').textContent='Based on what '+n+' enjoys: '+f.interests.join(', ')+'.'+(g?'':' Add where '+n+' lives for ideas at real places nearby.');
+  const list=ideaCtx.list=ideaList();
+  const saved=t=>f.ideas.some(x=>gkey(x.text)===gkey(t));
+  $('iBody').innerHTML=(ideaCtx.loading?'<p class="muted" style="margin:0 0 10px;font-size:15px">Looking for places near '+esc(f.place||'')+'…</p>':'')+
+    '<ul class="list ideas">'+list.map((o,i)=>'<li style="border:0"><div class="idea"><b>'+esc(o.text)+'</b><small>'+esc(o.meta||'')+'</small><div class="row"><button type="button" class="btn sm pri" data-suggest="'+i+'">Suggest it</button><button type="button" class="btn sm" data-saveidea="'+i+'"'+(saved(o.text)?' disabled>Saved':'>Save idea')+'</button>'+
+      (o.map?'<a class="btn sm" href="https://maps.apple.com/?q='+encodeURIComponent(o.map.n)+'&amp;ll='+o.map.lat.toFixed(5)+','+o.map.lon.toFixed(5)+'" target="_blank" rel="noopener">Map</a>':'')+'</div></div></li>').join('')+'</ul>';
+  $('iMore').hidden=false;
+}
+async function loadVenues(){
+  const ctx=ideaCtx,f=ctx.f,g=f.geo||gOf(f.place||'');
+  if(inClaude||!g||!navigator.onLine)return;
+  const specs=[...new Set(f.interests.map(matchInterest).filter(s=>s&&s.q.length))].slice(0,6);
+  if(!specs.length)return;
+  ctx.loading=true;renderIdeas();
+  for(const sp of specs){
+    if(ctx!==ideaCtx)return;
+    try{ctx.venues[sp.key]=await venuesFor(sp,g)}catch(e){}
+    if(ctx===ideaCtx)renderIdeas();
+  }
+  ctx.loading=false;if(ctx===ideaCtx)renderIdeas();
+}
+$('iBody').addEventListener('click',e=>{
+  if(!ideaCtx)return;const f=ideaCtx.f;
+  const ai=e.target.closest('[data-addint]'),sg=e.target.closest('[data-suggest]'),sv=e.target.closest('[data-saveidea]');
+  if(ai){addInterests(f,ai.dataset.addint);ai.remove();if(ideaCtx.fromDraft)renderDraft();else persist();
+    if(!$('iBody').querySelector('.ifooter'))$('iBody').insertAdjacentHTML('beforeend','<div class="ifooter" style="margin-top:12px"><button type="button" class="btn pri" data-showideas="1">Show ideas</button></div>');}
+  else if(e.target.closest('[data-showideas]')){renderIdeas();loadVenues()}
+  else if(sg){const o=ideaCtx.list[Number(sg.dataset.suggest)];if(o)openComposer('friend',f,'plan',null,'Hey {n}! Keen to '+lc1(o.text).replace(/[.!?]$/,'')+' sometime soon?')}
+  else if(sv){const o=ideaCtx.list[Number(sv.dataset.saveidea)];if(!o)return;
+    if(!f.ideas.some(x=>gkey(x.text)===gkey(o.text)))f.ideas.push({id:uid(),text:o.text,done:null});
+    if(ideaCtx.fromDraft)renderDraft();else persist();renderIdeas();toast('Saved to things to do together.')}
+});
+$('iMore').onclick=()=>{if(!ideaCtx)return;ideaCtx.offset++;renderIdeas();$('iveil').querySelector('.sheet').scrollTop=0};
+$('ideasBtn').onclick=()=>{collectDraft();openIdeas(draft,true)};
 
 /* ---------- message helper ---------- */
 let comp=null;
@@ -1188,6 +1346,7 @@ document.addEventListener('click',e=>{
   else if(a==='snooze'){S.meta.snooze=today();persist();renderThink()}
   else if(a==='unsnooze'){S.meta.snooze='';persist();renderThink()}
   else if(a==='about')openVeil('aveil');
+  else if(a==='ideas'){const f=friendById(b.dataset.id);if(f)openIdeas(f,false)}
   else if(a==='travel')openTravel();
   else if(a==='tvMsg'&&curTravel){const f=friendById(b.dataset.id);if(f)openComposer('friend',f,'visit',null,null,tripCtx(curTravel))}
   else if(a==='tvAll'&&curTravel){openComposer('circle',{id:'trip',name:'Friends in '+curTravel.place,members:curTravel.friends.map(f=>f.id),ideas:[]},'visit',null,null,tripCtx(curTravel))}
