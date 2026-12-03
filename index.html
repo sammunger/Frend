@@ -93,6 +93,27 @@ section{margin-top:28px}
   </section>
 
 <style>
+.travel{background:light-dark(#e5f2f1,#15343a);border-radius:30px;padding:20px 20px 16px}
+.travel .k{margin:0 0 4px;color:light-dark(#b8431c,#ff9a73)}
+.travel h3{font-size:clamp(28px,8vw,34px);margin-bottom:6px}
+.travel .sub{margin:0 0 10px;color:var(--soft)}
+.travel .list{background:var(--bg);margin-bottom:12px}
+.travel .item{min-height:58px}
+.tag.told{background:#b8dba2;color:#173a12}
+.av.trip{background:#9fd3d1}
+.av.trip svg{width:26px;height:26px;color:#0e4a52}
+</style>
+  <section id="travelSec" hidden aria-live="polite">
+    <div class="travel">
+      <p class="k">Travel</p>
+      <h3 id="tvTitle"></h3>
+      <p class="sub" id="tvSub"></p>
+      <ul id="tvList" class="list"></ul>
+      <div class="row" id="tvBtns"></div>
+    </div>
+  </section>
+
+<style>
 .list{list-style:none;margin:0;padding:4px 14px;background:var(--card);border-radius:24px}
 .list li+li{border-top:1px solid var(--line)}
 .item{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 2px;background:none;border:0;text-align:start}
@@ -128,7 +149,7 @@ section{margin-top:28px}
     <div class="sec-h"><h2>Coming up</h2><button id="icsBtn" class="btn quiet k" hidden>Add to calendar</button></div>
     <ul id="bdays" class="list"></ul>
   </section>
-  <div class="foot-links"><button class="why" data-act="about">Why Frend?</button><button class="why" data-act="data">Your data</button></div>
+  <div class="foot-links"><button class="why" data-act="travel">Travel</button><button class="why" data-act="about">Why Frend?</button><button class="why" data-act="data">Your data</button></div>
   <p id="sync" class="muted" style="font-size:14px;margin:4px 0 0;text-align:center"></p>
 </div>
 
@@ -296,6 +317,33 @@ textarea.in-t{min-height:80px;resize:vertical}
   </div>
 </div>
 
+<!-- Travel -->
+<div id="tveil" class="veil" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tTitle">
+    <h2 id="tTitle">Travel</h2>
+    <p class="muted" style="margin:-6px 0 4px">Heading somewhere your friends live? Add the trip and Frend will remind you who is there, before you go and while you are in town.</p>
+    <h3>Your trips</h3>
+    <ul id="tripList" class="notes"></ul>
+    <h3>Add a trip</h3>
+    <div id="placeChips" class="chips"></div>
+    <label class="f"><span>Where to</span><input id="tpPlace" class="in-t" maxlength="60" list="tripPlaces" placeholder="Adelaide" autocapitalize="words"></label>
+    <datalist id="tripPlaces"></datalist>
+    <div class="two" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <label class="f"><span>From</span><input type="date" id="tpStart" class="in-t"></label>
+      <label class="f"><span>To</span><input type="date" id="tpEnd" class="in-t"></label>
+    </div>
+    <button type="button" class="btn pri" id="tpAdd">Add trip</button>
+    <div id="autoBox">
+      <h3>Notice when I am travelling</h3>
+      <small>Each time you open Frend away from home, it checks where you are and shows friends nearby. Your exact location is only used on your phone, and is never saved or sent anywhere. To place towns on the map, Frend looks up the place names you have typed (not names of people) with Open-Meteo, a free map and weather service.</small>
+      <label class="f"><span>Where you live</span><input id="tvHome" class="in-t" maxlength="60" placeholder="Brisbane" autocapitalize="words"></label>
+      <label class="check"><input type="checkbox" id="tvAuto"> Notice when I am travelling</label>
+      <p id="tvAutoMsg" class="muted" style="font-size:14px;margin:4px 0 0"></p>
+    </div>
+    <div class="foot"><span></span><button type="button" class="btn pri" data-close="tveil">Done</button></div>
+  </div>
+</div>
+
 <!-- About -->
 <div id="aveil" class="veil" hidden>
   <div class="sheet about" role="dialog" aria-modal="true" aria-labelledby="aTitle">
@@ -446,7 +494,7 @@ const lc1=s=>s?s.charAt(0).toLowerCase()+s.slice(1):s;
 const toIdea=s=>{const t=s.trim().replace(/^(?:(?:they|he|she)\s+)?(?:really\s+)?(?:wants?|would\s+(?:love|like)|is\s+keen|keen|hopes?|wanna|mentioned)\s+(?:to\s+)?/i,'');return t.charAt(0).toUpperCase()+t.slice(1)};
 const sent=s=>{s=s.trim();return /[.!?]$/.test(s)?s:s+'.'};
 const fmtDate=s=>parse(s).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});
-const fmtDay=d=>d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
+const fmtDay=d=>d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'}).replace(',','');
 const inDays=n=>n===0?'today':n===1?'tomorrow':'in'+NB+n+NB+'days';
 
 function ago(d){
@@ -471,6 +519,8 @@ function norm(s){
   s=Object.assign({friends:[],circles:[],meta:{},updated:0},s);
   s.friends=(s.friends||[]).map(f=>Object.assign({notes:[],ideas:[],days:[],thanks:[],history:[],gift:'',met:'',place:'',birthday:'',rhythm:0,last:null},f));
   s.circles=(s.circles||[]).map(c=>Object.assign({members:[],ideas:[],last:null},c));
+  const cut=ymd(new Date(Date.now()-60*864e5));
+  s.trips=(s.trips||[]).filter(t=>t.end>=cut).map(t=>Object.assign({told:[]},t));
   return s;
 }
 try{const raw=localStorage.getItem(LS);if(raw)S=norm(JSON.parse(raw))}catch(e){}
@@ -539,7 +589,7 @@ function weight(f){
 }
 function urgent(f){
   const b=nextBday(f.birthday);
-  return (b&&b.days<=1)||f.days.some(d=>{const n=nextDay(d);return n&&n.days<=2});
+  return (b&&b.days<=1)||f.days.some(d=>{const n=nextDay(d);return n&&n.days<=2})||S.trips.some(t=>tripPhase(t)==='active'&&friendsIn(t.place).includes(f));
 }
 function seeded(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
 function buildDay(){
@@ -607,19 +657,157 @@ function renderThink(){
 
 function avatar(f){return '<span class="av" style="background:'+AVC[hash(f.id)%AVC.length]+'">'+esc((f.name||'?').trim().charAt(0).toUpperCase())+'</span>'}
 
+/* ---------- travel ---------- */
+const geo=()=>S.meta.geo||(S.meta.geo={});
+function distKm(a,b){const R=6371,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lon-a.lon);const q=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(q))}
+const gOf=name=>{const g=geo()[gkey(name)];return g&&!g.none?g:null};
+function friendsIn(place){
+  const k=gkey(place);if(!k)return [];const g=gOf(place);
+  return S.friends.filter(f=>{
+    const fk=gkey(f.place);if(!fk)return false;
+    if(fk===k||fk.startsWith(k+' ')||k.startsWith(fk+' '))return true;
+    const fg=gOf(f.place);return !!(g&&fg&&distKm(g,fg)<=60);
+  });
+}
+function tripPhase(t){
+  const td=today();if(t.end<td)return 'past';if(t.start<=td)return 'active';
+  return daysBetween(td,t.start)<=21?'soon':'later';
+}
+let geoBusy=false;
+async function geocodeAll(){
+  if(inClaude||geoBusy||!navigator.onLine)return;geoBusy=true;let changed=false;
+  try{
+    const home=(S.meta.travel||{}).home||'';
+    const names=[home,...S.friends.map(f=>f.place),...S.trips.map(t=>t.place)].map(s=>(s||'').trim()).filter(Boolean);
+    const seen=new Set();
+    for(const n of names){
+      const k=gkey(n);if(seen.has(k)||geo()[k])continue;seen.add(k);
+      try{
+        const res=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&format=json&name='+encodeURIComponent(n));
+        const j=await res.json();const list=(j&&j.results)||[];
+        const homeCc=(gOf(home)||{}).cc||'AU';
+        const pick=list.find(x=>x.country_code===homeCc)||list[0];
+        geo()[k]=pick?{lat:pick.latitude,lon:pick.longitude,cc:pick.country_code,label:pick.name}:{none:1};changed=true;
+      }catch(e){}
+    }
+  }finally{geoBusy=false}
+  if(changed){persist();renderTravel()}
+}
+let lastHereCheck=0;
+function checkHere(force){
+  const tv=S.meta.travel||{};
+  if(inClaude||!tv.auto||!navigator.geolocation)return;
+  if(!force&&Date.now()-lastHereCheck<30*60*1000)return;lastHereCheck=Date.now();
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    await geocodeAll();
+    const me={lat:pos.coords.latitude,lon:pos.coords.longitude},home=gOf(tv.home||'');
+    if(home&&distKm(me,home)<100){S.meta.here=null;persist();renderTravel();setAutoMsg('You are at home, so nothing to show right now.');return}
+    const near=S.friends.filter(f=>{const g=gOf(f.place);return g&&distKm(me,g)<=60});
+    if(!near.length){S.meta.here=null;persist();renderTravel();setAutoMsg('None of your friends live near where you are right now.');return}
+    const counts={};near.forEach(f=>{const k=gkey(f.place);counts[k]=(counts[k]||{n:0,label:f.place.trim()});counts[k].n++});
+    const top=Object.values(counts).sort((a,b)=>b.n-a.n)[0];
+    S.meta.here={date:today(),place:top.label,ids:near.map(f=>f.id)};persist();renderTravel();
+    setAutoMsg('You are near '+top.label+'.');
+  },err=>{setAutoMsg(err&&err.code===1?'Location is turned off for Frend. You can allow it in your iPhone settings for Safari.':'Could not find your location just now.')},{maximumAge:30*60*1000,timeout:15000,enableHighAccuracy:false});
+}
+function setAutoMsg(t){const el=$('tvAutoMsg');if(el)el.textContent=t}
+
+function activeTravel(){
+  const hide=S.meta.tvHide||{};
+  const trips=S.trips.filter(t=>['active','soon'].includes(tripPhase(t))).sort((a,b)=>a.start.localeCompare(b.start));
+  const act=trips.filter(t=>tripPhase(t)==='active').concat(trips.filter(t=>tripPhase(t)==='soon'));
+  for(const t of act){
+    const ph=tripPhase(t),key=t.id+':'+ph;if(hide[key])continue;
+    const fs=friendsIn(t.place);if(!fs.length)continue;
+    return {key,phase:ph,place:t.place.trim(),trip:t,friends:fs};
+  }
+  const here=S.meta.here;
+  if(here&&here.date===today()&&!S.trips.some(t=>tripPhase(t)==='active'&&friendsIn(t.place).some(f=>here.ids.includes(f.id)))){
+    const key='here:'+gkey(here.place)+':'+today();
+    const fs=here.ids.map(friendById).filter(Boolean);
+    if(!hide[key]&&fs.length)return {key,phase:'here',place:here.place,trip:null,friends:fs};
+  }
+  return null;
+}
+let curTravel=null;
+function renderTravel(){
+  const sec=$('travelSec');if(!sec)return;
+  const tv=view==='home'?activeTravel():null;curTravel=tv;
+  if(!tv){sec.hidden=true;return}
+  const start=tv.trip?daysBetween(today(),tv.trip.start):0;
+  $('tvTitle').textContent=tv.phase==='soon'?'Heading to '+tv.place+' '+inDays(start):tv.phase==='active'?'While you’re in '+tv.place:'Looks like you’re in '+tv.place;
+  const n=tv.friends.length,who=n===1?first(tv.friends[0].name):n+NB+'friends';
+  $('tvSub').textContent=tv.phase==='soon'?'You have '+who+' there. Let them know you’re coming, so you can plan a catch-up.':'Why not catch up with '+(n===1?who:'some of your '+who+' there')+' while you’re in town?';
+  const told=tv.trip?tv.trip.told:[];
+  $('tvList').innerHTML=tv.friends.map(f=>'<li><div class="item">'+avatar(f)+'<span class="t"><span class="n">'+esc(f.name)+(told.includes(f.id)?'<span class="tag told">Told</span>':'')+'</span><span class="s">'+esc(f.last?'Caught up '+ago(f.last):(f.place||''))+'</span></span><button class="btn sm" data-act="tvMsg" data-id="'+esc(f.id)+'">Message</button></div></li>').join('');
+  $('tvBtns').innerHTML=(n>1?'<button class="btn" data-act="tvAll">Message everyone</button>':'')+'<button class="btn quiet" data-act="tvHide">Not this time</button>';
+  sec.hidden=false;
+}
+function tripCtx(tv){return {id:tv.trip?tv.trip.id:null,phase:tv.phase,place:tv.place,start:tv.trip?tv.trip.start:null,end:tv.trip?tv.trip.end:null}}
+function visitLine(tr,group){
+  const fd=s=>fmtDay(parse(s));
+  if(tr.phase==='soon'){
+    const when=tr.start===tr.end?'on '+fd(tr.start):'from '+fd(tr.start)+' to '+fd(tr.end);
+    return 'I’m coming to '+tr.place+' '+when+'. '+(group?'Would love to see you all. Anyone keen to catch up?':'Would love to catch up while I’m there. Are you around?');
+  }
+  const until=tr.phase==='active'&&tr.end&&tr.end!==today()?' until '+fd(tr.end):' at the moment';
+  return 'I’m in '+tr.place+until+'. '+(group?'Anyone keen to catch up while I’m here?':'Keen to catch up while I’m here?');
+}
+
+/* travel sheet */
+function openTravel(){
+  const tv=S.meta.travel||{};
+  $('tvHome').value=tv.home||'';$('tvAuto').checked=!!tv.auto;$('autoBox').hidden=inClaude;setAutoMsg('');
+  $('tpPlace').value='';$('tpStart').value='';$('tpEnd').value='';$('tpStart').min=today();
+  renderTrips();openVeil('tveil');geocodeAll();
+}
+function renderTrips(){
+  const ts=S.trips.filter(t=>tripPhase(t)!=='past').sort((a,b)=>a.start.localeCompare(b.start));
+  const fd=s=>fmtDay(parse(s));
+  $('tripList').innerHTML=ts.length?ts.map(t=>{const n=friendsIn(t.place).length;return '<li><span>'+esc(t.place)+'<em>'+esc(t.start===t.end?fd(t.start):fd(t.start)+' to '+fd(t.end))+' · '+(n?n+NB+(n===1?'friend':'friends')+' there':'no friends noted there yet')+'</em></span><button type="button" class="x" data-trip="'+esc(t.id)+'" aria-label="Remove trip">×</button></li>'}).join(''):'<li class="muted" style="border:0">No trips yet.</li>';
+  const counts={};S.friends.forEach(f=>{const k=gkey(f.place);if(!k)return;const home=gkey((S.meta.travel||{}).home);if(k===home)return;counts[k]=counts[k]||{label:f.place.trim(),n:0};counts[k].n++});
+  const places=Object.values(counts).sort((a,b)=>b.n-a.n||a.label.localeCompare(b.label));
+  $('placeChips').innerHTML=places.map(p=>'<button type="button" class="chip" data-place="'+esc(p.label)+'">'+esc(p.label)+' ('+p.n+')</button>').join('');
+  $('tripPlaces').innerHTML=places.map(p=>'<option value="'+esc(p.label)+'">').join('');
+}
+$('tveil').addEventListener('click',e=>{
+  const c=e.target.closest('[data-place]'),x=e.target.closest('[data-trip]');
+  if(c){$('tpPlace').value=c.dataset.place;$('tpStart').focus()}
+  else if(x){S.trips=S.trips.filter(t=>t.id!==x.dataset.trip);persist();renderTrips();renderTravel();renderBdays()}
+});
+$('tpStart').addEventListener('change',()=>{const s=$('tpStart').value;$('tpEnd').min=s;if(!$('tpEnd').value||$('tpEnd').value<s)$('tpEnd').value=s});
+$('tpAdd').onclick=()=>{
+  const place=$('tpPlace').value.trim(),start=$('tpStart').value;let end=$('tpEnd').value||start;
+  if(!place){$('tpPlace').focus();return}if(!start){$('tpStart').focus();toast('Pick the date you arrive.');return}
+  if(end<start)end=start;
+  S.trips.push({id:uid(),place,start,end,told:[]});persist();
+  $('tpPlace').value='';$('tpStart').value='';$('tpEnd').value='';
+  renderTrips();renderTravel();renderBdays();
+  const n=friendsIn(place).length;toast(n?'Trip added. You have '+n+NB+(n===1?'friend':'friends')+' in '+place+'.':'Trip added.');
+  geocodeAll();
+};
+$('tvHome').addEventListener('change',()=>{S.meta.travel=Object.assign({},S.meta.travel,{home:$('tvHome').value.trim()});persist();renderTrips();geocodeAll()});
+$('tvAuto').addEventListener('change',e=>{
+  const home=$('tvHome').value.trim();
+  if(e.target.checked&&!home){e.target.checked=false;$('tvHome').focus();setAutoMsg('Add where you live first, so Frend knows when you are away.');return}
+  S.meta.travel=Object.assign({},S.meta.travel,{home,auto:e.target.checked});persist();
+  if(e.target.checked){setAutoMsg('Checking where you are…');checkHere(true)}else{S.meta.here=null;persist();renderTravel();setAutoMsg('')}
+});
+
 function upcoming(){
   const out=[];
   for(const f of S.friends){
     const b=nextBday(f.birthday);if(b)out.push({f,n:b,label:'Birthday',sub:f.gift?'Gift idea: '+f.gift.split('\n')[0]:'Birthday'});
     for(const d of f.days){const n=nextDay(d);if(n)out.push({f,n,label:d.text,sub:d.text})}
   }
+  for(const t of S.trips){if(tripPhase(t)==='past')continue;const d=daysBetween(today(),t.start);out.push({trip:t,n:{date:parse(t.start),days:Math.max(0,d)}})}
   return out.filter(x=>x.n.days<=45).sort((a,b)=>a.n.days-b.n.days);
 }
 function renderBdays(){
   const up=upcoming();
   $('icsBtn').hidden=!canSave()||!S.friends.some(f=>f.birthday||f.days.length);
-  $('bdays').innerHTML=up.length?up.map(({f,n,sub,label})=>'<li><button class="item" data-act="open" data-id="'+esc(f.id)+'">'+avatar(f)+'<span class="t"><span class="n">'+esc(f.name)+'</span><span class="s">'+esc(label==='Birthday'?sub:sub)+'</span></span><span class="when"><b>'+esc(fmtDay(n.date))+'</b><br>'+inDays(n.days)+'</span></button></li>').join('')
-    :'<li class="muted" style="padding:14px 2px">Nothing in the next six weeks. Birthdays and big days you add will show up here.</li>';
+  $('bdays').innerHTML=up.length?up.map(({f,n,sub,label,trip})=>trip?'<li><button class="item" data-act="travel"><span class="av trip"><svg aria-hidden="true"><use href="#mark"/></svg></span><span class="t"><span class="n">Trip to '+esc(trip.place)+'</span><span class="s">'+(()=>{const k=friendsIn(trip.place).length;return k?k+NB+(k===1?'friend':'friends')+' there':'Add friends who live there'})()+'</span></span><span class="when"><b>'+esc(fmtDay(n.date))+'</b><br>'+(tripPhase(trip)==='active'?'now':inDays(n.days))+'</span></button></li>':'<li><button class="item" data-act="open" data-id="'+esc(f.id)+'">'+avatar(f)+'<span class="t"><span class="n">'+esc(f.name)+'</span><span class="s">'+esc(label==='Birthday'?sub:sub)+'</span></span><span class="when"><b>'+esc(fmtDay(n.date))+'</b><br>'+inDays(n.days)+'</span></button></li>').join('')
+    :'<li class="muted" style="padding:14px 2px">Nothing in the next six weeks. Birthdays, big days and trips you add will show up here.</li>';
 }
 
 function reflectionToday(){
@@ -659,17 +847,17 @@ function render(){
   $('date').textContent=now.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
   $('greet').textContent=h<12?'Good morning!':h<17?'Good afternoon!':'Good evening!';
   $('greetSub').textContent=view==='home'?'Who’s on your mind today?':'All the good people in your life.';
-  if(view==='home'){renderThink();renderBdays();renderReflect();$('sync').textContent=syncMsg}
+  if(view==='home'){renderThink();renderTravel();renderBdays();renderReflect();$('sync').textContent=syncMsg}
   else renderFriends();
 }
 
 /* ---------- sheets ---------- */
 let tt;function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,2600)}
 function openVeil(id){$(id).hidden=false;document.body.style.overflow='hidden';const s=$(id).querySelector('.sheet');if(s)s.scrollTop=0}
-function closeVeil(id){$(id).hidden=true;if(['veil','cveil','mveil','aveil','dveil'].every(v=>$(v).hidden))document.body.style.overflow=''}
+function closeVeil(id){$(id).hidden=true;if(['veil','cveil','mveil','aveil','dveil','tveil'].every(v=>$(v).hidden))document.body.style.overflow=''}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c){closeVeil(c.dataset.close);if(c.dataset.close==='veil')draft=null}});
-['veil','cveil','mveil','aveil','dveil'].forEach(v=>$(v).addEventListener('click',e=>{if(e.target===$(v))closeVeil(v)}));
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const v=['mveil','dveil','aveil','cveil','veil'].find(v=>!$(v).hidden);if(v)closeVeil(v)});
+['veil','cveil','mveil','aveil','dveil','tveil'].forEach(v=>$(v).addEventListener('click',e=>{if(e.target===$(v))closeVeil(v)}));
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const v=['mveil','tveil','dveil','aveil','cveil','veil'].find(v=>!$(v).hidden);if(v)closeVeil(v)});
 
 function logCatch(f,date){
   if(!f.last||date>f.last)f.last=date;
@@ -745,7 +933,7 @@ $('sheet').addEventListener('submit',e=>{
   collectDraft();
   const i=S.friends.findIndex(x=>x.id===draft.id);if(i>=0)S.friends[i]=draft;else S.friends.push(draft);
   const isNew=i<0,nm=first(draft.name),before=S.circles.length;persist();closeVeil('veil');draft=null;render();
-  const made=S.circles.length-before;toast((isNew?nm+' added.':'Saved.')+(made>0?' New circle'+(made>1?'s':'')+' made for you.':''));
+  geocodeAll();const made=S.circles.length-before;toast((isNew?nm+' added.':'Saved.')+(made>0?' New circle'+(made>1?'s':'')+' made for you.':''));
 });
 $('caughtToday').onclick=()=>{logCatch(draft,today());renderDraft();toast('Noted. Save to keep it.')};
 $('caughtDate').addEventListener('change',e=>{const v=e.target.value;if(v&&v<=today()){logCatch(draft,v);renderDraft()}});
@@ -813,18 +1001,19 @@ $('cDelBtn').onclick=()=>{
 
 /* ---------- message helper ---------- */
 let comp=null;
-function occasions(kind,t){
-  if(kind==='circle')return [['plan','Make a plan'],['hi','Just saying hi']];
-  const o=[['hi','Just saying hi']];
+function occasions(kind,t,trip){
+  const v=trip?[['visit','Visiting']]:[];
+  if(kind==='circle')return v.concat([['plan','Make a plan'],['hi','Just saying hi']]);
+  const o=v.concat([['hi','Just saying hi']]);
   if(t.birthday)o.push(['birthday','Birthday']);
   if(t.days.length)o.push(['bigday','Big day']);
   o.push(['thanks','Thank you']);
   o.push(['plan','Make a plan']);
   return o;
 }
-function openComposer(kind,t,occ,refId,starter){
-  const ok=occasions(kind,t).map(o=>o[0]);
-  comp={kind,t,occ:ok.includes(occ)?occ:ok[0],idea:null,day:null,thanks:[]};
+function openComposer(kind,t,occ,refId,starter,trip){
+  const ok=occasions(kind,t,trip).map(o=>o[0]);
+  comp={kind,t,trip:trip||null,occ:ok.includes(occ)?occ:ok[0],idea:null,day:null,thanks:[]};
   const open=t.ideas.filter(i=>!i.done);
   comp.idea=(open.find(i=>i.id===refId)||open[0]||{}).id||null;
   if(kind==='friend'){
@@ -834,12 +1023,13 @@ function openComposer(kind,t,occ,refId,starter){
     comp.thanks=tk?[tk.id]:t.thanks.slice(0,2).map(x=>x.id);
   }
   $('mTitle').textContent='A message for '+(kind==='circle'?t.name||'the group':first(t.name));
-  comp.starter=starter||null;comp.starterOcc=comp.occ;if(starter&&comp.occ!=='thanks')comp.thanks=[];
+  comp.starter=starter||null;comp.starterOcc=comp.occ;if((starter||trip)&&comp.occ!=='thanks')comp.thanks=[];
   renderComposer();openVeil('mveil');
 }
 function buildMsg(){
   const {kind,t,occ}=comp;
   const ideas=t.ideas.filter(i=>!i.done),idea=ideas.find(i=>i.id===comp.idea);
+  if(occ==='visit'&&comp.trip)return kind==='circle'?'Hey team! '+visitLine(comp.trip,true):'Hey '+first(t.name)+'! '+visitLine(comp.trip,false);
   if(kind==='circle'){
     if(occ==='plan')return idea?'Hey team! I had an idea for our next get-together: '+sent(idea.text)+' Who’s keen?':'Hey team! It’s been too long. Keen to get together soon? Who’s free?';
     return 'Hey team! Just thinking of you all. How’s everyone going? Would love to catch up soon.';
@@ -856,7 +1046,7 @@ function buildMsg(){
 }
 function renderComposer(){
   const {kind,t,occ}=comp;
-  $('mChips').innerHTML=occasions(kind,t).map(([k,l])=>'<button type="button" class="chip" data-occ="'+k+'" aria-pressed="'+(k===occ)+'">'+l+'</button>').join('');
+  $('mChips').innerHTML=occasions(kind,t,comp.trip).map(([k,l])=>'<button type="button" class="chip" data-occ="'+k+'" aria-pressed="'+(k===occ)+'">'+l+'</button>').join('');
   let h='';
   const ideas=t.ideas.filter(i=>!i.done);
   if(occ==='plan'&&ideas.length)h+='<label class="f"><span>Which idea?</span><select class="in-t" data-opt="idea">'+ideas.map(i=>'<option value="'+esc(i.id)+'"'+(i.id===comp.idea?' selected':'')+'>'+esc(i.text)+'</option>').join('')+'</select></label>';
@@ -877,7 +1067,8 @@ $('mOpts').addEventListener('change',e=>{
 });
 $('mCopy').onclick=async()=>{
   const v=$('mText').value;
-  try{await navigator.clipboard.writeText(v);toast('Copied. Paste it wherever you chat.')}
+  try{await navigator.clipboard.writeText(v);toast('Copied. Paste it wherever you chat.');
+    if(comp.occ==='visit'&&comp.trip&&comp.trip.id){const tr=S.trips.find(x=>x.id===comp.trip.id);if(tr){const ids=comp.kind==='friend'?[comp.t.id]:comp.t.members;tr.told=[...new Set(tr.told.concat(ids))];persist();renderTravel()}}}
   catch(e){$('mText').focus();$('mText').select();toast('Select the text and copy it from here.')}
 };
 
@@ -892,6 +1083,10 @@ document.addEventListener('click',e=>{
   else if(a==='snooze'){S.meta.snooze=today();persist();renderThink()}
   else if(a==='unsnooze'){S.meta.snooze='';persist();renderThink()}
   else if(a==='about')openVeil('aveil');
+  else if(a==='travel')openTravel();
+  else if(a==='tvMsg'&&curTravel){const f=friendById(b.dataset.id);if(f)openComposer('friend',f,'visit',null,null,tripCtx(curTravel))}
+  else if(a==='tvAll'&&curTravel){openComposer('circle',{id:'trip',name:'Friends in '+curTravel.place,members:curTravel.friends.map(f=>f.id),ideas:[]},'visit',null,null,tripCtx(curTravel))}
+  else if(a==='tvHide'&&curTravel){S.meta.tvHide=Object.assign({},S.meta.tvHide,{[curTravel.key]:today()});persist();renderTravel()}
   else if(a==='data')openData();
   else if(a==='newCircle')openCircle();
   else if(a==='openCircle')openCircle(b.dataset.id);
@@ -968,6 +1163,8 @@ if(!inClaude){
   setSync('Saved on this device. Make a backup now and then under Your data.');
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+  geocodeAll();checkHere();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkHere();if(S.meta.day&&S.meta.day.date!==today())render()}});
 }
 
 /* ---------- sync ---------- */
