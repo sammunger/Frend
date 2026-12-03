@@ -251,7 +251,7 @@ section{margin-top:28px}
 <nav class="tabs" aria-label="Sections"><div class="in">
   <button class="tab" data-v="home" aria-current="page">Home</button>
   <button class="tab" data-v="friends">Friends</button>
-  <button class="add" id="addBtn" aria-label="Add a friend">+</button>
+  <button class="add" id="addBtn" aria-label="Log a catch-up or check-in, or add a friend">+</button>
 </div></nav>
 
 <style>
@@ -310,6 +310,23 @@ textarea.in-t{min-height:80px;resize:vertical}
 .f small.pp-ok:empty{display:none}
 .f small.pp-ok:not(.err)::before{content:"\2713  "}
 .f small.pp-ok.err{color:#c2452d}
+.qopt{display:flex;align-items:center;gap:14px;width:100%;text-align:start;padding:14px 16px;border-radius:22px;background:var(--card);border:0;margin-bottom:10px;min-height:72px}
+.qopt b{display:block;font-size:18px;font-weight:800}
+.qopt small{display:block;color:var(--soft);font-size:14px}
+.qic{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center}
+.qic svg{width:24px;height:24px}
+.qopt.minor{min-height:56px;background:none;border:2px solid var(--line)}
+.pick{max-height:210px;overflow-y:auto;margin-bottom:6px;padding:2px}
+.pick .chip{margin:0}
+.lsec{background:var(--card);border-radius:22px;padding:14px;margin-top:8px}
+.lsec .in-t{background:var(--bg)}
+.lsec .chip{background:var(--bg)}
+.lsec .chip[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#f3efe9}
+.dayrow[hidden],.qopt[hidden]{display:none}
+.litems{list-style:none;padding:0;margin:8px 0 0}
+.litems li{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid var(--line)}
+.litems li span{flex:1}
+.litems li em{display:block;font-style:normal;font-size:13px;color:var(--soft)}
 .members{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:4px 12px;margin-bottom:8px}
 .about p{margin:0 0 14px}
 .about .lead{font:600 24px/1.25 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 1}
@@ -415,6 +432,41 @@ textarea.in-t{min-height:80px;resize:vertical}
     <div id="iBody"></div>
     <p class="muted" style="font-size:13px;margin:14px 0 0">Nearby places come from OpenStreetMap, looked up by town, never by name. Check opening hours before you go.</p>
     <div class="foot"><button type="button" class="btn" id="iMore">Show different ideas</button><button type="button" class="btn pri" data-close="iveil">Done</button></div>
+  </div>
+</div>
+
+<!-- Quick menu -->
+<div id="qveil" class="veil" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="qTitle">
+    <h2 id="qTitle">What would you like to do?</h2>
+    <button type="button" class="qopt" data-q="catch"><span class="qic" style="background:#ff6a3d;color:#2a0e04"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="9" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 19c.8-3 3-4.6 5.5-4.6s4.7 1.6 5.5 4.6M10.5 19c.8-3 3-4.6 5.5-4.6s4.7 1.6 5.5 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>Log a catch-up</b><small>Time together, in person or on a video call</small></span></button>
+    <button type="button" class="qopt" data-q="reach"><span class="qic" style="background:#ffc94a;color:#3a2a00"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span><b>Log a check-in</b><small>A message, call or voice note</small></span></button>
+    <button type="button" class="qopt" data-q="friend"><span class="qic" style="background:#9fd3d1;color:#0e4a52"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 20c.9-3.6 3.4-5.5 6.5-5.5s5.6 1.9 6.5 5.5M19 7v6M16 10h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>Add a friend</b><small>Someone you would like to stay close to</small></span></button>
+    <button type="button" class="qopt minor" data-q="circle"><span><b style="font-size:16px">Start a circle</b><small>A group of friends to see together</small></span></button>
+    <div class="foot" style="margin-top:6px"><span></span><button type="button" class="btn" data-close="qveil">Cancel</button></div>
+  </div>
+</div>
+
+<!-- Log a catch-up or check-in -->
+<div id="lveil" class="veil" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lTitle">
+    <h2 id="lTitle">Log a catch-up</h2>
+    <div id="lType" class="chips" role="group" aria-label="What kind"></div>
+    <div class="f"><span>Who with?</span>
+      <input id="lQ" class="search" type="search" placeholder="Search your friends" aria-label="Search friends" style="margin:0 0 8px">
+      <div id="lWho" class="chips pick"></div>
+      <small id="lWhoHint"></small></div>
+    <div class="f"><span>When?</span>
+      <div class="row" style="align-items:center"><div id="lWhen" class="chips" style="margin:0"></div><input type="date" id="lDate" class="in-t" style="width:auto;flex:1;min-width:150px" aria-label="Date"></div></div>
+    <h3>Anything new?</h3><small>Optional. Anything you learned, so Frend can help next time.</small>
+    <div class="lsec">
+      <label class="f" id="lForBox" hidden style="margin-bottom:10px"><span>About</span><select id="lFor" class="in-t"></select></label>
+      <div id="lKind" class="chips" role="group" aria-label="What kind of detail" style="margin-bottom:10px"></div>
+      <div class="addrow"><input id="lText" class="in-t" maxlength="200" aria-label="Detail"><button type="button" class="btn" id="lAdd">Add</button></div>
+      <div id="lDayRow" class="dayrow" hidden><input type="date" id="lDayDate" class="in-t" aria-label="Date of the big day"><label class="check"><input type="checkbox" id="lYearly"> Every year</label></div>
+      <ul id="lItems" class="litems"></ul>
+    </div>
+    <div class="foot"><button type="button" class="btn" data-close="lveil">Cancel</button><button type="button" class="btn pri" id="lSave">Save</button></div>
   </div>
 </div>
 
@@ -1161,10 +1213,10 @@ function render(){
 /* ---------- sheets ---------- */
 let tt;function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,2600)}
 function openVeil(id){$(id).hidden=false;document.body.style.overflow='hidden';const s=$(id).querySelector('.sheet');if(s)s.scrollTop=0}
-function closeVeil(id){$(id).hidden=true;if(['veil','cveil','mveil','aveil','dveil','iveil','sveil'].every(v=>$(v).hidden))document.body.style.overflow=''}
+function closeVeil(id){$(id).hidden=true;if(['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil'].every(v=>$(v).hidden))document.body.style.overflow=''}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c){closeVeil(c.dataset.close);if(c.dataset.close==='veil')draft=null}});
-['veil','cveil','mveil','aveil','dveil','iveil','sveil'].forEach(v=>$(v).addEventListener('click',e=>{if(e.target===$(v))closeVeil(v)}));
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const v=['mveil','iveil','dveil','aveil','sveil','cveil','veil'].find(v=>!$(v).hidden);if(v)closeVeil(v)});
+['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil'].forEach(v=>$(v).addEventListener('click',e=>{if(e.target===$(v))closeVeil(v)}));
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const v=['mveil','iveil','dveil','aveil','sveil','lveil','qveil','cveil','veil'].find(v=>!$(v).hidden);if(v)closeVeil(v)});
 
 function logReach(f,date){
   if(!f.lastReach||date>f.lastReach)f.lastReach=date;
@@ -1581,12 +1633,12 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='add')openSheet();
   else if(a==='open')openSheet(b.dataset.id);
-  else if(a==='caught')caught(b.dataset.id,today());
+  else if(a==='caught')openLog('catch',[b.dataset.id]);
   else if(a==='say'){const f=friendById(b.dataset.id);if(f){const sp=currentSpark&&currentSpark.id===f.id?currentSpark:{};openComposer('friend',f,sp.occ,sp.ref)}}
   else if(a==='next'){advanceCheckin(false);renderCheckin()}
   else if(a==='snooze'){S.meta.snooze=today();persist();renderCheckin()}
   else if(a==='unsnooze'){S.meta.snooze='';persist();renderCheckin()}
-  else if(a==='reached')reached(b.dataset.id,today());
+  else if(a==='reached')openLog('reach',[b.dataset.id]);
   else if(a==='ciMore'){S.meta.ciDone='';advanceCheckin(true);persist();renderCheckin()}
   else if(a==='fnext'){const x=focusNow();if(x){const o=x.fo.order;for(let s=1;s<=o.length;s++){const j=(x.fo.i+s)%o.length,g=friendById(o[j]);if(g&&catchWeight(g,x.P)>0.05||s===o.length){x.fo.i=j;break}}persist();render()}}
   else if(a==='fskip'){const x=focusNow();if(x){x.fo.skip=true;persist();render()}}
@@ -1607,7 +1659,93 @@ document.addEventListener('click',e=>{
 });
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.v));
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{fview=b.dataset.fv;render()});
-$('addBtn').onclick=()=>{if(view==='friends'&&fview==='circles')openCircle();else openSheet()};
+$('addBtn').onclick=()=>openVeil('qveil');
+$('qveil').addEventListener('click',e=>{
+  const q=e.target.closest('[data-q]');if(!q)return;closeVeil('qveil');
+  const k=q.dataset.q;
+  if(k==='friend')openSheet();else if(k==='circle')openCircle();
+  else if(!S.friends.length){toast('Add a friend first.');openSheet()}
+  else openLog(k,[]);
+});
+
+/* ---------- log a catch-up or check-in, with anything new ---------- */
+const LKINDS=[['note','Something to remember','Started a new job'],['day','A big day','Moving house'],['interest','New interest','Bouldering'],['idea','Idea for next time','Try the new ramen place'],['thanks','Something I appreciated','You always make time for me.']];
+let logCtx=null;
+function openLog(type,ids){
+  logCtx={type,ids:ids.slice(),date:today(),items:[],kind:'note',forId:ids[0]||null};
+  $('lQ').value='';$('lText').value='';$('lDayDate').value='';$('lYearly').checked=false;$('lDate').max=today();
+  renderLog();openVeil('lveil');
+}
+function logOrder(){
+  const sug=[];const x=focusNow();if(x&&x.f)sug.push(x.f.id);
+  const c=isCheckinDay()?ciCurrent():null;if(c)sug.push(c.id);
+  const rest=S.friends.slice().sort((a,b)=>(contactOf(b)||'').localeCompare(contactOf(a)||'')||a.name.localeCompare(b.name)).map(f=>f.id);
+  return [...new Set(sug.concat(rest))].map(friendById).filter(Boolean);
+}
+function renderLogWho(){
+  const q=$('lQ').value.trim().toLowerCase(),sel=logCtx.ids;
+  const fs=logOrder().filter(f=>!q||f.name.toLowerCase().includes(q)||sel.includes(f.id));
+  $('lWho').innerHTML=fs.map(f=>'<button type="button" class="chip" data-lwho="'+esc(f.id)+'" aria-pressed="'+sel.includes(f.id)+'">'+esc(f.name)+'</button>').join('')||'<p class="muted" style="margin:0">No one by that name.</p>';
+  $('lWhoHint').textContent=sel.length>1?'Logging for '+sel.length+NB+'friends.':logCtx.type==='catch'?'Pick everyone who was there.':'';
+  $('lForBox').hidden=sel.length<2;
+  if(sel.length&&!sel.includes(logCtx.forId))logCtx.forId=sel[0];
+  $('lFor').innerHTML=sel.map(id=>{const f=friendById(id);return '<option value="'+esc(id)+'"'+(id===logCtx.forId?' selected':'')+'>'+esc(f?f.name:'')+'</option>'}).join('');
+}
+function renderLog(){
+  const c=logCtx;
+  $('lTitle').textContent=c.type==='catch'?'Log a catch-up':'Log a check-in';
+  $('lType').innerHTML=[['catch','Catch-up'],['reach','Check-in']].map(([k,l])=>'<button type="button" class="chip" data-ltype="'+k+'" aria-pressed="'+(c.type===k)+'">'+l+'</button>').join('');
+  const y=ymd(new Date(Date.now()-864e5));
+  $('lWhen').innerHTML=[[today(),'Today'],[y,'Yesterday']].map(([d,l])=>'<button type="button" class="chip" data-lwhen="'+d+'" aria-pressed="'+(c.date===d)+'">'+l+'</button>').join('');
+  $('lDate').value=c.date;
+  $('lKind').innerHTML=LKINDS.map(([k,l])=>'<button type="button" class="chip" data-lkind="'+k+'" aria-pressed="'+(c.kind===k)+'">'+l+'</button>').join('');
+  const kd=LKINDS.find(x=>x[0]===c.kind);$('lText').placeholder=kd[2];$('lDayRow').hidden=c.kind!=='day';
+  $('lItems').innerHTML=c.items.map((it,i)=>{const f=friendById(it.fid),kl=LKINDS.find(x=>x[0]===it.kind)[1];
+    return '<li><span>'+esc(it.text)+'<em>'+esc((c.ids.length>1&&f?first(f.name)+' · ':'')+kl+(it.kind==='day'?' · '+fmtDay(parse(it.date))+(it.yearly?', every year':''):''))+'</em></span><button type="button" class="x" data-lrm="'+i+'" aria-label="Remove">×</button></li>'}).join('');
+  $('lSave').textContent=c.type==='catch'?'Save catch-up':'Save check-in';
+  renderLogWho();
+}
+function logAddItem(){
+  const c=logCtx,t=$('lText').value.trim();if(!t)return true;
+  if(!c.ids.length){toast('Pick who it was with first.');return false}
+  const it={kind:c.kind,text:t,fid:c.forId||c.ids[0]};
+  if(c.kind==='day'){const d=$('lDayDate').value;if(!d){$('lDayDate').focus();toast('Pick the date of the big day.');return false}it.date=d;it.yearly=$('lYearly').checked}
+  c.items.push(it);$('lText').value='';$('lDayDate').value='';$('lYearly').checked=false;renderLog();return true;
+}
+$('lveil').addEventListener('click',e=>{
+  const c=logCtx;if(!c)return;
+  const t=e.target.closest('[data-ltype]'),w=e.target.closest('[data-lwho]'),wh=e.target.closest('[data-lwhen]'),k=e.target.closest('[data-lkind]'),rm=e.target.closest('[data-lrm]');
+  if(t){c.type=t.dataset.ltype;renderLog()}
+  else if(w){const id=w.dataset.lwho;c.ids=c.ids.includes(id)?c.ids.filter(x=>x!==id):c.ids.concat(id);c.items=c.items.filter(it=>c.ids.includes(it.fid));renderLog()}
+  else if(wh){c.date=wh.dataset.lwhen;renderLog()}
+  else if(k){c.kind=k.dataset.lkind;renderLog();$('lText').focus()}
+  else if(rm){c.items.splice(Number(rm.dataset.lrm),1);renderLog()}
+});
+$('lQ').addEventListener('input',renderLogWho);
+$('lFor').addEventListener('change',e=>{logCtx.forId=e.target.value});
+$('lDate').addEventListener('change',e=>{const v=e.target.value;if(v&&v<=today()){logCtx.date=v;renderLog()}});
+$('lAdd').onclick=logAddItem;
+$('lText').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();logAddItem()}});
+$('lSave').onclick=()=>{
+  const c=logCtx;if(!c)return;
+  if(!c.ids.length){toast(c.type==='catch'?'Pick who you caught up with.':'Pick who you checked in with.');return}
+  if(!logAddItem())return;
+  const ciNow=isCheckinDay()?ciCurrent():null;
+  for(const id of c.ids){const f=friendById(id);if(!f)continue;if(c.type==='catch')logCatch(f,c.date);else logReach(f,c.date)}
+  for(const it of c.items){
+    const f=friendById(it.fid);if(!f)continue;
+    if(it.kind==='note')f.notes.push({id:uid(),text:it.text,date:today()});
+    else if(it.kind==='day')f.days.push({id:uid(),text:it.text,date:it.date,yearly:it.yearly});
+    else if(it.kind==='interest')addInterests(f,it.text);
+    else if(it.kind==='idea')f.ideas.push({id:uid(),text:it.text,done:null});
+    else if(it.kind==='thanks')f.thanks.push({id:uid(),text:it.text,date:today()});
+  }
+  if(c.date===today()&&ciNow&&c.ids.includes(ciNow.id)){S.meta.ciDone=today();S.meta.ciWho=ciNow.id}
+  const names=c.ids.map(id=>first((friendById(id)||{}).name||'')).filter(Boolean);
+  const who=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
+  persist();closeVeil('lveil');logCtx=null;render();
+  toast((c.type==='catch'?'Lovely! Caught up with ':'Nice one. Checked in with ')+who+'.'+(c.items.length?' Saved what you learned.':''));
+};
 $('q').addEventListener('input',renderFriends);
 $('reflectDone').onclick=()=>{S.meta.reflected=today();persist();renderReflect()};
 $('reflectPick').onclick=()=>{
