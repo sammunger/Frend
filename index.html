@@ -134,6 +134,7 @@ section{margin-top:28px}
 .stack-av .av{width:30px;height:30px;font-size:13px;margin-inline-start:-8px;border:2px solid var(--card)}
 .stack-av .av:first-child{margin-inline-start:0}
 .tip{font-size:15px;color:var(--soft);margin:12px 4px 0}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px;background:var(--sun);color:#3a2a00;margin-inline-start:6px;vertical-align:2px}
 </style>
 <div id="friends" hidden>
   <section style="margin-top:22px">
@@ -146,7 +147,7 @@ section{margin-top:28px}
     <div id="circleView" hidden>
       <div class="sec-h"><h2>Circles</h2><button class="btn sm" data-act="newCircle">New circle</button></div>
       <ul id="clist" class="list"></ul>
-      <p class="tip">Circles are groups of friends, like uni mates or your church crew. Getting people together helps them become better friends with each other too.</p>
+      <p class="tip">Circles are groups of friends, like uni mates or your church crew. Frend makes one automatically when two or more friends share where they live or how you know them, and you can make your own too. Getting people together helps them become better friends with each other.</p>
     </div>
   </section>
 </div>
@@ -219,7 +220,10 @@ textarea.in-t{min-height:80px;resize:vertical}
     <div class="f"><span>Birthday</span>
       <div class="two"><select id="fDay" class="in-t" aria-label="Birthday day"></select><select id="fMon" class="in-t" aria-label="Birthday month"></select></div>
       <small>Optional. Only the day and month are needed.</small></div>
-    <label class="f"><span>How you know each other</span><input id="fMet" class="in-t" maxlength="120" placeholder="Uni, church, the old netball team…"></label>
+    <label class="f"><span>Where they live</span><input id="fPlace" class="in-t" maxlength="60" list="placeList" placeholder="Brisbane, Adelaide, Newcastle…" autocapitalize="words"></label>
+    <label class="f"><span>How you know each other</span><input id="fMet" class="in-t" maxlength="120" list="metList" placeholder="Uni, church, the old netball team…">
+      <small>Friends who share a place or a way you know them are grouped into circles for you.</small></label>
+    <datalist id="placeList"></datalist><datalist id="metList"></datalist>
     <label class="f"><span>I'd like to be in touch</span><select id="fRhythm" class="in-t"></select>
       <small>Just a private sense of rhythm, so Frend can gently bring them to mind. No alerts, no scores.</small></label>
 
@@ -260,6 +264,7 @@ textarea.in-t{min-height:80px;resize:vertical}
     </div>
     <label class="f" style="margin-top:14px"><span>Circle name</span><input id="cName" class="in-t" required maxlength="50" placeholder="Uni mates, church crew, the hiking group…"></label>
     <h3>Who's in it</h3>
+    <p id="cAutoNote" class="muted" style="margin:4px 0 8px;font-size:15px" hidden></p>
     <div id="cMembers" class="members"></div>
     <h3>Things to do together</h3><small>Ideas for a group catch-up.</small>
     <ul id="cIdeaList" class="notes"></ul>
@@ -367,14 +372,40 @@ function nextDay(d){
 let S={friends:[],circles:[],meta:{},updated:0};
 function norm(s){
   s=Object.assign({friends:[],circles:[],meta:{},updated:0},s);
-  s.friends=(s.friends||[]).map(f=>Object.assign({notes:[],ideas:[],days:[],thanks:[],history:[],gift:'',met:'',birthday:'',rhythm:0,last:null},f));
+  s.friends=(s.friends||[]).map(f=>Object.assign({notes:[],ideas:[],days:[],thanks:[],history:[],gift:'',met:'',place:'',birthday:'',rhythm:0,last:null},f));
   s.circles=(s.circles||[]).map(c=>Object.assign({members:[],ideas:[],last:null},c));
   return s;
 }
 try{const raw=localStorage.getItem(LS);if(raw)S=norm(JSON.parse(raw))}catch(e){}
 
 let ref=null,writing=false,queued=false,timer=null,syncMsg='Saved on this device';
+const gkey=s=>(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+const slug=s=>gkey(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'x';
+const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function autoGroups(){
+  const g={};
+  for(const f of S.friends){
+    for(const [type,val] of [['place',f.place],['met',f.met]]){
+      const k=gkey(val);if(!k)continue;const id='auto-'+type+'-'+slug(k);
+      (g[id]=g[id]||{id,type,key:k,label:type==='place'?'Friends in '+cap1(val.trim()):cap1(val.trim()),members:[]}).members.push(f.id);
+    }
+  }
+  return g;
+}
+function membersOf(c){
+  if(!c.auto)return c.members;
+  return S.friends.filter(f=>gkey(c.auto.type==='place'?f.place:f.met)===c.auto.key).map(f=>f.id);
+}
+function syncAuto(){
+  const g=autoGroups(),hidden=S.meta.hiddenAuto||[];
+  for(const id in g){
+    const x=g[id];if(x.members.length<2||hidden.includes(id))continue;
+    if(!S.circles.some(c=>c.id===id))S.circles.push({id,name:x.label,auto:{type:x.type,key:x.key},members:[],ideas:[],last:null});
+  }
+  S.circles=S.circles.filter(c=>!c.auto||membersOf(c).length>=2||c.ideas.length||c.last);
+}
 function persist(){
+  syncAuto();
   S.updated=Date.now();
   try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
   if(!ref)return;clearTimeout(timer);timer=setTimeout(flush,600);
@@ -470,14 +501,14 @@ function renderFriends(){
   const list=S.friends.filter(f=>!q||f.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
   $('count').textContent=S.friends.length?S.friends.length+NB+(S.friends.length===1?'friend':'friends'):'';
   $('flist').innerHTML=list.length?list.map(f=>{
-    const sub=f.last?'Caught up '+ago(f.last):(f.met||'No catch-ups noted yet');
+    const sub=[f.place,f.last?'Caught up '+ago(f.last):(f.met||'No catch-ups noted yet')].filter(Boolean).join(' \u00b7 ');
     return '<li><button class="item" data-act="open" data-id="'+esc(f.id)+'">'+avatar(f)+'<span class="t"><span class="n">'+esc(f.name)+'</span><span class="s">'+esc(sub)+'</span></span></button></li>'}).join('')
     :'<li class="muted" style="padding:14px 2px">'+(S.friends.length?'No one by that name.':'No friends added yet. Tap + to add someone.')+'</li>';
-  const cs=S.circles.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  const cs=S.circles.slice().sort((a,b)=>(!!a.auto-!!b.auto)||a.name.localeCompare(b.name));
   $('clist').innerHTML=cs.length?cs.map(c=>{
-    const ms=c.members.map(friendById).filter(Boolean);
+    const ms=membersOf(c).map(friendById).filter(Boolean);
     const sub=ms.length?ms.map(m=>first(m.name)).join(', '):'No one added yet';
-    return '<li><button class="item" data-act="openCircle" data-id="'+esc(c.id)+'"><span class="t"><span class="n">'+esc(c.name)+'</span><span class="s">'+esc(sub)+'</span></span><span class="stack-av">'+ms.slice(0,4).map(avatar).join('')+'</span></button></li>'}).join('')
+    return '<li><button class="item" data-act="openCircle" data-id="'+esc(c.id)+'"><span class="t"><span class="n">'+esc(c.name)+(c.auto?'<span class="tag">Auto</span>':'')+'</span><span class="s">'+esc(sub)+'</span></span><span class="stack-av">'+ms.slice(0,4).map(avatar).join('')+'</span></button></li>'}).join('')
     :'<li class="muted" style="padding:14px 2px">No circles yet. Start one for a group you would love to see more of.</li>';
 }
 
@@ -522,12 +553,15 @@ function openSheet(id){
   $('sTitle').textContent=f?f.name:'Add a friend';
   $('fName').value=draft.name;
   const [m,d]=(draft.birthday||'-').split('-');$('fMon').value=m||'';$('fDay').value=d||'';
-  $('fMet').value=draft.met||'';$('fRhythm').value=String(draft.rhythm||0);$('fGift').value=draft.gift||'';
+  $('fMet').value=draft.met||'';$('fPlace').value=draft.place||'';
+  const uniq=k=>[...new Map(S.friends.map(f=>(f[k]||'').trim()).filter(Boolean).map(v=>[gkey(v),v])).values()].sort();
+  $('placeList').innerHTML=uniq('place').map(v=>'<option value="'+esc(v)+'">').join('');
+  $('metList').innerHTML=uniq('met').map(v=>'<option value="'+esc(v)+'">').join('');$('fRhythm').value=String(draft.rhythm||0);$('fGift').value=draft.gift||'';
   ['caughtDate','noteIn','ideaIn','dayText','dayDate','thanksIn'].forEach(k=>$(k).value='');$('dayYearly').checked=false;
   $('caughtDate').max=today();
   $('caughtBox').hidden=!f;$('delBtn').hidden=!f;$('delBtn').textContent='Remove';
   renderDraft();openVeil('veil');
-  if(!f)setTimeout(()=>$('fName').focus(),50);
+  if(!f)setTimeout(()=>{if(!$('sheet').contains(document.activeElement))$('fName').focus()},50);
 }
 const delBtn=(k,i)=>'<button type="button" class="x" data-del="'+k+'" data-i="'+i+'" aria-label="Remove">×</button>';
 function renderDraft(){
@@ -560,7 +594,7 @@ $('sheet').addEventListener('click',e=>{
 [['noteIn','notes'],['ideaIn','ideas'],['thanksIn','thanks'],['dayText','days']].forEach(([i,k])=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTo(k)}}));
 function collectDraft(){
   const m=$('fMon').value,d=$('fDay').value;
-  Object.assign(draft,{name:$('fName').value.trim()||draft.name,birthday:m&&d?m+'-'+d:'',met:$('fMet').value.trim(),rhythm:Number($('fRhythm').value)||0,gift:$('fGift').value.trim()});
+  Object.assign(draft,{name:$('fName').value.trim()||draft.name,birthday:m&&d?m+'-'+d:'',met:$('fMet').value.trim(),place:$('fPlace').value.trim(),rhythm:Number($('fRhythm').value)||0,gift:$('fGift').value.trim()});
 }
 $('sheet').addEventListener('submit',e=>{
   e.preventDefault();const name=$('fName').value.trim();if(!name){$('fName').focus();return}
@@ -568,7 +602,8 @@ $('sheet').addEventListener('submit',e=>{
   if($('dayText').value.trim()&&$('dayDate').value)addTo('days');
   collectDraft();
   const i=S.friends.findIndex(x=>x.id===draft.id);if(i>=0)S.friends[i]=draft;else S.friends.push(draft);
-  const isNew=i<0,nm=first(draft.name);persist();closeVeil('veil');draft=null;render();toast(isNew?nm+' added.':'Saved.');
+  const isNew=i<0,nm=first(draft.name),before=S.circles.length;persist();closeVeil('veil');draft=null;render();
+  const made=S.circles.length-before;toast((isNew?nm+' added.':'Saved.')+(made>0?' New circle'+(made>1?'s':'')+' made for you.':''));
 });
 $('caughtToday').onclick=()=>{logCatch(draft,today());renderDraft();toast('Noted. Save to keep it.')};
 $('caughtDate').addEventListener('change',e=>{const v=e.target.value;if(v&&v<=today()){logCatch(draft,v);renderDraft()}});
@@ -586,13 +621,23 @@ function openCircle(id){
   const c=id?S.circles.find(x=>x.id===id):null;cDelArm=false;
   cdraft=c?JSON.parse(JSON.stringify(c)):{id:uid(),name:'',members:[],ideas:[],last:null};
   $('cTitle').textContent=c?c.name:'New circle';$('cName').value=cdraft.name;$('cIdeaIn').value='';
-  $('cActions').hidden=!c;$('cDelBtn').hidden=!c;$('cDelBtn').textContent='Remove';
-  renderCDraft();openVeil('cveil');if(!c)setTimeout(()=>$('cName').focus(),50);
+  $('cActions').hidden=!c;$('cDelBtn').hidden=!c;$('cDelBtn').textContent=cdraft.auto?'Hide this circle':'Remove';
+  renderCDraft();openVeil('cveil');if(!c)setTimeout(()=>{if(!$('csheet').contains(document.activeElement))$('cName').focus()},50);
 }
 function renderCDraft(){
   $('cCaught').textContent=cdraft.last?'You last got together '+ago(cdraft.last)+'.':'No group catch-ups noted yet.';
   const fs=S.friends.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  $('cAutoNote').hidden=!cdraft.auto;
+  if(cdraft.auto){
+    const ms=membersOf(cdraft).map(friendById).filter(Boolean);
+    $('cAutoNote').textContent=(cdraft.auto.type==='place'?'Everyone you\u2019ve noted as living in ':'Everyone you know through ')+cap1(cdraft.auto.key)+'. This updates by itself when you change a friend\u2019s details.';
+    $('cMembers').innerHTML=ms.map(f=>'<span class="check" style="font-weight:600">'+avatar(f)+' '+esc(f.name)+'</span>').join('');
+    renderCIdeas();return;
+  }
   $('cMembers').innerHTML=fs.length?fs.map(f=>'<label class="check"><input type="checkbox" value="'+esc(f.id)+'"'+(cdraft.members.includes(f.id)?' checked':'')+'> '+esc(f.name)+'</label>').join(''):'<p class="muted" style="margin:0">Add some friends first, then you can group them here.</p>';
+  renderCIdeas();
+}
+function renderCIdeas(){
   const open=cdraft.ideas.map((x,i)=>({x,i})).filter(o=>!o.x.done),done=cdraft.ideas.map((x,i)=>({x,i})).filter(o=>o.x.done).slice(-5).reverse();
   $('cIdeaList').innerHTML=open.map(({x,i})=>'<li><span>'+esc(x.text)+'</span><button type="button" class="btn sm" data-cdone="'+i+'">Did it</button><button type="button" class="x" data-cdel="'+i+'" aria-label="Remove">×</button></li>').join('');
   $('cDoneList').innerHTML=done.map(({x,i})=>'<li><span>'+esc(x.text)+'<em>Done together, '+esc(fmtDate(x.done))+'</em></span><button type="button" class="x" data-cdel="'+i+'" aria-label="Remove">×</button></li>').join('');
@@ -608,7 +653,7 @@ $('csheet').addEventListener('click',e=>{
 });
 function groupCaught(){
   const t=today();cdraft.last=t;
-  cdraft.members.forEach(id=>{const f=friendById(id);if(f)logCatch(f,t)});
+  membersOf(cdraft).forEach(id=>{const f=friendById(id);if(f)logCatch(f,t)});
 }
 $('cCaughtBtn').onclick=()=>{groupCaught();const c=S.circles.find(x=>x.id===cdraft.id);if(c)c.last=cdraft.last;persist();renderCDraft();toast('Lovely! Noted for everyone.')};
 $('cMsgBtn').onclick=()=>{cdraft.name=$('cName').value.trim()||cdraft.name;openComposer('circle',cdraft)};
@@ -620,7 +665,8 @@ $('csheet').addEventListener('submit',e=>{
 });
 $('cDelBtn').onclick=()=>{
   if(!cDelArm){cDelArm=true;$('cDelBtn').textContent='Tap again to remove';return}
-  S.circles=S.circles.filter(x=>x.id!==cdraft.id);persist();closeVeil('cveil');render();toast('Circle removed.');
+  if(cdraft.auto)S.meta.hiddenAuto=(S.meta.hiddenAuto||[]).concat(cdraft.id);
+  S.circles=S.circles.filter(x=>x.id!==cdraft.id);persist();closeVeil('cveil');render();toast(cdraft.auto?'Circle hidden.':'Circle removed.');
 };
 
 /* ---------- message helper ---------- */
@@ -759,6 +805,7 @@ $('rsBtn').onclick=()=>{
   S=norm(d);persist();if(ref)flush();closeVeil('dveil');thinkIdx=0;render();toast('Restored '+S.friends.length+NB+(S.friends.length===1?'friend':'friends')+'.');
 };
 
+syncAuto();
 render();
 
 /* ---------- standalone: offline + keep storage ---------- */
