@@ -463,13 +463,6 @@ const SPARKS=[
 'Let them know about a way they have made a difference to you.',
 'Encourage them in something they are working on.',
 'Remind them of a time they did something brave or kind.',
-'You could suggest a walk, a coffee or a quick call this week.',
-'Invite them along to something you are already doing.',
-'Suggest a regular thing, like a monthly breakfast. A routine makes catching up easy.',
-'Plan something you have never done together before.',
-'Cook a meal together, or drop by with something you have baked.',
-'Suggest a bit of adventure: a hike, a swim or a sunset somewhere new.',
-'Keep it simple. Even fifteen minutes together counts.',
 'Share a memory of something you did together that still makes you smile.',
 'Send them a joke or a meme only they would get.',
 'Bring up an old inside joke.',
@@ -481,6 +474,9 @@ const SPARKS=[
 'Notice what lights them up when they talk, and ask more about it.',
 'Hold them in mind for a moment today, and wish them well.'
 ];
+const SPARKS_LOCAL=['You could suggest a walk, a coffee or a quick call this week.','Invite them along to something you are already doing.','Suggest a regular thing, like a monthly breakfast. A routine makes catching up easy.','Plan something you have never done together before.','Cook a meal together, or drop by with something you have baked.','Suggest a bit of adventure: a hike, a swim or a sunset somewhere new.','Keep it simple. Even fifteen minutes together counts.'];
+const SPARKS_REMOTE=['Set up a video call this week. Even twenty minutes face to face counts.','Send a voice message instead of a text. Hearing your voice means more.','Post them a card or a letter. Real mail is a rare treat.','Watch the same film or game and message each other along the way.','Suggest a regular call, like the first Sunday of each month.','Send a photo from your week and ask for one back.','Ask when they might next be in your part of the world.','Send something small from your town that they would enjoy.'];
+const SPARKS_REMOTE_INT=['Send {n} something about {i}: a photo, an article or a recommendation.','Ask {n} what their latest {i} adventure has been.','Tell {n} about something {i}-related you saw and thought of them.'];
 const SPARKS_GAP=['It has been a while. A simple “I have been thinking of you” is a great way back in.','Don’t worry about the gap. Most people are just happy to hear from you.','Start light: share something that reminded you of them, no catch-up needed.','Skip the apology for the silence. Just say hi and ask how they are.'];
 const SPARKS_RECENT=['Follow up on something you talked about last time.','Send a quick thanks for your last catch-up.','Was there something from your last chat you could check back in on?'];
 const SPARKS_NEW=['Add a note about what is happening in their life, so Frend can help you follow up.','Think of one thing you would love to do together, and add it to their ideas.'];
@@ -688,9 +684,25 @@ function sparkFor(f){
   if(!f.notes.length&&!f.ideas.length)pool=pool.concat(SPARKS_NEW);
   if(f.met)pool=pool.concat(SPARKS_MET.map(s=>s.replace('{met}',f.met.trim())));
   if(f.place)pool=pool.concat(SPARKS_PLACE.map(s=>s.replace('{place}',f.place.trim())));
+  if(awayInfo(f).inPerson)pool=pool.concat(SPARKS_LOCAL);
+  else{pool=pool.concat(SPARKS_REMOTE,SPARKS_REMOTE);f.interests.slice(0,4).forEach(i=>{pool=pool.concat(SPARKS_REMOTE_INT.map(s=>s.split('{n}').join(first(f.name)).split('{i}').join(i.toLowerCase())))})}
   const seed=hash(f.id+'|'+today());
   if(opts.length&&seed%2===0)return opts[(seed>>1)%opts.length];
   return {text:pool[(seed>>1)%pool.length],occ:'hi'};
+}
+/* Is this friend close enough for in-person plans right now? */
+function awayInfo(f){
+  const tv=S.meta.travel||{},hg=tv.homeGeo||gOf(tv.home||''),fg=f.geo||gOf(f.place||'');
+  let away=false;
+  if(hg&&fg)away=distKm(hg,fg)>100;
+  else if(tv.home&&f.place)away=gkey(tv.home)!==gkey(f.place);
+  let visit=null;
+  if(away){
+    for(const t of S.trips){const ph=tripPhase(t);if((ph==='active'||ph==='soon')&&friendsIn(t.place,t.geo).some(x=>x.id===f.id)){visit={phase:ph,trip:t,place:t.place.trim()};break}}
+    const here=S.meta.here;
+    if(!visit&&here&&here.date===today()&&here.ids.includes(f.id))visit={phase:'here',place:here.place};
+  }
+  return {away,visit,inPerson:!away||!!visit,homeKnown:!!tv.home};
 }
 let currentSpark=null;
 function renderThink(){
@@ -1196,12 +1208,63 @@ async function venuesFor(spec,g){
   list.sort((a,b)=>a.d-b.d);const out=list.slice(0,40);
   c[ck]={t:Date.now(),list:out};saveVenueCache(c);return out;
 }
+const REMOTE={
+ coffee:[['Have a virtual coffee: both make a cup and video call','Hey {n}! Keen for a virtual coffee this week? Grab a cup and I’ll call you.'],['Post {n} some beans from your favourite local roaster',null]],
+ mtb:[['Swap photos or routes from your latest rides','Hey {n}! Been on any good rides lately? Send me some photos!'],['Plan a ride together for when you are next in the same place','Hey {n}! Next time we’re in the same place, we have to go for a ride. Keen?']],
+ cycling:[['Swap photos or routes from your latest rides','Hey {n}! Been on any good rides lately? Send me some photos!'],['Plan a ride together for when you are next in the same place','Hey {n}! Next time we’re in the same place, let’s go for a ride. Keen?']],
+ camping:[['Share photos from your last trip and ask about theirs','Hey {n}! Been camping anywhere good lately? I’d love to see some photos.'],['Start planning a camping trip together for the next holidays','Hey {n}! We should plan a camping trip together next holidays. Keen?']],
+ hiking:[['Swap photos from your latest walks','Hey {n}! Done any good walks lately? Send me a photo from the top!'],['Plan a big walk together for when you next visit each other','Hey {n}! Next time we’re in the same place, let’s do a big walk together. Keen?']],
+ beach:[['Send a photo from your next swim and ask about their local spot','Hey {n}! Just had a swim and thought of you. Where’s your favourite beach at the moment?']],
+ swimming:[['Send a photo from your next swim and ask about their local spot','Hey {n}! Just had a swim and thought of you. Where are you swimming these days?']],
+ food:[['Swap favourite recipes or restaurant finds','Hey {n}! Tried anywhere good to eat lately? I need some recommendations.']],
+ cooking:[['Cook the same recipe on the same night and compare on a video call','Hey {n}! Fun idea: let’s cook the same recipe one night and compare on a video call. Keen?'],['Swap your favourite recipes','Hey {n}! What’s your go-to recipe at the moment? I’ll swap you one of mine.']],
+ beer:[['Each grab a local beer and try them together on a call','Hey {n}! Keen for a virtual drink this week? Grab a local beer and I’ll call you.']],
+ wine:[['Share a glass together over a video call','Hey {n}! Keen for a virtual wine night this week? Pour a glass and I’ll call you.']],
+ movies:[['Watch the same film on the same night and message along','Hey {n}! Want to watch a movie together from afar this week? Pick one and we can message along.']],
+ music:[['Make each other a playlist','Hey {n}! Let’s swap playlists. Send me what you’ve been listening to and I’ll send you mine.']],
+ art:[['Share an artist or exhibition you have discovered','Hey {n}! Seen any good art lately? I came across something you’d love.']],
+ books:[['Read the same book and talk about it on a call','Hey {n}! Want to read the same book and chat about it? I’ve got a few ideas.'],['Post {n} a book you think they would love',null]],
+ games:[['Play an online game together','Hey {n}! Keen for an online game night sometime this week?']],
+ climbing:[['Do the same workout this week and compare notes','Hey {n}! Let’s keep each other going. Same session this week and compare notes?']],
+ gym:[['Do the same workout this week and compare notes','Hey {n}! Let’s keep each other going. Same workout this week and compare notes?']],
+ yoga:[['Do the same class online and debrief afterwards','Hey {n}! Want to do the same online yoga class this week and debrief after?']],
+ tennis:[['Message each other through a big match','Hey {n}! Watching the tennis this week? Let’s message along.']],
+ running:[['Sign up for the same fun run or virtual race','Hey {n}! Want to sign up for the same fun run? We could train together from afar.']],
+ fishing:[['Swap fish stories and photos from your latest trips','Hey {n}! Caught anything good lately? I want photos.']],
+ golf:[['Message each other through a big tournament','Hey {n}! Watching the golf this weekend? Let’s message along.']],
+ sport:[['Watch the same game and message during it','Hey {n}! Watching the game this weekend? Let’s message along.']],
+ picnics:[['Ask about their favourite green spot nearby','Hey {n}! Found any nice parks or picnic spots lately? I need some ideas for when I visit.']],
+ gardening:[['Swap photos of what is growing in your gardens','Hey {n}! My garden is doing its thing. How’s yours going? Photos please!']],
+ markets:[['Send something small from your local market',null]],
+ dogs:[['Swap dog photos. Everyone wins','Hey {n}! I need a dog photo update, please.']],
+ paddling:[['Share photos from your latest paddle','Hey {n}! Been out on the water lately? Send me a photo!']],
+ photography:[['Swap a photo a week from where you each live','Hey {n}! Fun idea: let’s swap a photo a week from where we each live. Keen?']],
+ dessert:[['Post them a sweet treat from your town',null]],
+ bowling:[['Play an online game together','Hey {n}! Keen for an online game night sometime this week?']],
+ faith:[['Pray for them, and let them know you are','Hey {n}, just wanted you to know I’ve been praying for you. How are you going?'],['Share something that has encouraged you lately','Hey {n}! Something encouraged me this week and I thought of you. How are things?']],
+ _:[['Ask {n} what is new in their world of {i}','Hey {n}! How’s the {i} going? Would love to hear what you’ve been up to.']]
+};
+const REMOTE_UNIVERSAL=[['Set up a video call this week. Even twenty minutes counts','Hey {n}! Keen for a video call this week? Would love to properly catch up.'],['Send a voice message instead of a text',null],['Post them a card or a letter. Real mail is a rare treat',null],['Suggest a regular call, like once a month','Hey {n}! I’d love to stay in better touch. Keen to do a regular call, maybe once a month?'],['Ask when they might next be in your part of the world','Hey {n}! Any plans to head my way soon? Would love to see you.'],['Swap a photo from your week','Hey {n}! Here’s a snapshot of my week. What’s yours been like?']];
+const REMOTE_PLAN=['Hey {n}! I miss our catch-ups. Keen for a video call this week?','Hey {n}! When are you next free for a proper phone catch-up? I’d love to hear how you’re going.','Hey {n}! Any chance you’re heading my way soon? If not, let’s plan a call.'];
+function remoteIdeas(){
+  const {f,offset:off}=ideaCtx,n=first(f.name),seed=hash(f.id+today()),out=[],used=new Set();
+  const fill=s=>s.split('{n}').join(n);
+  f.interests.slice(0,5).forEach((it,idx)=>{
+    const sp=matchInterest(it),k=sp&&REMOTE[sp.key]?sp.key:'_';if(k!=='_'&&used.has(k))return;used.add(k);
+    const [t,m]=REMOTE[k][(seed+off+idx)%REMOTE[k].length],li=it.toLowerCase();
+    out.push({text:fill(t).split('{i}').join(li),meta:it,msg:m?m.split('{i}').join(li):null});
+  });
+  if(f.notes.length){const nt=f.notes[f.notes.length-1];out.push({text:'Follow up on what you noted: “'+nt.text+'”',meta:'From your notes',msg:'Hey {n}! Was just thinking of you. How’s everything going?'})}
+  for(let i=0;out.length<4&&i<REMOTE_UNIVERSAL.length;i++){const [t,m]=REMOTE_UNIVERSAL[(seed+off+i)%REMOTE_UNIVERSAL.length];if(!out.some(o=>o.text===t))out.push({text:t,meta:'Keeping in touch',msg:m})}
+  return out;
+}
 let ideaCtx=null;
 function openIdeas(f,fromDraft){
   ideaCtx={f,fromDraft,offset:0,venues:{},loading:false,seq:(ideaCtx?ideaCtx.seq:0)+1,list:[]};
   renderIdeas();openVeil('iveil');loadVenues();
 }
 function ideaList(){
+  if(!ideaCtx.ai.inPerson)return remoteIdeas();
   const {f,offset:off,venues}=ideaCtx,g=f.geo||gOf(f.place||''),seed=hash(f.id+today()),town=f.place?f.place.trim():'';
   const out=[],used=new Set();
   f.interests.slice(0,6).forEach((it,idx)=>{
@@ -1219,25 +1282,29 @@ function ideaList(){
   return out;
 }
 function renderIdeas(){
-  if(!ideaCtx)return;const f=ideaCtx.f,n=first(f.name);
-  $('iTitle').textContent='Ideas for you and '+n;
+  if(!ideaCtx)return;const f=ideaCtx.f,n=first(f.name),ai=ideaCtx.ai=awayInfo(f),town=(f.place||'').trim();
+  $('iTitle').textContent=ai.inPerson?'Ideas for you and '+n:'Ways to stay close to '+n;
   if(!f.interests.length){
-    $('iSub').textContent='What does '+n+' enjoy? Tap a few, and Frend will suggest things to do together'+(f.place?' near '+f.place.trim():'')+'.';
+    $('iSub').textContent='What does '+n+' enjoy? Tap a few, and Frend will suggest '+(ai.inPerson?'things to do together'+(town?' near '+town:''):'ways to stay close while you are apart')+'.';
     $('iBody').innerHTML='<div class="chips">'+INTERESTS.map(s=>'<button type="button" class="chip" data-addint="'+esc(s.label)+'">'+esc(s.label)+'</button>').join('')+'</div>';
     $('iMore').hidden=true;return;
   }
   const g=f.geo||gOf(f.place||'');
-  $('iSub').textContent='Based on what '+n+' enjoys: '+f.interests.join(', ')+'.'+(g?'':' Add where '+n+' lives for ideas at real places nearby.');
+  const likes=f.interests.join(', ');
+  $('iSub').textContent=ai.visit?'For your '+(ai.visit.phase==='here'?'time in ':'trip to ')+ai.visit.place+', based on what '+n+' enjoys: '+likes+'.'
+    :ai.inPerson?'Based on what '+n+' enjoys: '+likes+'.'+(g?'':' Add where '+n+' lives for ideas at real places nearby.')+(ai.homeKnown||!town?'':' Tip: add where you live under Friends, then Travel, so Frend knows who is nearby.')
+    :n+' lives in '+town+', so here are ways to stay close from afar, based on what '+n+' enjoys: '+likes+'.';
   const list=ideaCtx.list=ideaList();
   const saved=t=>f.ideas.some(x=>gkey(x.text)===gkey(t));
   $('iBody').innerHTML=(ideaCtx.loading?'<p class="muted" style="margin:0 0 10px;font-size:15px">Looking for places near '+esc(f.place||'')+'…</p>':'')+
-    '<ul class="list ideas">'+list.map((o,i)=>'<li style="border:0"><div class="idea"><b>'+esc(o.text)+'</b><small>'+esc(o.meta||'')+'</small><div class="row"><button type="button" class="btn sm pri" data-suggest="'+i+'">Suggest it</button><button type="button" class="btn sm" data-saveidea="'+i+'"'+(saved(o.text)?' disabled>Saved':'>Save idea')+'</button>'+
-      (o.map?'<a class="btn sm" href="https://maps.apple.com/?q='+encodeURIComponent(o.map.n)+'&amp;ll='+o.map.lat.toFixed(5)+','+o.map.lon.toFixed(5)+'" target="_blank" rel="noopener">Map</a>':'')+'</div></div></li>').join('')+'</ul>';
+    '<ul class="list ideas">'+list.map((o,i)=>'<li style="border:0"><div class="idea"><b>'+esc(o.text)+'</b><small>'+esc(o.meta||'')+'</small><div class="row">'+(ai.inPerson||o.msg?'<button type="button" class="btn sm pri" data-suggest="'+i+'">Suggest it</button>':'')+'<button type="button" class="btn sm" data-saveidea="'+i+'"'+(saved(o.text)?' disabled>Saved':'>Save idea')+'</button>'+
+      (o.map?'<a class="btn sm" href="https://maps.apple.com/?q='+encodeURIComponent(o.map.n)+'&amp;ll='+o.map.lat.toFixed(5)+','+o.map.lon.toFixed(5)+'" target="_blank" rel="noopener">Map</a>':'')+'</div></div></li>').join('')+'</ul>'+
+    (!ai.inPerson&&town&&!ideaCtx.fromDraft?'<div class="idea" style="background:light-dark(#e5f2f1,#15343a)"><b>Heading to '+esc(town)+' sometime?</b><small>Add a trip, and Frend will suggest things to do together while you are there.</small><button type="button" class="btn sm" data-gotravel="1">Plan a trip</button></div>':'');
   $('iMore').hidden=false;
 }
 async function loadVenues(){
   const ctx=ideaCtx,f=ctx.f,g=f.geo||gOf(f.place||'');
-  if(inClaude||!g||!navigator.onLine)return;
+  if(inClaude||!g||!navigator.onLine||!awayInfo(f).inPerson)return;
   const specs=[...new Set(f.interests.map(matchInterest).filter(s=>s&&s.q.length))].slice(0,6);
   if(!specs.length)return;
   ctx.loading=true;renderIdeas();
@@ -1254,7 +1321,8 @@ $('iBody').addEventListener('click',e=>{
   if(ai){addInterests(f,ai.dataset.addint);ai.remove();if(ideaCtx.fromDraft)renderDraft();else persist();
     if(!$('iBody').querySelector('.ifooter'))$('iBody').insertAdjacentHTML('beforeend','<div class="ifooter" style="margin-top:12px"><button type="button" class="btn pri" data-showideas="1">Show ideas</button></div>');}
   else if(e.target.closest('[data-showideas]')){renderIdeas();loadVenues()}
-  else if(sg){const o=ideaCtx.list[Number(sg.dataset.suggest)];if(o)openComposer('friend',f,'plan',null,'Hey {n}! Keen to '+lc1(o.text).replace(/[.!?]$/,'')+' sometime soon?')}
+  else if(sg){const o=ideaCtx.list[Number(sg.dataset.suggest)];if(o)openComposer('friend',f,o.msg?'hi':'plan',null,o.msg||'Hey {n}! Keen to '+lc1(o.text).replace(/[.!?]$/,'')+' sometime soon?')}
+  else if(e.target.closest('[data-gotravel]')){closeVeil('iveil');openTravel();setTimeout(()=>{if(PP.tpPlace&&f.place){PP.tpPlace.inp.value=f.place.trim();PP.tpPlace.chosen={name:f.place.trim(),geo:f.geo||gOf(f.place)};PP.tpPlace.ok.textContent=f.place.trim();$('tpStart').scrollIntoView({block:'center'})}},50)}
   else if(sv){const o=ideaCtx.list[Number(sv.dataset.saveidea)];if(!o)return;
     if(!f.ideas.some(x=>gkey(x.text)===gkey(o.text)))f.ideas.push({id:uid(),text:o.text,done:null});
     if(ideaCtx.fromDraft)renderDraft();else persist();renderIdeas();toast('Saved to things to do together.')}
@@ -1367,7 +1435,8 @@ $('reflectPick').onclick=()=>{
 };
 $('reflectChips').addEventListener('click',e=>{
   const b=e.target.closest('[data-rf]');if(!b)return;const f=friendById(b.dataset.rf);if(!f)return;
-  const [,occ,starter]=reflectionToday();
+  let [,occ,starter]=reflectionToday();
+  if(occ==='plan'&&!awayInfo(f).inPerson){starter=REMOTE_PLAN[hash(f.id+today())%REMOTE_PLAN.length];occ='hi'}
   S.meta.reflected=today();persist();renderReflect();
   openComposer('friend',f,occ,null,starter);
 });
