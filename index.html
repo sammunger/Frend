@@ -106,20 +106,27 @@ section{margin-top:28px}
 .reflect .k{margin:0;color:#6b4c00}
 .reflect p.q{margin:6px 0 16px;font:600 25px/1.2 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 1}
 .reflect .btn{border-color:#191714;background:transparent;color:#191714}
+.reflect .btn.quiet{border-color:transparent;color:#5c4400}
+.reflect .rhint{margin:16px 0 8px;font-size:15px;font-weight:700;color:#5c4400}
+.reflect .chip{background:#fff6dc;border-color:#e9b630;color:#191714}
 .foot-links{display:flex;justify-content:center;gap:18px;margin-top:32px}
 .why{display:block;margin:0;background:none;border:0;color:var(--soft);font-weight:800;text-decoration:underline;text-underline-offset:3px;min-height:44px}
 </style>
+  <section id="reflectSec" hidden>
+    <div class="reflect">
+      <p class="k">Today’s reflection</p>
+      <p class="q" id="reflectText"></p>
+      <div class="row"><button class="btn" id="reflectPick">Someone comes to mind</button><button class="btn quiet" id="reflectDone">Not today</button></div>
+      <div id="reflectPeople" hidden>
+        <p class="rhint">Who is it? Frend will start a message you can make your own.</p>
+        <div id="reflectChips" class="chips" style="margin:0"></div>
+      </div>
+    </div>
+  </section>
+
   <section id="bdaySec">
     <div class="sec-h"><h2>Coming up</h2><button id="icsBtn" class="btn quiet k" hidden>Add to calendar</button></div>
     <ul id="bdays" class="list"></ul>
-  </section>
-
-  <section id="reflectSec" hidden>
-    <div class="reflect">
-      <p class="k">A thought for this month</p>
-      <p class="q" id="reflectText"></p>
-      <button class="btn" id="reflectDone">Thanks, noted</button>
-    </div>
   </section>
   <div class="foot-links"><button class="why" data-act="about">Why Frend?</button><button class="why" data-act="data">Your data</button></div>
   <p id="sync" class="muted" style="font-size:14px;margin:4px 0 0;text-align:center"></p>
@@ -376,7 +383,53 @@ const SPARKS_RECENT=['Follow up on something you talked about last time.','Send 
 const SPARKS_NEW=['Add a note about what is happening in their life, so Frend can help you follow up.','Think of one thing you would love to do together, and add it to their ideas.'];
 const SPARKS_MET=['Share a memory from {met} that still makes you laugh.','Ask if they have heard from anyone else from {met} lately.','Think back to how you met through {met}. What do you value about them now?'];
 const SPARKS_PLACE=['Ask what has been happening in {place} lately.','Ask if there is a new spot in {place} they love.','If you are ever near {place}, let them know. Plans often start with a hint.'];
-const REFLECT=['Who has made your life a little better lately? You could tell them.','Is there someone you have drifted from that you miss?','Which friend would you like to know more deeply this year?','Who might need some encouragement right now?','Which friendships give you energy? How could you make more room for them?','Who has been there for you when it counted?'];
+const REFLECT=[
+['Who has made your life a little better lately?','thanks','Hey {n}, random one, but I was just thinking how much better life is with you in it. Thanks for being you.'],
+['Who was there for you when it really counted?','thanks','Hey {n}, I was thinking today about how you were there for me when I needed it. I don’t think I ever properly said thanks, so thank you.'],
+['Which friend always makes you laugh?','hi','Hey {n}! Something reminded me of you today and it gave me a good laugh. How are you going?'],
+['Who taught you something that has stuck with you?','thanks','Hey {n}, something you taught me came to mind today. Still using it! Thanks for that.'],
+['Who do you feel most like yourself around?','thanks','Hey {n}, just wanted to say I really value our friendship. I always feel like I can be myself around you.'],
+['Whose kindness have you noticed recently?','thanks','Hey {n}, I’ve been thinking about how kind you are. It doesn’t go unnoticed, and it means a lot.'],
+['Who has been a steady presence in your life for years?','thanks','Hey {n}, I was thinking about how long we’ve been friends. I’m really grateful for you.'],
+['Who believed in you before you believed in yourself?','thanks','Hey {n}, I was thinking about how you’ve always backed me. It’s meant more than you know.'],
+['What is one of your favourite memories with a friend? Who was it with?','hi','Hey {n}! I was just remembering one of our old adventures and it made me smile. Keen to make some new memories soon?'],
+['Think of a trip or adventure you shared. Who was there?','plan','Hey {n}! I was just thinking about our trip together. We need another adventure soon. Keen?'],
+['Which friend do you have the best inside jokes with?','hi','Hey {n}! Something happened today that you would have found hilarious. How’s things?'],
+['Who have you lost touch with but still think of fondly?','hi','Hey {n}! It’s been way too long. I was thinking of you today and wanted to say hi. How have you been?'],
+['Who was a good friend to you at a different stage of life?','hi','Hey {n}! I was thinking back to the old days and you came to mind. How’s life treating you?'],
+['Which friend would you like to know more deeply?','plan','Hey {n}! Would love to catch up properly soon, just the two of us. Coffee or a walk sometime?'],
+['Who is going through something big right now?','hi','Hey {n}, I know there’s a lot going on for you at the moment. Just wanted you to know I’m thinking of you. Here if you want to chat.'],
+['Who has something exciting coming up?','hi','Hey {n}! I’ve been thinking about your exciting news. How are you feeling about it all?'],
+['Who might be feeling a bit lonely at the moment?','hi','Hey {n}! Just checking in. How are you really going?'],
+['Who has recently started something new, like a job, a home or a course?','hi','Hey {n}! How’s the new chapter going? Would love to hear all about it.'],
+['Who has a passion you would love to hear more about?','hi','Hey {n}! I’d love to hear what you’ve been into lately. What’s got you excited at the moment?'],
+['Whose advice would you value on something right now?','hi','Hey {n}, could I pick your brain about something sometime? You always have good perspective.'],
+['Who has not heard from you in a while?','hi','Hey {n}! Just realised it’s been a while. How are things with you?'],
+['Who is working hard on something and could use some encouragement?','hi','Hey {n}, just wanted to say I’m really proud of how hard you’re working. You’ve got this.'],
+['Who deserves to hear that they are doing a great job?','thanks','Hey {n}, just a reminder that you’re doing a great job. I hope you know that.'],
+['Who has grown a lot since you first met?','thanks','Hey {n}, I was thinking about how much you’ve grown since we met. It’s really cool to see.'],
+['Whose quiet strength do you admire?','thanks','Hey {n}, I don’t say it enough, but I really admire the way you handle things.'],
+['Who would you love to share a meal with this week?','plan','Hey {n}! Keen to grab a meal together sometime this week?'],
+['Who would enjoy an outdoor adventure with you?','plan','Hey {n}! Keen for a hike or a swim sometime soon?'],
+['Which two of your friends would really get along?','plan','Hey {n}! I’ve got a friend I reckon you’d really get along with. Keen to catch up with both of us sometime?'],
+['Who do you keep saying “we should catch up” to, but never do?','plan','Hey {n}! Let’s actually make that catch-up happen. When are you free?'],
+['Who could you invite to something you are already doing this week?','plan','Hey {n}! I’ve got something on this week. Want to come along?'],
+['Think of a friend’s laugh. Whose comes to mind first?','hi','Hey {n}! You popped into my head today and it made me smile. How are you?'],
+['Who makes ordinary days better?','thanks','Hey {n}, you make ordinary days better. Just wanted you to know.'],
+['Whose good news made you happy recently?','hi','Hey {n}! Still so happy about your news. How’s it all going?'],
+['Who gave you advice you are glad you took?','thanks','Hey {n}, remember that advice you gave me? I’m really glad I listened. Thank you!'],
+['Who shows up for other people in a way that inspires you?','thanks','Hey {n}, I’ve noticed how you show up for people. It’s inspiring. Thanks for being that kind of friend.'],
+['Which friend do you feel calm and at ease with?','hi','Hey {n}! I could really do with one of our chats. Free for a call this week?'],
+['Who would love a photo, a song or a link from you today?','hi','Hey {n}! This made me think of you.'],
+['Who are you proud to call a friend?','thanks','Hey {n}, just wanted to say I’m proud to call you a friend.'],
+['Who made you feel welcome when you were new somewhere?','thanks','Hey {n}, I was thinking about how welcoming you were when I was new. It made such a difference. Thank you.'],
+['Who brings out the best in you?','thanks','Hey {n}, I reckon you bring out the best in me. Thanks for that.'],
+['Who might need a laugh today?','hi','Hey {n}! Thought you might need a laugh today.'],
+['Whose birthday or big day slipped past you? It is not too late.','hi','Hey {n}! A bit belated, but I didn’t want it to slip by. I hope it was a great day!'],
+['Who has been generous to you with their time, help or a listening ear?','thanks','Hey {n}, thanks for always being so generous with your time. It means a lot.'],
+['Who do you miss?','hi','Hey {n}! I miss you. Can we catch up soon?'],
+['Who would you want to call first with great news?','thanks','Hey {n}, you’re one of the first people I’d want to tell good news to. That says a lot. Grateful for you.']
+];
 const AVC=['#ffc94a','#ffb199','#9fd3d1','#e8d5b5','#c9b8e8','#b8dba2'];
 const LS='tend-book-v1';
 const RIDGE='<svg class="ridge" viewBox="0 0 400 100" aria-hidden="true"><circle cx="318" cy="38" r="20" fill="#ffc94a"/><path d="M0 100C50 52 120 40 190 66s150-8 210-24v58z" fill="#155e66"/><path d="M60 100c18-36 52-52 92-52s66 22 84 52z" fill="#ff6a3d"/><path d="M220 100c18-26 48-40 84-40s70 18 96 34v6z" fill="#ffb199"/></svg>';
@@ -569,11 +622,18 @@ function renderBdays(){
     :'<li class="muted" style="padding:14px 2px">Nothing in the next six weeks. Birthdays and big days you add will show up here.</li>';
 }
 
+function reflectionToday(){
+  if(!S.meta.salt)S.meta.salt=uid();
+  const rand=seeded(hash('reflect|'+S.meta.salt)),perm=REFLECT.map((_,i)=>i);
+  for(let i=perm.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[perm[i],perm[j]]=[perm[j],perm[i]]}
+  const dayNo=Math.round(parse(today())/864e5);
+  return REFLECT[perm[dayNo%perm.length]];
+}
 function renderReflect(){
-  const m=today().slice(0,7);const sec=$('reflectSec');
-  if(!S.friends.length||S.meta.reflected===m){sec.hidden=true;return}
-  const [y,mo]=m.split('-').map(Number);
-  $('reflectText').textContent=REFLECT[(y*12+mo)%REFLECT.length];sec.hidden=false;
+  const sec=$('reflectSec');
+  if(!S.friends.length||S.meta.reflected===today()){sec.hidden=true;return}
+  $('reflectText').textContent=reflectionToday()[0];
+  $('reflectPeople').hidden=true;$('reflectPick').hidden=false;sec.hidden=false;
 }
 
 function renderFriends(){
@@ -762,7 +822,7 @@ function occasions(kind,t){
   o.push(['plan','Make a plan']);
   return o;
 }
-function openComposer(kind,t,occ,refId){
+function openComposer(kind,t,occ,refId,starter){
   const ok=occasions(kind,t).map(o=>o[0]);
   comp={kind,t,occ:ok.includes(occ)?occ:ok[0],idea:null,day:null,thanks:[]};
   const open=t.ideas.filter(i=>!i.done);
@@ -774,6 +834,7 @@ function openComposer(kind,t,occ,refId){
     comp.thanks=tk?[tk.id]:t.thanks.slice(0,2).map(x=>x.id);
   }
   $('mTitle').textContent='A message for '+(kind==='circle'?t.name||'the group':first(t.name));
+  comp.starter=starter||null;comp.starterOcc=comp.occ;if(starter&&comp.occ!=='thanks')comp.thanks=[];
   renderComposer();openVeil('mveil');
 }
 function buildMsg(){
@@ -786,6 +847,7 @@ function buildMsg(){
   const n=first(t.name);
   const tx=t.thanks.filter(x=>comp.thanks.includes(x.id)).map(x=>sent(x.text)).join(' ');
   const add=s=>s?' '+s:'';
+  if(comp.starter&&occ===comp.starterOcc)return comp.starter.split('{n}').join(n)+add(tx);
   if(occ==='birthday')return 'Happy birthday, '+n+'! I hope you have a wonderful day.'+add(tx)+' Let’s celebrate soon.';
   if(occ==='bigday'){const d=t.days.find(x=>x.id===comp.day);return 'Hey '+n+'! Just wanted to say good luck for '+(d?lc1(d.text).replace(/[.!?]$/,''):'the big day')+'. You’ve got this, and I’m thinking of you.'}
   if(occ==='thanks')return 'Hey '+n+', no particular reason, I just wanted to say I really appreciate you.'+add(tx);
@@ -838,7 +900,18 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.v));
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{fview=b.dataset.fv;renderFriends()});
 $('addBtn').onclick=()=>{if(view==='friends'&&fview==='circles')openCircle();else openSheet()};
 $('q').addEventListener('input',renderFriends);
-$('reflectDone').onclick=()=>{S.meta.reflected=today().slice(0,7);persist();renderReflect()};
+$('reflectDone').onclick=()=>{S.meta.reflected=today();persist();renderReflect()};
+$('reflectPick').onclick=()=>{
+  const fs=S.friends.slice().sort((a,b)=>weight(b)-weight(a)||a.name.localeCompare(b.name));
+  $('reflectChips').innerHTML=fs.map(f=>'<button type="button" class="chip" data-rf="'+esc(f.id)+'">'+esc(f.name)+'</button>').join('');
+  $('reflectPeople').hidden=false;$('reflectPick').hidden=true;
+};
+$('reflectChips').addEventListener('click',e=>{
+  const b=e.target.closest('[data-rf]');if(!b)return;const f=friendById(b.dataset.rf);if(!f)return;
+  const [,occ,starter]=reflectionToday();
+  S.meta.reflected=today();persist();renderReflect();
+  openComposer('friend',f,occ,null,starter);
+});
 
 /* ---------- calendar export ---------- */
 let dl=null;
