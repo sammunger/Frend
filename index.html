@@ -769,6 +769,16 @@ function periodInfo(){
   }
   return {key:s.focus+':'+ymd(start),start:ymd(start),end:ymd(end),label,unit};
 }
+/* A trip only counts for the catch-up if its dates overlap this period. */
+function periodVisit(f,P){
+  if(!awayInfo(f).away)return null;
+  const t=S.trips.filter(t=>t.start<=P.end&&t.end>=P.start&&t.end>=today()&&friendsIn(t.place,t.geo).some(x=>x.id===f.id)).sort((a,b)=>a.start.localeCompare(b.start))[0];
+  if(t)return {trip:t,place:t.place.trim(),phase:t.start<=today()?'active':'soon',start:t.start,end:t.end};
+  const here=S.meta.here;
+  if(here&&here.date===today()&&here.ids.includes(f.id))return {trip:null,place:here.place,phase:'here'};
+  return null;
+}
+function periodTripSig(P){return S.trips.filter(t=>t.start<=P.end&&t.end>=P.start&&t.end>=today()).map(t=>t.id+t.start+t.end+gkey(t.place)).sort().join(',')+'|'+((S.meta.here&&S.meta.here.date===today())?gkey(S.meta.here.place):'')}
 function catchWeight(f,P){
   if(f.last&&f.last>=P.start)return 0;
   const since=f.last?daysBetween(f.last,today()):null;
@@ -776,19 +786,20 @@ function catchWeight(f,P){
   const t=tierOf(f),r=since==null?1.2:since/t.catch;
   if(r<0.5)return 0.03;
   let w=(0.1+Math.pow(Math.min(r,4),2))*t.boost;
-  if(awayInfo(f).visit)w*=4;
+  if(periodVisit(f,P))w*=4;
   return w;
 }
 function buildFocus(P){
   if(!S.meta.salt)S.meta.salt=uid();
   const rand=seeded(hash(P.key+'|focus|'+S.meta.salt));
   const order=S.friends.map(f=>({f,w:catchWeight(f,P)})).map(x=>({id:x.f.id,k:x.w>0?Math.pow(Math.max(rand(),1e-9),1/x.w):-1})).sort((a,b)=>b.k-a.k).map(x=>x.id);
-  S.meta.focus={key:P.key,order,i:0,skip:false};
+  const prev=S.meta.focus;
+  S.meta.focus={key:P.key,sig:periodTripSig(P),order,i:0,skip:!!(prev&&prev.key===P.key&&prev.skip)};
 }
 function focusNow(){
   const P=periodInfo();if(!P||!S.friends.length)return null;
   let fo=S.meta.focus;
-  if(!fo||fo.key!==P.key){buildFocus(P);persist();fo=S.meta.focus}
+  if(!fo||fo.key!==P.key||fo.sig!==periodTripSig(P)){buildFocus(P);persist();fo=S.meta.focus}
   fo.order=fo.order.filter(id=>friendById(id));
   for(const f of S.friends)if(!fo.order.includes(f.id))fo.order.push(f.id);
   fo.i=((fo.i||0)%fo.order.length+fo.order.length)%fo.order.length;
@@ -815,8 +826,9 @@ function renderThink(){
   }
   const ai=awayInfo(f);
   const since=f.last?'You last caught up '+ago(f.last)+'.':'No catch-ups noted yet.';
-  const tip=ai.visit?(ai.visit.phase==='soon'?'You’ll be in '+ai.visit.place+' from '+fmtDay(parse(ai.visit.trip.start))+'. Perfect timing for a catch-up.':'You’re in '+ai.visit.place+' right now. Perfect timing for a catch-up.')
-    :!ai.inPerson?n+' lives in '+(f.place||'another city').trim()+', so a video call is a great way to catch up.'
+  const pv=periodVisit(f,P),fd=s=>fmtDay(parse(s));
+  const tip=pv?(pv.phase==='here'?'You\u2019re in '+pv.place+' right now. Perfect timing to catch up in person.':pv.phase==='active'?'You\u2019re in '+pv.place+(pv.end>today()?' until '+fd(pv.end):' today')+'. Perfect timing to catch up in person.':'You\u2019ll be in '+pv.place+(pv.start===pv.end?' on '+fd(pv.start):' from '+fd(pv.start)+' to '+fd(pv.end))+'. Perfect timing to catch up in person.')
+    :ai.away?n+' lives in '+(f.place||'another city').trim()+', so a video call is a great way to catch up.'
     :'Make time before '+endDay+'. A coffee, a walk or a meal is plenty.';
   box.innerHTML=RIDGE+'<p class="k lbl">'+esc(lbl)+'</p><h3>'+esc(f.name)+'</h3><p class="since">'+esc(since)+'</p><p class="ftip">'+esc(tip)+'</p>'+
     '<div class="row fill"><button class="btn pri" data-act="caught" data-id="'+esc(f.id)+'">We caught up</button></div><div class="row fill" style="margin-top:8px"><button class="btn" data-act="plan" data-id="'+esc(f.id)+'">Plan it</button><button class="btn" data-act="ideas" data-id="'+esc(f.id)+'">Catch-up ideas</button></div>'+
@@ -1579,7 +1591,9 @@ document.addEventListener('click',e=>{
   else if(a==='fnext'){const x=focusNow();if(x){const o=x.fo.order;for(let s=1;s<=o.length;s++){const j=(x.fo.i+s)%o.length,g=friendById(o[j]);if(g&&catchWeight(g,x.P)>0.05||s===o.length){x.fo.i=j;break}}persist();render()}}
   else if(a==='fskip'){const x=focusNow();if(x){x.fo.skip=true;persist();render()}}
   else if(a==='fpick'){const x=focusNow();if(x){x.fo.skip=false;persist();render()}}
-  else if(a==='plan'){const f=friendById(b.dataset.id);if(f)openComposer('friend',f,'plan',null,awayInfo(f).inPerson?'Hey {n}! Keen to catch up properly sometime this week? Would love to see you.':'Hey {n}! Keen for a video call sometime this week? Would love a proper catch-up.')}
+  else if(a==='plan'){const f=friendById(b.dataset.id),x=focusNow();if(!f)return;const pv=x?periodVisit(f,x.P):null;
+    if(pv)openComposer('friend',f,'visit',null,null,{id:pv.trip?pv.trip.id:null,phase:pv.phase,place:pv.place,start:pv.start||null,end:pv.end||null});
+    else openComposer('friend',f,'plan',null,awayInfo(f).away?'Hey {n}! Keen for a video call sometime this week? Would love a proper catch-up.':'Hey {n}! Keen to catch up properly sometime this week? Would love to see you.')}
   else if(a==='settings'){renderSettings();openVeil('sveil')}
   else if(a==='about')openVeil('aveil');
   else if(a==='ideas'){const f=friendById(b.dataset.id);if(f)openIdeas(f,false)}
