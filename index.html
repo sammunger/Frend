@@ -331,7 +331,51 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const RHYTHMS=[[0,'No set rhythm'],[7,'About weekly'],[21,'Every few weeks'],[30,'About monthly'],[90,'Every few months'],[180,'A couple of times a year']];
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const SPARKS=['A short message just to say you thought of them often means more than people expect.','Seen anything lately they would enjoy? A photo, a song or a link is an easy way in.','You could suggest a walk, a coffee or a quick call this week.','Ask how something in their life is going, then really listen.','Is there something they did that you never thanked them for?'];
+const SPARKS=[
+'A short message just to say you thought of them often means more than people expect.',
+'Send a message that needs no reply. Just let them know they came to mind.',
+'A voice message feels more personal than a text, and takes less than a minute.',
+'Send a photo of something that reminded you of them.',
+'Seen anything lately they would enjoy? A song, a podcast or a link is an easy way in.',
+'A simple “how was your week?” is often all it takes.',
+'Reaching out first is a gift. Most people are glad someone did.',
+'Ask how something in their life is going, then really listen.',
+'Ask what has been on their mind lately, and follow up on what they say.',
+'Ask what they are looking forward to at the moment.',
+'Ask what the best part of their week has been.',
+'Ask about something they love doing, and let them tell you all about it.',
+'Ask a question you have never asked them before.',
+'When they share news, ask a follow-up question before sharing your own.',
+'If they share good news, celebrate it properly. Ask how it felt.',
+'Ask if there is anything you could help with at the moment.',
+'Tell them one thing you appreciate about them. The more specific, the better.',
+'Is there something they did that you never thanked them for?',
+'Let them know about a way they have made a difference to you.',
+'Encourage them in something they are working on.',
+'Remind them of a time they did something brave or kind.',
+'You could suggest a walk, a coffee or a quick call this week.',
+'Invite them along to something you are already doing.',
+'Suggest a regular thing, like a monthly breakfast. A routine makes catching up easy.',
+'Plan something you have never done together before.',
+'Cook a meal together, or drop by with something you have baked.',
+'Suggest a bit of adventure: a hike, a swim or a sunset somewhere new.',
+'Keep it simple. Even fifteen minutes together counts.',
+'Share a memory of something you did together that still makes you smile.',
+'Send them a joke or a meme only they would get.',
+'Bring up an old inside joke.',
+'Share something real that is going on for you. Openness invites openness.',
+'Ask for their advice on something. People like being asked.',
+'Tell them about something you are excited about.',
+'Is there a small way you could make their day easier?',
+'Next time you talk, put your phone away and give them your full attention.',
+'Notice what lights them up when they talk, and ask more about it.',
+'Hold them in mind for a moment today, and wish them well.'
+];
+const SPARKS_GAP=['It has been a while. A simple “I have been thinking of you” is a great way back in.','Don’t worry about the gap. Most people are just happy to hear from you.','Start light: share something that reminded you of them, no catch-up needed.','Skip the apology for the silence. Just say hi and ask how they are.'];
+const SPARKS_RECENT=['Follow up on something you talked about last time.','Send a quick thanks for your last catch-up.','Was there something from your last chat you could check back in on?'];
+const SPARKS_NEW=['Add a note about what is happening in their life, so Frend can help you follow up.','Think of one thing you would love to do together, and add it to their ideas.'];
+const SPARKS_MET=['Share a memory from {met} that still makes you laugh.','Ask if they have heard from anyone else from {met} lately.','Think back to how you met through {met}. What do you value about them now?'];
+const SPARKS_PLACE=['Ask what has been happening in {place} lately.','Ask if there is a new spot in {place} they love.','If you are ever near {place}, let them know. Plans often start with a hint.'];
 const REFLECT=['Who has made your life a little better lately? You could tell them.','Is there someone you have drifted from that you miss?','Which friend would you like to know more deeply this year?','Who might need some encouragement right now?','Which friendships give you energy? How could you make more room for them?','Who has been there for you when it counted?'];
 const AVC=['#ffc94a','#ffb199','#9fd3d1','#e8d5b5','#c9b8e8','#b8dba2'];
 const LS='tend-book-v1';
@@ -478,8 +522,17 @@ function sparkFor(f){
   const open=f.ideas.filter(i=>!i.done);
   if(open.length){const i=open[hash(f.id+today())%open.length];opts.push({text:'An idea for you two: '+i.text,occ:'plan',ref:i.id})}
   if(f.thanks.length){const t=f.thanks[hash(today()+f.id)%f.thanks.length];opts.push({text:'Something you appreciate: “'+t.text+'” Maybe tell them?',occ:'thanks',ref:t.id})}
-  if(opts.length)return opts[hash(f.id+today())%opts.length];
-  return {text:SPARKS[hash(f.id+today())%SPARKS.length],occ:'hi'};
+  // A pool of prompts, some shaped by how long it has been and who they are.
+  const since=f.last?daysBetween(f.last,today()):null,rh=f.rhythm>0?f.rhythm:90;
+  let pool=SPARKS.slice();
+  if(since!=null&&since>=Math.max(60,rh*2))pool=pool.concat(SPARKS_GAP,SPARKS_GAP);
+  if(since!=null&&since>=1&&since<=10)pool=pool.concat(SPARKS_RECENT);
+  if(!f.notes.length&&!f.ideas.length)pool=pool.concat(SPARKS_NEW);
+  if(f.met)pool=pool.concat(SPARKS_MET.map(s=>s.replace('{met}',f.met.trim())));
+  if(f.place)pool=pool.concat(SPARKS_PLACE.map(s=>s.replace('{place}',f.place.trim())));
+  const seed=hash(f.id+'|'+today());
+  if(opts.length&&seed%2===0)return opts[(seed>>1)%opts.length];
+  return {text:pool[(seed>>1)%pool.length],occ:'hi'};
 }
 let currentSpark=null;
 function renderThink(){
