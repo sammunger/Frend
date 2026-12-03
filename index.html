@@ -421,23 +421,52 @@ function setSync(t){syncMsg=t;$('sync').textContent=t}
 const friendById=id=>S.friends.find(x=>x.id===id);
 
 /* ---------- views ---------- */
-let view='home',fview='people',thinkIdx=0;
+let view='home',fview='people';
 function show(v){
   view=v;$('home').hidden=v!=='home';$('friends').hidden=v!=='friends';
   document.querySelectorAll('.tab').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   render();window.scrollTo(0,0);
 }
 
-function score(f){
+/* Daily suggestion: a weighted shuffle, made once per day and remembered.
+   Weight grows with time since the last catch-up, measured against how often
+   you'd like to be in touch, so weekly friends come up more than yearly ones. */
+function weight(f){
   const since=f.last?daysBetween(f.last,today()):null;
-  if(f.rhythm>0)return since==null?1.2:since/f.rhythm;
-  return since==null?0.6:since/120;
+  if(since===0)return 0.01;
+  const rh=f.rhythm>0?f.rhythm:90;
+  const r=since==null?1:since/rh;
+  let w=0.15+Math.pow(Math.min(r,4),1.5);
+  if(!(f.rhythm>0))w*=0.6;
+  return w;
 }
-function candidates(){
-  const list=S.friends.slice().sort((a,b)=>score(b)-score(a));
-  const soon=list.filter(f=>f.days.some(d=>{const n=nextDay(d);return n&&n.days<=2}));
-  const due=list.filter(f=>score(f)>=1&&!soon.includes(f));
-  const c=soon.concat(due);return c.concat(list.filter(f=>!c.includes(f)));
+function urgent(f){
+  const b=nextBday(f.birthday);
+  return (b&&b.days<=1)||f.days.some(d=>{const n=nextDay(d);return n&&n.days<=2});
+}
+function seeded(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+function buildDay(){
+  if(!S.meta.salt)S.meta.salt=uid();
+  const rand=seeded(hash(today()+S.meta.salt));
+  const urg=S.friends.filter(urgent);
+  const rest=S.friends.filter(f=>!urg.includes(f)).map(f=>({f,k:Math.pow(Math.max(rand(),1e-9),1/weight(f))})).sort((a,b)=>b.k-a.k).map(x=>x.f);
+  S.meta.day={date:today(),order:urg.concat(rest).map(f=>f.id),i:0};
+}
+function dayOrder(){
+  let d=S.meta.day;
+  if(!d||d.date!==today()){buildDay();persist();d=S.meta.day}
+  d.order=d.order.filter(id=>friendById(id));
+  for(const f of S.friends)if(!d.order.includes(f.id))d.order.push(f.id);
+  if(d.order.length)d.i=((d.i||0)%d.order.length+d.order.length)%d.order.length;
+  return d;
+}
+function advanceDay(skipCaught){
+  const d=dayOrder();if(!d.order.length)return;
+  for(let step=1;step<=d.order.length;step++){
+    const j=(d.i+step)%d.order.length,f=friendById(d.order[j]);
+    if(!skipCaught||!f||f.last!==today()){d.i=j;break}
+  }
+  persist();
 }
 function sparkFor(f){
   const big=f.days.map(d=>({d,n:nextDay(d)})).filter(x=>x.n&&x.n.days<=3).sort((a,b)=>a.n.days-b.n.days)[0];
@@ -461,7 +490,7 @@ function renderThink(){
   if(S.meta.snooze===today()){
     box.innerHTML=RIDGE+'<div class="empty"><p class="k lbl">Rest day</p><h3>Nothing for today</h3><p>Enjoy your day. Frend will be here when you are ready.</p><button class="btn" data-act="unsnooze">Show someone anyway</button></div>';return;
   }
-  const c=candidates();const f=c[thinkIdx%c.length];
+  const d=dayOrder();const c=d.order;const f=friendById(c[d.i]);
   const since=f.last?'You last caught up '+ago(f.last)+'.':'You have not noted a catch-up yet.';
   const sp=sparkFor(f);currentSpark={id:f.id,...sp};
   box.innerHTML=RIDGE+'<p class="k lbl">Thinking of'+(f.met?' · '+esc(f.met):'')+'</p><h3>'+esc(f.name)+'</h3><p class="since">'+esc(since)+'</p><p class="spark">'+esc(sp.text)+'</p>'+
@@ -535,7 +564,7 @@ function logCatch(f,date){
 }
 function caught(id,date){
   const f=friendById(id);if(!f)return;logCatch(f,date);
-  persist();thinkIdx=0;render();toast('Lovely! Glad you caught up with '+first(f.name)+'.');
+  persist();const d=S.meta.day;if(d&&d.order[d.i]===id)advanceDay(true);render();toast('Lovely! Glad you caught up with '+first(f.name)+'.');
 }
 
 /* ---------- friend sheet ---------- */
@@ -744,7 +773,7 @@ document.addEventListener('click',e=>{
   else if(a==='open')openSheet(b.dataset.id);
   else if(a==='caught')caught(b.dataset.id,today());
   else if(a==='say'){const f=friendById(b.dataset.id);if(f){const sp=currentSpark&&currentSpark.id===f.id?currentSpark:{};openComposer('friend',f,sp.occ,sp.ref)}}
-  else if(a==='next'){thinkIdx++;renderThink()}
+  else if(a==='next'){advanceDay(false);renderThink()}
   else if(a==='snooze'){S.meta.snooze=today();persist();renderThink()}
   else if(a==='unsnooze'){S.meta.snooze='';persist();renderThink()}
   else if(a==='about')openVeil('aveil');
@@ -802,7 +831,7 @@ $('rsBtn').onclick=()=>{
   const d=o&&o.data?o.data:o;
   if(!d||!Array.isArray(d.friends)){toast('That does not look like a Frend backup.');return}
   if(S.friends.length&&!rsArm){rsArm=true;$('rsBtn').textContent='Tap again to replace';return}
-  S=norm(d);persist();if(ref)flush();closeVeil('dveil');thinkIdx=0;render();toast('Restored '+S.friends.length+NB+(S.friends.length===1?'friend':'friends')+'.');
+  S=norm(d);persist();if(ref)flush();closeVeil('dveil');render();toast('Restored '+S.friends.length+NB+(S.friends.length===1?'friend':'friends')+'.');
 };
 
 syncAuto();
