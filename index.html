@@ -46,6 +46,49 @@ select.in-t{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 input[type=date].in-t{display:block;min-width:0;width:100%;text-align:start;line-height:1.4}
 input[type=date]::-webkit-date-and-time-value{text-align:start;min-height:1.4em}
 .row.fill>.btn{flex:1 1 auto}
+
+/* ---------- motion: quick, soft, and off when Reduce Motion is on ---------- */
+:root{--spring:cubic-bezier(.2,.9,.25,1.04);--ease-out:cubic-bezier(.2,.8,.2,1)}
+#page{transition:transform .38s var(--ease-out),filter .38s var(--ease-out),border-radius .38s var(--ease-out)}
+body.sheet-open #page{transform:scale(.94);border-radius:26px;filter:brightness(.94);overflow:hidden}
+.veil{animation:vfade .24s ease-out}
+.veil .sheet{animation:sheetup .42s var(--spring);transition:transform .38s var(--ease-out),filter .38s var(--ease-out)}
+.veil.under .sheet{transform:scale(.94) translateY(-8px);filter:brightness(.93)}
+.veil.leaving{animation:vfadeout .24s ease-in forwards;pointer-events:none}
+.veil.leaving .sheet{animation:sheetdown .26s cubic-bezier(.4,0,1,1) forwards}
+@keyframes vfade{from{background:rgba(12,20,22,0)}}
+@keyframes vfadeout{to{background:rgba(12,20,22,0)}}
+@keyframes sheetup{from{transform:translateY(70%);opacity:.6}}
+@keyframes sheetdown{to{transform:translateY(100%);opacity:.7}}
+/* tabs slide the way you are going */
+.mast{view-transition-name:mast}
+.tabs{view-transition-name:tabbar}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.3s;animation-timing-function:var(--ease-out)}
+html[data-dir=fwd]::view-transition-old(root){animation-name:vt-out-l}
+html[data-dir=fwd]::view-transition-new(root){animation-name:vt-in-r}
+html[data-dir=back]::view-transition-old(root){animation-name:vt-out-r}
+html[data-dir=back]::view-transition-new(root){animation-name:vt-in-l}
+@keyframes vt-out-l{to{opacity:0;transform:translateX(-36px) scale(.985)}}
+@keyframes vt-in-r{from{opacity:0;transform:translateX(36px) scale(.985)}}
+@keyframes vt-out-r{to{opacity:0;transform:translateX(36px) scale(.985)}}
+@keyframes vt-in-l{from{opacity:0;transform:translateX(-36px) scale(.985)}}
+.vin-fwd{animation:vt-in-r .3s var(--ease-out)}
+.vin-back{animation:vt-in-l .3s var(--ease-out)}
+/* Home cards rise in, one after another */
+#home.stagger>section:not([hidden]),#home.stagger .also>section:not([hidden]){animation:rise .45s var(--ease-out) both;animation-delay:calc(var(--i,0)*45ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+/* panels inside a sheet, and People/Circles */
+.pin{animation:pin .26s var(--ease-out)}
+@keyframes pin{from{opacity:0;transform:translateY(8px)}}
+/* a little give when you press */
+.btn,.item,.chip,.qopt,.icb,.tab,.add,.tle,.ibtn{transition:transform .14s ease,background-color .2s,opacity .2s}
+.btn:active,.chip:active,.qopt:active,.icb:active,.add:active,.ibtn:active{transform:scale(.95)}
+.item:active,.tle:active{transform:scale(.985)}
+.tab:active{transform:scale(.92)}
+.toast:not([hidden]){animation:toastin .32s var(--spring)}
+@keyframes toastin{from{opacity:0;transform:translate(-50%,16px) scale(.96)}}
+.saved{transition:opacity .3s}
+@media (prefers-reduced-motion:reduce){body.sheet-open #page,.veil.under .sheet{transform:none;filter:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -68,6 +111,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:start;min-height:1.4em}
 .hello h2{font-size:clamp(28px,8vw,36px)}
 .hello p{margin:4px 0 0;color:var(--soft)}
 </style>
+<div id="page">
 <header class="mast">
   <div class="in">
     <div class="brand"><svg aria-hidden="true"><use href="#mark"/></svg><h1>Frend</h1></div>
@@ -264,6 +308,7 @@ section{margin-top:28px}
   </section>
 </div>
 </main>
+</div>
 
 <style>
 .tabs{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px max(18px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));z-index:5}
@@ -295,8 +340,8 @@ section{margin-top:28px}
 .idea a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 .btn[disabled]{opacity:.55}
 .veil[hidden]{display:none}
-.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:30px 30px 0 0;padding:22px max(18px,env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom));animation:up .25s ease-out}
-@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:30px 30px 0 0;padding:22px max(18px,env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom))}
+
 .sheet h2{font-size:32px;margin-bottom:18px}
 .sheet h3{font-size:22px;margin:26px 0 4px}
 .sheet h3+small{display:block;color:var(--soft);font-size:14px;margin-bottom:8px}
@@ -1003,11 +1048,25 @@ const friendById=id=>S.friends.find(x=>x.id===id);
 
 /* ---------- views ---------- */
 let view='home',fview='people';
+const TABORDER=['home','friends','timeline'];
 function show(v){
-  view=v;$('home').hidden=v!=='home';$('friends').hidden=v!=='friends';$('timeline').hidden=v!=='timeline';
+  const from=view;
+  if(v===from||RM.matches){showNow(v);return}
+  const dir=TABORDER.indexOf(v)>=TABORDER.indexOf(from)?'fwd':'back';
+  if(document.startViewTransition&&!document.body.classList.contains('sheet-open')){document.documentElement.dataset.dir=dir;document.startViewTransition(()=>showNow(v));return}
+  showNow(v);const el=$(v);el.classList.remove('vin-fwd','vin-back');void el.offsetWidth;el.classList.add('vin-'+dir);
+}
+function showNow(v){
+  const was=view;view=v;$('home').hidden=v!=='home';$('friends').hidden=v!=='friends';$('timeline').hidden=v!=='timeline';
   document.querySelectorAll('.tab').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   render();window.scrollTo(0,0);
   if(v==='timeline')requestAnimationFrame(()=>{sizeTl();tlScroll('tlNow')});
+  if(v==='home'&&was!=='home')staggerHome();
+}
+function staggerHome(){
+  if(RM.matches)return;const home=$('home');let i=0;
+  home.querySelectorAll(':scope>section:not([hidden]),:scope .also>section:not([hidden])').forEach(s=>{if(s.offsetParent)s.style.setProperty('--i',i++)});
+  home.classList.remove('stagger');void home.offsetWidth;home.classList.add('stagger');setTimeout(()=>home.classList.remove('stagger'),900);
 }
 
 /* Daily check-in: a weighted shuffle, made once per day and remembered.
@@ -2041,8 +2100,26 @@ function tryClose(v){
   if(s!==null&&SNAP[v]!==undefined&&s!==SNAP[v]){const sh=$(v).querySelector('.sheet');if(sh){sh.classList.remove('nudge');void sh.offsetWidth;sh.classList.add('nudge')}toast('You have changes. Tap Save to keep them, or Cancel.');return}
   closeVeil(v);if(v==='veil')draft=null;
 }
-function openVeil(id){SNAP[id]=undefined;setTimeout(()=>resnap(id),0);$(id).style.zIndex=String(++VZ);$(id).hidden=false;document.body.style.overflow='hidden';const s=$(id).querySelector('.sheet');if(s)s.scrollTop=0}
-function closeVeil(id){$(id).hidden=true;$(id).style.zIndex='';if(['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil','yveil','xveil','eveil','tveil'].every(v=>$(v).hidden))VZ=10;if(id==='veil'){$('veil').classList.remove('top');if(!$('cveil').hidden&&cdraft)renderCDraft()}if(['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil','yveil','xveil','eveil','tveil'].every(v=>$(v).hidden))document.body.style.overflow=''}
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const ALLV=['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil','yveil','xveil','eveil','tveil'];
+function stackUpdate(){
+  const open=ALLV.filter(v=>!$(v).hidden).sort((a,b)=>(+$(a).style.zIndex||10)-(+$(b).style.zIndex||10));
+  open.forEach((v,i)=>$(v).classList.toggle('under',i<open.length-1));
+  const pg=$('page');
+  if(open.length&&!document.body.classList.contains('sheet-open')){pg.style.transformOrigin='50% '+Math.round(scrollY+innerHeight*0.12)+'px';document.body.classList.add('sheet-open')}
+  else if(!open.length)document.body.classList.remove('sheet-open');
+}
+function ghostClose(v){
+  if(RM.matches)return;
+  const g=v.cloneNode(true);g.removeAttribute('id');g.classList.remove('under');g.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  const a=v.querySelectorAll('input,textarea,select'),b=g.querySelectorAll('input,textarea,select');
+  a.forEach((x,i)=>{const y=b[i];if(!y)return;if(x.type==='checkbox'||x.type==='radio')y.checked=x.checked;else if(x.type!=='file')y.value=x.value});
+  g.hidden=false;g.style.zIndex=v.style.zIndex||'10';g.classList.add('leaving');g.setAttribute('aria-hidden','true');g.inert=true;
+  document.body.appendChild(g);const s1=v.querySelector('.sheet'),s2=g.querySelector('.sheet');if(s1&&s2)s2.scrollTop=s1.scrollTop;
+  setTimeout(()=>g.remove(),300);
+}
+function openVeil(id){SNAP[id]=undefined;setTimeout(()=>resnap(id),0);$(id).style.zIndex=String(++VZ);$(id).hidden=false;stackUpdate();document.body.style.overflow='hidden';const s=$(id).querySelector('.sheet');if(s)s.scrollTop=0}
+function closeVeil(id){if(!$(id).hidden)ghostClose($(id));$(id).hidden=true;$(id).classList.remove('under');setTimeout(stackUpdate,0);$(id).style.zIndex='';if(['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil','yveil','xveil','eveil','tveil'].every(v=>$(v).hidden))VZ=10;if(id==='veil'){$('veil').classList.remove('top');if(!$('cveil').hidden&&cdraft)renderCDraft()}if(['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil','yveil','xveil','eveil','tveil'].every(v=>$(v).hidden))document.body.style.overflow=''}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c){closeVeil(c.dataset.close);if(c.dataset.close==='veil')draft=null}});
 ['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil','yveil','xveil','eveil','tveil'].forEach(v=>$(v).addEventListener('click',e=>{if(e.target===$(v))tryClose(v)}));
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const open=['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil','yveil','xveil','eveil','tveil'].filter(v=>!$(v).hidden).sort((a,b)=>(+$(b).style.zIndex||10)-(+$(a).style.zIndex||10));if(open[0])tryClose(open[0])});
@@ -2091,8 +2168,10 @@ function autosaveCircle(){
 })();
 
 let fTlMore=60;
+function pin(el){if(!el||RM.matches)return;el.classList.remove('pin');void el.offsetWidth;el.classList.add('pin')}
 function fTab(t){
   document.querySelectorAll('[data-ftab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ftab===t)));
+  pin(t==='about'?$('fAbout'):t==='time'?$('fTime'):$('fNotes'));
   $('fAbout').hidden=t!=='about';$('fTime').hidden=t!=='time';if(t==='time'&&draft){$('fTlList').innerHTML=tlHtml(draft.id);tlScroll('fTlNow')}$('fNotes').hidden=t!=='notes';
 }
 $('fPlanBtn').onclick=()=>{if(draft)openLog('plan',[draft.id])};
@@ -2584,7 +2663,7 @@ document.addEventListener('click',e=>{
   else if(a==='openCircle')openCircle(b.dataset.id);
 });
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.v));
-document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{fview=b.dataset.fv;render()});
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{fview=b.dataset.fv;render();pin(fview==='circles'?$('circleView'):$('peopleView'))});
 $('addBtn').onclick=()=>openVeil('qveil');
 $('qveil').addEventListener('click',e=>{
   const q=e.target.closest('[data-q]');if(!q)return;closeVeil('qveil');
@@ -2754,10 +2833,10 @@ $('rsBtn').onclick=()=>{
 };
 
 syncAuto();
-render();
+render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='28';
+const APP_VERSION='29';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
