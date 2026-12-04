@@ -2315,8 +2315,7 @@ document.addEventListener('click',e=>{
   else if(a==='fskip'){const x=focusNow();if(x){x.fo.skip=true;persist();render()}}
   else if(a==='fpick'){const x=focusNow();if(x){x.fo.skip=false;persist();render()}}
   else if(a==='plan'){const f=friendById(b.dataset.id),x=focusNow();if(!f)return;const pv=x?periodVisit(f,x.P):null;
-    if(pv)openComposer('friend',f,'visit',null,null,{id:pv.trip?pv.trip.id:null,phase:pv.phase,place:pv.place,start:pv.start||null,end:pv.end||null});
-    else openComposer('friend',f,'plan',null,awayInfo(f).away?'Hey {n}! Keen for a video call sometime this week? Would love a proper catch-up.':'Hey {n}! Keen to catch up properly sometime this week? Would love to see you.')}
+    const d=pv&&pv.start&&pv.start>today()?pv.start:null;openLog('plan',[f.id],d,{what:pv?'Catch-up in '+pv.place:awayInfo(f).away?'Video call':''})}
   else if(a==='settings'){renderSettings();openVeil('sveil')}
   else if(a==='newPlan'){if(!S.friends.length){toast('Add a friend first.');openSheet();return}const x=focusNow();openLog('plan',x&&x.f&&!x.fo.skip&&!planFor(x.f.id,x.P.end)?[x.f.id]:[])}
   else if(a==='planOpen'){openPlan(b.dataset.pid)}
@@ -2513,7 +2512,7 @@ syncAuto();
 render();
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='20';
+const APP_VERSION='21';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
