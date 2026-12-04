@@ -256,7 +256,7 @@ section{margin-top:28px}
       <div class="ctools"><button type="button" class="icb" id="reflectDone" aria-label="Not today" title="Not today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       <div id="reflectPeople" hidden>
         <p class="rhint">Who is it? Frend will start a message you can make your own.</p>
-        <div id="reflectChips" class="chips" style="margin:0"></div>
+        <div id="reflectChips"></div>
       </div>
     </div>
   </section>
@@ -497,6 +497,23 @@ button.ytag{border:0;color:inherit;font:inherit;font-weight:700;font-size:15px;c
 .btn.icon svg{width:22px;height:22px}
 .tlbox{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px;border-top:1px solid var(--line)}
 #fTlF{position:sticky;top:-22px;z-index:3;background:var(--bg);margin:0 calc(-1*max(18px,env(safe-area-inset-left)));padding:10px max(18px,env(safe-area-inset-left)) 8px}
+.pk-field{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:52px;box-sizing:border-box;padding:6px 8px 6px 10px;border-radius:16px;background:var(--card);border:2px solid transparent;cursor:text}
+.pk-field:focus-within{border-color:var(--sea)}
+.pk-toks{display:contents}
+.pk-q{flex:1 1 120px;min-width:110px;border:0;background:none;font:inherit;font-size:17px;color:inherit;padding:8px 4px;outline:none;-webkit-appearance:none;appearance:none}
+.pk-q::-webkit-search-cancel-button{display:none}
+.pk-ic{width:20px;height:20px;color:var(--soft);flex:none}
+.tok{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:36px;padding:3px 8px 3px 3px;border:0;border-radius:999px;background:var(--sea);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.tok span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tok .av,.pkc .av{width:28px;height:28px;font-size:13px;flex:none}
+.tok svg{width:16px;height:16px;opacity:.8;flex:none}
+.pk-sug{display:flex;gap:8px;overflow-x:auto;flex-wrap:nowrap;padding:8px 2px 4px;margin:0 -2px;scrollbar-width:none;min-height:48px;align-items:center}
+.pk-sug::-webkit-scrollbar{display:none}
+.pkc{flex:none;display:inline-flex;align-items:center;gap:6px;padding-inline:4px 12px;white-space:nowrap}
+.pk-none{font-size:15px;color:var(--soft);padding:0 4px}
+.pp-head{margin:6px 10px 2px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--soft)}
+#lType{grid-auto-columns:auto}
+#lType button{font-size:15px;padding:0 12px;white-space:nowrap}
 .litems{list-style:none;padding:0;margin:8px 0 0}
 .litems li{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid var(--line)}
 .litems li span{flex:1}
@@ -532,9 +549,8 @@ button.ytag{border:0;color:inherit;font:inherit;font-weight:700;font-size:15px;c
       <div class="two"><select id="fDay" class="in-t" aria-label="Birthday day"></select><select id="fMon" class="in-t" aria-label="Birthday month"></select></div>
       <small>Day and month only.</small></div>
     <div class="f"><span>Where they live</span><div class="pp"><input id="fPlace" class="in-t" maxlength="60" placeholder="Start typing a town or city" autocomplete="off" autocapitalize="words" aria-label="Where they live"><div class="pp-list" hidden></div></div><small class="pp-ok" id="fPlaceOk"></small></div>
-    <label class="f"><span>How you know each other</span><input id="fMet" class="in-t" maxlength="120" list="metList" placeholder="Uni, church, the old netball team…">
-      <small>Used to make circles.</small></label>
-    <datalist id="metList"></datalist>
+    <div class="f"><span>How you know each other</span><div class="pp"><input id="fMet" class="in-t" maxlength="120" placeholder="Uni, church, the old netball team…" autocomplete="off" aria-label="How you know each other"><div id="fMetQ" class="pp-list" hidden></div></div>
+      <small>Used to make circles.</small></div>
     <label class="f"><span>How close are you?</span><select id="fTier" class="in-t"></select>
       <small id="tierHint"></small></label>
     <h3>Right now</h3>
@@ -553,8 +569,8 @@ button.ytag{border:0;color:inherit;font:inherit;font-weight:700;font-size:15px;c
     <h3>Interests</h3><small>Used for catch-up ideas.</small>
     <div class="f" style="margin-top:8px">
       <div id="intChips" class="chips" style="margin-bottom:8px"></div>
-      <div class="addrow"><input id="intIn" class="in-t" maxlength="60" list="intList" placeholder="Coffee, camping…" aria-label="Add an interest"><button type="button" class="btn" data-add="interests">Add</button></div>
-      <datalist id="intList"></datalist></div>
+      <div class="addrow"><div class="pp" style="flex:1;min-width:0"><input id="intIn" class="in-t" maxlength="60" placeholder="Coffee, camping…" aria-label="Add an interest" autocomplete="off"><div id="intQ" class="pp-list" hidden></div></div><button type="button" class="btn" data-add="interests">Add</button></div>
+      </div>
     <h3>Things to do together</h3>
     <ul id="ideaList" class="notes"></ul>
     <div class="addrow"><input id="ideaIn" class="in-t" maxlength="160" placeholder="Try the new ramen place" aria-label="New idea"><button type="button" class="btn" data-add="ideas">Add</button></div>
@@ -593,8 +609,7 @@ button.ytag{border:0;color:inherit;font:inherit;font-weight:700;font-size:15px;c
     <h3>Who's in it</h3>
     <p id="cAutoNote" class="muted" style="margin:4px 0 8px;font-size:15px" hidden></p>
     <ul id="cPeople" class="list cpeople"></ul>
-    <button type="button" class="btn sm" id="cEditBtn" style="margin-top:10px">Add or remove people</button>
-    <div id="cMembers" class="members" style="margin-top:10px"></div>
+    <div id="cAdd" style="margin-top:10px"></div>
     <h3>Meets regularly?</h3><small>Frend will ask who came.</small>
     <div id="cEvery" class="chips" role="group" aria-label="How often"></div>
     <div id="cSched">
@@ -655,10 +670,9 @@ button.ytag{border:0;color:inherit;font:inherit;font-weight:700;font-size:15px;c
 <div id="lveil" class="veil" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lTitle">
     <h2 id="lTitle">Log a catch-up</h2>
-    <div id="lType" class="chips" role="group" aria-label="What kind"></div>
+    <div id="lType" class="tabs2" role="group" aria-label="What kind" style="margin:0 0 4px"></div>
     <div class="f"><span>Who with?</span>
-      <input id="lQ" class="search" type="search" placeholder="Search your friends" aria-label="Search friends" style="margin:0 0 8px">
-      <div id="lWho" class="chips pick"></div>
+      <div id="lWho"></div>
       <small id="lWhoHint"></small></div>
     <div class="f"><span>When?</span>
       <div class="row" style="align-items:center"><div id="lWhen" class="chips" style="margin:0"></div><input type="date" id="lDate" class="in-t" style="width:auto;flex:1;min-width:150px" aria-label="Date"></div></div>
@@ -696,7 +710,7 @@ button.ytag{border:0;color:inherit;font:inherit;font-weight:700;font-size:15px;c
     <p class="muted" style="margin:-8px 0 12px">Who gets a message, a card or a gift this year. Tick them off as you go.</p>
     <ul id="xList" class="notes"></ul>
     <h3>Add people</h3>
-    <div id="xAdd" class="chips pick"></div>
+    <div id="xAdd"></div>
     <div class="foot"><span></span><button type="button" class="btn pri" data-close="xveil">Done</button></div>
   </div>
 </div>
@@ -706,7 +720,7 @@ button.ytag{border:0;color:inherit;font:inherit;font-weight:700;font-size:15px;c
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="eTitle">
     <h2 id="eTitle">Edit</h2>
     <p id="eSub" class="muted" style="margin:-8px 0 12px"></p>
-    <div class="f" id="eWhoBox"><span>Who</span><div id="eWho" class="chips pick"></div></div>
+    <div class="f" id="eWhoBox"><span>Who</span><div id="eWho"></div></div>
     <label class="f" id="eTextBox"><span id="eTextLbl">What</span><input id="eText" class="in-t" maxlength="200"></label>
     <label class="f" id="eDateBox"><span>Date</span><input type="date" id="eDate" class="in-t"></label>
     <label class="check" id="eYearlyBox" hidden><input type="checkbox" id="eYearly"> Every year</label>
@@ -828,6 +842,51 @@ button.ytag{border:0;color:inherit;font:inherit;font-weight:700;font-size:15px;c
 {
 const NB=' ';
 const $=id=>document.getElementById(id);
+/* ---------- one people picker: chosen friends sit in the field, suggestions in one calm row ---------- */
+const PK={};
+const PK_X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+const PK_S='<svg class="pk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+function pickerInit(id,o){
+  const el=$(id);el.className='pk';
+  el.innerHTML='<div class="pk-field">'+(o.tokens?'<span class="pk-toks"></span>':PK_S)+'<input type="search" class="pk-q" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="'+esc(o.placeholder||'Add a friend')+'" aria-label="'+esc(o.label||o.placeholder||'Find a friend')+'"></div><div class="pk-sug" role="group" aria-label="Suggestions"></div>';
+  const P=PK[id]={el,o,inp:el.querySelector('.pk-q'),sug:el.querySelector('.pk-sug')};
+  P.inp.addEventListener('input',()=>{pickerRender(id);P.sug.scrollLeft=0});
+  P.inp.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){e.preventDefault();e.stopPropagation();const b=P.sug.querySelector('[data-pkadd]');if(b&&P.inp.value.trim())b.click()}
+    else if(e.key==='Backspace'&&!P.inp.value&&o.tokens){const s=o.get();if(s.length){o.set(s.slice(0,-1));pickerRender(id)}}
+  });
+  el.addEventListener('pointerdown',e=>{if(e.target.closest('[data-pkadd],[data-pkrm]')&&document.activeElement===P.inp)e.preventDefault()});
+  el.addEventListener('click',e=>{
+    const a=e.target.closest('[data-pkadd]'),rm=e.target.closest('[data-pkrm]');
+    if(a){const fid=a.dataset.pkadd;if(o.tokens){if(!o.get().includes(fid))o.set(o.get().concat(fid))}else o.onAdd(fid);P.inp.value='';pickerRender(id);P.sug.scrollLeft=0}
+    else if(rm){o.set(o.get().filter(x=>x!==rm.dataset.pkrm));pickerRender(id)}
+    else if(e.target.closest('.pk-field'))P.inp.focus();
+  });
+}
+function pickerClear(id){if(PK[id])PK[id].inp.value=''}
+function pickerRender(id){
+  const P=PK[id];if(!P)return;const o=P.o,sel=o.tokens?o.get():(o.exclude?o.exclude():[]),q=P.inp.value.trim().toLowerCase();
+  if(o.tokens)P.el.querySelector('.pk-toks').innerHTML=sel.map(friendById).filter(Boolean).map(f=>'<button type="button" class="tok" data-pkrm="'+esc(f.id)+'" aria-label="Remove '+esc(f.name)+'">'+avatar(f)+'<span>'+esc(f.name)+'</span>'+PK_X+'</button>').join('');
+  P.inp.placeholder=o.tokens&&sel.length?(o.more||'Add someone else'):(o.placeholder||'Add a friend');
+  let pool=q?S.friends.filter(f=>f.name.toLowerCase().includes(q)).sort((a,b)=>(b.name.toLowerCase().startsWith(q)-a.name.toLowerCase().startsWith(q))||a.name.localeCompare(b.name)):o.suggest().map(friendById).filter(Boolean);
+  pool=[...new Set(pool)].filter(f=>!sel.includes(f.id)).slice(0,30);
+  P.sug.innerHTML=pool.length?pool.map(f=>'<button type="button" class="chip pkc" data-pkadd="'+esc(f.id)+'">'+avatar(f)+'<span>'+esc(f.name)+'</span></button>').join(''):'<span class="pk-none">'+(q?'No one called that.':esc(o.empty||'Everyone is here.'))+'</span>';
+  if(o.onChange)o.onChange();
+}
+/* earlier answers drop down under a field when you tap it, like places do */
+function quickPicks(inpId,listId,values,onPick,head){
+  const inp=$(inpId),list=$(listId);let vs=[];
+  const draw=()=>{if(document.activeElement!==inp){list.hidden=true;return}const q=inp.value.trim().toLowerCase();vs=values().filter(v=>v.toLowerCase()!==q&&(!q||v.toLowerCase().includes(q))).slice(0,6);
+    list.innerHTML=vs.length?'<p class="pp-head">'+esc(head||'Used before')+'</p>'+vs.map((v,i)=>'<button type="button" class="pp-opt" data-i="'+i+'"><b>'+esc(v)+'</b></button>').join(''):'';list.hidden=!vs.length};
+  inp.addEventListener('input',draw);inp.addEventListener('focus',draw);
+  inp.addEventListener('blur',()=>setTimeout(()=>{list.hidden=true},150));
+  inp.addEventListener('keydown',e=>{if(e.key==='Escape'){list.hidden=true;e.stopPropagation()}});
+  list.addEventListener('pointerdown',e=>{if(e.target.closest('[data-i]'))e.preventDefault()});
+  list.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;onPick(vs[Number(b.dataset.i)]);list.hidden=true});
+  return draw;
+}
+const byUse=list=>{const m=new Map();list.map(v=>(v||'').trim()).filter(Boolean).forEach(v=>{const k=gkey(v),e=m.get(k);if(e)e.n++;else m.set(k,{v,n:1})});return [...m.values()].sort((a,b)=>b.n-a.n||a.v.localeCompare(b.v)).map(e=>e.v)};
+
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Closeness tiers, after Dunbar's friendship layers (about 5, 15, 50 and 150 people).
    check: days between check-ins; catch: days between proper catch-ups. */
@@ -1417,7 +1476,7 @@ function renderXmas(){
   $('xList').innerHTML=ids.length?ids.map(id=>{const f=friendById(id),e=x[id];return '<li class="xrow'+(e.done?' done':'')+'"><div class="top"><label class="check" style="min-height:40px"><input type="checkbox" data-xdone="'+esc(id)+'"'+(e.done?' checked':'')+' aria-label="Done"></label><button type="button" class="n nlink" data-act="open" data-id="'+esc(id)+'">'+esc(f.name)+'</button>'+(e.how==='message'&&!e.done?'<button type="button" class="btn sm" data-xmsg="'+esc(id)+'">Write</button>':'')+'<button type="button" class="x" data-xrm="'+esc(id)+'" aria-label="Remove">×</button></div><div class="chips">'+how.map(([k,l])=>'<button type="button" class="chip" data-xhow="'+esc(id)+'|'+k+'" aria-pressed="'+(e.how===k)+'">'+l+'</button>').join('')+'</div>'+(e.how==='gift'?'<button type="button" class="gift" data-act="giftOpen" data-id="'+esc(id)+'">'+(f.gift?'Gift ideas: '+esc(f.gift.split('\n')[0])+' \u00b7 <u>change</u>':'No gift ideas saved yet. <u>Add some</u>')+'</button>':'')+'</li>'}).join('')
     :'<li class="muted" style="border:0">No one yet. Add people below.</li>';
   const rest=S.friends.filter(f=>!x[f.id]).sort((a,b)=>TIERS.findIndex(t=>t.k===tierOf(a).k)-TIERS.findIndex(t=>t.k===tierOf(b).k)||a.name.localeCompare(b.name));
-  $('xAdd').innerHTML=rest.map(f=>'<button type="button" class="chip" data-xadd="'+esc(f.id)+'">'+esc(f.name)+'</button>').join('')||'<p class="muted" style="margin:0">Everyone is on your list.</p>';
+  pickerRender('xAdd');
 }
 $('xveil').addEventListener('click',e=>{
   const x=xData(),g=s=>e.target.closest('['+s+']');let b;
@@ -1428,6 +1487,7 @@ $('xveil').addEventListener('click',e=>{
   else return;
   persist();renderXmas();renderXmasCard();
 });
+pickerInit('xAdd',{tokens:false,onAdd:fid=>{xData()[fid]={how:'message',done:false};persist();renderXmas();renderXmasCard()},exclude:()=>Object.keys(xData()),suggest:()=>S.friends.slice().sort((a,b)=>TIERS.findIndex(t=>t.k===tierOf(a).k)-TIERS.findIndex(t=>t.k===tierOf(b).k)||a.name.localeCompare(b.name)).map(f=>f.id),placeholder:'Add someone',empty:'Everyone is on your list.'});
 $('xList').addEventListener('change',e=>{const id=e.target.dataset.xdone;if(!id)return;xData()[id].done=e.target.checked;persist();renderXmas();renderXmasCard()});
 
 /* ---------- your year in friendships ---------- */
@@ -1695,12 +1755,8 @@ function openEntry(x){
   $('eDel').setAttribute('aria-label',s.t==='ses'?'It didn’t happen':'Remove');
   renderEWho();openVeil('eveil');
 }
-function renderEWho(){
-  if(!ectx||!ectx.pool)return;const sel=ectx.ids;
-  const fs=ectx.pool.map(friendById).filter(Boolean).sort((a,b)=>(sel.includes(b.id)-sel.includes(a.id))||a.name.localeCompare(b.name));
-  $('eWho').innerHTML=fs.map(f=>'<button type="button" class="chip" data-ewho="'+esc(f.id)+'" aria-pressed="'+sel.includes(f.id)+'">'+esc(f.name)+'</button>').join('');
-}
-$('eWho').addEventListener('click',e=>{const b=e.target.closest('[data-ewho]');if(!b)return;const id=b.dataset.ewho;ectx.ids=ectx.ids.includes(id)?ectx.ids.filter(x=>x!==id):ectx.ids.concat(id);renderEWho()});
+function renderEWho(){if(ectx&&ectx.pool){pickerClear('eWho');pickerRender('eWho')}}
+pickerInit('eWho',{tokens:true,get:()=>ectx?ectx.ids:[],set:ids=>{ectx.ids=ids},suggest:()=>ectx&&ectx.x.src.t==='ses'?ectx.pool:logOrder().map(f=>f.id),placeholder:'Add a friend'});
 function afterEdit(msg){
   persist();closeVeil('eveil');ectx=null;
   if(!$('veil').hidden&&draft){const f=friendById(draft.id);if(f){draft=JSON.parse(JSON.stringify(f));renderDraft();refreshFriendTl();resnap('veil')}}
@@ -1962,7 +2018,7 @@ function ppInit(id){
   const inp=$(id),list=inp.parentNode.querySelector('.pp-list'),ok=$(id+'Ok');
   const st=PP[id]={inp,list,ok,chosen:null,orig:'',origGeo:null,opts:[],timer:null,seq:0};
   inp.addEventListener('input',()=>{st.chosen=null;ok.textContent='';ok.classList.remove('err');clearTimeout(st.timer);st.timer=setTimeout(()=>ppSearch(id),250)});
-  inp.addEventListener('focus',()=>{if(inp.value.trim().length>=2&&!(st.chosen||inp.value.trim()===st.orig))ppSearch(id)});
+  inp.addEventListener('focus',()=>ppSearch(id));
   inp.addEventListener('blur',()=>setTimeout(()=>{list.hidden=true},200));
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!list.hidden&&st.opts.length)ppPick(id,0)}else if(e.key==='Escape'){list.hidden=true}});
   list.addEventListener('pointerdown',e=>{if(e.target.closest('[data-i]'))e.preventDefault()});
@@ -1970,7 +2026,14 @@ function ppInit(id){
 }
 async function ppSearch(id){
   const st=PP[id],q=st.inp.value.trim(),my=++st.seq;
-  if(q.length<2){st.list.hidden=true;st.opts=[];return}
+  const browse=q.length<2||(st.chosen&&st.chosen.name===q)||(!!st.orig&&q===st.orig);
+  if(browse){
+    const used=byUse([(S.meta.travel||{}).home].concat(S.friends.map(f=>f.place),S.trips.map(t=>t.place))),kp=knownPlaces();
+    st.opts=used.map(n=>kp.find(o=>gkey(o.name)===gkey(n))).filter(o=>o&&gkey(o.name)!==gkey(q)).slice(0,6);
+    if(!st.opts.length){st.list.hidden=true;return}
+    st.list.innerHTML='<p class="pp-head">Places you\u2019ve used</p>'+st.opts.map((o,i)=>'<button type="button" class="pp-opt" data-i="'+i+'"><b>'+esc(o.name)+'</b><small>'+esc(placeDesc(o.geo))+'</small></button>').join('');
+    st.list.hidden=false;return;
+  }
   const k=gkey(q);let opts=knownPlaces().filter(p=>gkey(p.name).startsWith(k));let note='';
   if(inClaude){}
   else if(navigator.onLine){
@@ -2188,10 +2251,10 @@ function openSheet(id){
   $('fName').value=draft.name;
   const [m,d]=(draft.birthday||'-').split('-');$('fMon').value=m||'';$('fDay').value=d||'';
   $('fNew').checked=f?isNew(draft):settled();
-  $('intIn').value='';$('intList').innerHTML=[...new Set(INTERESTS.map(s=>s.label).concat(S.friends.flatMap(f=>f.interests)))].sort().map(v=>'<option value="'+esc(v)+'">').join('');
+  $('intIn').value='';
   $('fMet').value=draft.met||'';ppSet('fPlace',draft.place||'',draft.geo||gOf(draft.place||''));
   const uniq=k=>[...new Map(S.friends.map(f=>(f[k]||'').trim()).filter(Boolean).map(v=>[gkey(v),v])).values()].sort();
-  $('metList').innerHTML=uniq('met').map(v=>'<option value="'+esc(v)+'">').join('');$('fTier').value=draft.tier||'good';tierHint();$('fGift').value=draft.gift||'';
+  drawMetQ();drawIntQ();$('fTier').value=draft.tier||'good';tierHint();$('fGift').value=draft.gift||'';
   ['caughtDate','noteIn','ideaIn','dayText','dayDate','thanksIn'].forEach(k=>$(k).value='');$('dayYearly').checked=false;
   $('caughtDate').max=today();
   $('caughtBox').hidden=!f;$('delBtn').hidden=!f;$('fCancel').hidden=!!f;$('fSubmit').textContent=f?'Done':'Add friend';$('fSaved').textContent='';
@@ -2232,6 +2295,9 @@ function addTo(k){
 }
 $('sheet').addEventListener('input',()=>{clearTimeout(fSaveT);fSaveT=setTimeout(autosaveFriend,500)});
 $('sheet').addEventListener('change',()=>{clearTimeout(fSaveT);autosaveFriend()});
+$('fPlace').addEventListener('placepicked',()=>autosaveFriend());
+const drawMetQ=quickPicks('fMet','fMetQ',()=>byUse(S.friends.map(f=>f.met)),v=>{$('fMet').value=v;autosaveFriend()},'How you know others');
+const drawIntQ=quickPicks('intIn','intQ',()=>{const have=new Set((draft?draft.interests:[]).map(gkey));return byUse(S.friends.flatMap(f=>f.interests).concat(INTERESTS.map(s=>s.label))).filter(v=>!have.has(gkey(v)))},v=>{$('intIn').value=v;const b=document.querySelector('[data-add="interests"]');if(b)b.click();$('intIn').value='';setTimeout(drawIntQ,0)},'Interests you have noted');
 function editDraftItem(span){
   const [k,i]=span.dataset.ed.split('|'),it=draft[k][Number(i)];if(!it)return;
   const o={text:it.text,onDone:renderDraft};
@@ -2308,7 +2374,7 @@ $('cEvery').addEventListener('click',e=>{const b=e.target.closest('[data-cev]');
   if(!v)cdraft.sched=null;else{const d=cdraft.sched?cdraft.sched.day:0;cdraft.sched={every:v,day:d,anchor:cdraft.sched?cdraft.sched.anchor:nextOn(d)}}renderSched()});
 $('cDay').addEventListener('click',e=>{const b=e.target.closest('[data-cday]');if(!b)return;const d=Number(b.dataset.cday);cdraft.sched.day=d;cdraft.sched.anchor=nextOn(d);renderSched()});
 $('cNext').addEventListener('change',e=>{const v=e.target.value;if(!v)return;cdraft.sched.anchor=v;cdraft.sched.day=parse(v).getDay();renderSched()});
-const cPeopleHtml=ms=>ms.map(f=>'<li><button type="button" class="item" data-cfriend="'+esc(f.id)+'">'+avatar(f)+'<span class="t"><span class="n">'+esc(f.name)+'</span>'+(f.place?'<span class="s">'+esc(f.place)+'</span>':'')+'</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>').join('');
+const cPeopleHtml=(ms,rm)=>ms.map(f=>rm?'<li><div class="item"><button type="button" class="item-main" data-cfriend="'+esc(f.id)+'">'+avatar(f)+'<span class="t"><span class="n">'+esc(f.name)+'</span>'+(f.place?'<span class="s">'+esc(f.place)+'</span>':'')+'</span></button><button type="button" class="x" data-cout="'+esc(f.id)+'" aria-label="Take '+esc(first(f.name))+' out of this circle">\u00d7</button></div></li>':'<li><button type="button" class="item" data-cfriend="'+esc(f.id)+'">'+avatar(f)+'<span class="t"><span class="n">'+esc(f.name)+'</span>'+(f.place?'<span class="s">'+esc(f.place)+'</span>':'')+'</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>').join('');
 function renderCDraft(){
   $('cCaught').textContent=cdraft.last?'You last got together '+ago(cdraft.last)+'.':'No group catch-ups noted yet.';
   const fs=S.friends.slice().sort((a,b)=>a.name.localeCompare(b.name));
@@ -2316,14 +2382,13 @@ function renderCDraft(){
   if(cdraft.auto){
     const ms=membersOf(cdraft).map(friendById).filter(Boolean);
     $('cAutoNote').textContent=(cdraft.auto.type==='place'?'Everyone you\u2019ve noted as living in '+cap1(cdraft.auto.key):'Everyone you know through '+cap1(cdraft.auto.key)+(cdraft.auto.place?' in or near '+cap1(cdraft.auto.place):''))+'. This updates by itself when you change a friend\u2019s details.';
-    $('cPeople').innerHTML=cPeopleHtml(ms);$('cPeople').hidden=!ms.length;$('cEditBtn').hidden=true;$('cMembers').hidden=true;
+    $('cPeople').innerHTML=cPeopleHtml(ms);$('cPeople').hidden=!ms.length;$('cAdd').hidden=true;
     renderCIdeas();return;
   }
   const ms=cdraft.members.map(friendById).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));
-  if(cdraft.pick===undefined)cdraft.pick=!ms.length;
-  $('cPeople').innerHTML=cPeopleHtml(ms);$('cPeople').hidden=!ms.length;
-  $('cEditBtn').hidden=!fs.length;$('cEditBtn').textContent=cdraft.pick?'Done choosing':'Add or remove people';$('cMembers').hidden=!cdraft.pick;
-  $('cMembers').innerHTML=fs.length?fs.map(f=>'<label class="check"><input type="checkbox" value="'+esc(f.id)+'"'+(cdraft.members.includes(f.id)?' checked':'')+'> '+esc(f.name)+'</label>').join(''):'<p class="muted" style="margin:0">Add some friends first, then you can group them here.</p>';
+  $('cPeople').innerHTML=cPeopleHtml(ms,true);$('cPeople').hidden=!ms.length;
+  $('cAdd').hidden=!fs.length;pickerRender('cAdd');
+
   renderCIdeas();
 }
 function renderCIdeas(){
@@ -2334,9 +2399,15 @@ function renderCIdeas(){
 function cIdeaAdd(){const t=$('cIdeaIn').value.trim();if(!t)return;cdraft.ideas.push({id:uid(),text:t,done:null});$('cIdeaIn').value='';renderCDraft()}
 $('cIdeaAdd').onclick=cIdeaAdd;
 $('cIdeaIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();cIdeaAdd()}});
-$('cMembers').addEventListener('change',e=>{const v=e.target.value;if(e.target.checked){if(!cdraft.members.includes(v))cdraft.members.push(v)}else cdraft.members=cdraft.members.filter(m=>m!==v);const ms=cdraft.members.map(friendById).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));$('cPeople').innerHTML=cPeopleHtml(ms);$('cPeople').hidden=!ms.length});
+
 ['cIdeaList','cDoneList'].forEach(id=>$(id).addEventListener('click',e=>{const s=e.target.closest('[data-ced]');if(!s||e.target.closest('button'))return;e.stopPropagation();const it=cdraft.ideas[Number(s.dataset.ced)];if(!it)return;inlineEdit(s,{text:it.text,date:it.done?it.done:undefined,onSave:(t,d)=>{it.text=t;if(d)it.done=d},onDone:renderCIdeas})},true));
-$('cEditBtn').onclick=()=>{cdraft.pick=!cdraft.pick;renderCDraft()};
+pickerInit('cAdd',{tokens:false,onAdd:fid=>{if(!cdraft.members.includes(fid))cdraft.members.push(fid);renderCDraft()},exclude:()=>cdraft?cdraft.members:[],suggest:circleSuggest,placeholder:'Add someone to this circle',empty:'Everyone is in this circle.'});
+function circleSuggest(){
+  const ms=(cdraft?cdraft.members:[]).map(friendById).filter(Boolean),mets=new Set(ms.map(f=>gkey(f.met)).filter(Boolean)),pls=new Set(ms.map(f=>gkey(f.place)).filter(Boolean));
+  const score=f=>(mets.has(gkey(f.met))?2:0)+(pls.has(gkey(f.place))?1:0);
+  return logOrder().sort((a,b)=>score(b)-score(a)).map(f=>f.id);
+}
+$('cPeople').addEventListener('click',e=>{const x=e.target.closest('[data-cout]');if(!x)return;e.stopPropagation();cdraft.members=cdraft.members.filter(m=>m!==x.dataset.cout);renderCDraft();autosaveCircle()},true);
 $('cPeople').addEventListener('click',e=>{const b=e.target.closest('[data-cfriend]');if(!b)return;$('veil').classList.add('top');openSheet(b.dataset.cfriend)});
 $('csheet').addEventListener('click',e=>{
   const d=e.target.closest('[data-cdone]'),x=e.target.closest('[data-cdel]');
@@ -2684,7 +2755,7 @@ let logCtx=null;
 function openLog(type,ids,date,x){
   x=x||{};
   logCtx={type,ids:ids.slice(),date:date||(type==='plan'?nextFree():today()),items:[],kind:'note',forId:ids[0]||null,planId:x.planId||null,edit:!!x.edit};
-  $('lQ').value='';$('lText').value='';$('lDayDate').value='';$('lYearly').checked=false;$('lWhat').value=x.what||'';$('lTime').value=x.time||'';$('lCal').checked=!x.edit;
+  pickerClear('lWho');$('lText').value='';$('lDayDate').value='';$('lYearly').checked=false;$('lWhat').value=x.what||'';$('lTime').value=x.time||'';$('lCal').checked=!x.edit;
   renderLog();openVeil('lveil');
 }
 function logOrder(){
@@ -2693,10 +2764,9 @@ function logOrder(){
   const rest=S.friends.slice().sort((a,b)=>(contactOf(b)||'').localeCompare(contactOf(a)||'')||a.name.localeCompare(b.name)).map(f=>f.id);
   return [...new Set(sug.concat(rest))].map(friendById).filter(Boolean);
 }
-function renderLogWho(){
-  const q=$('lQ').value.trim().toLowerCase(),sel=logCtx.ids;
-  const fs=logOrder().filter(f=>!q||f.name.toLowerCase().includes(q)||sel.includes(f.id));
-  $('lWho').innerHTML=fs.map(f=>'<button type="button" class="chip" data-lwho="'+esc(f.id)+'" aria-pressed="'+sel.includes(f.id)+'">'+esc(f.name)+'</button>').join('')||'<p class="muted" style="margin:0">No one by that name.</p>';
+function renderLogWho(){pickerRender('lWho')}
+function logWhoChanged(){
+  if(!logCtx)return;const sel=logCtx.ids;
   $('lWhoHint').textContent=logCtx.type==='plan'?(sel.length>1?sel.length+NB+'friends.':'Pick everyone who is coming.'):sel.length>1?'Logging for '+sel.length+NB+'friends.':logCtx.type==='catch'?'Pick everyone who was there.':'';
   if($('lWhatIdeas'))renderWhatIdeas();
   $('lForBox').hidden=sel.length<2;
@@ -2710,7 +2780,7 @@ function renderLog(){
   $('lWhatBox').hidden=!(pl||c.type==='catch');$('lWhatLbl').textContent=pl?'What\u2019s the plan?':'What did you do?';$('lWhat').placeholder=pl?'Coffee, a walk, dinner\u2026':'Coffee at the markets';$('lWhatHint').textContent=pl?'Optional.':'Optional. It shows on your timeline.';
   renderWhatIdeas();
   $('lDate').min=pl?today():'';$('lDate').max=pl?'':today();
-  $('lType').innerHTML=[['catch','Catch-up'],['reach','Check-in'],['them','They reached out']].map(([k,l])=>'<button type="button" class="chip" data-ltype="'+k+'" aria-pressed="'+(c.type===k)+'">'+l+'</button>').join('');
+  $('lType').innerHTML=[['catch','Catch-up'],['reach','Check-in'],['them','They reached out']].map(([k,l])=>'<button type="button" data-ltype="'+k+'" aria-pressed="'+(c.type===k)+'">'+l+'</button>').join('');
   const y=ymd(new Date(Date.now()-864e5));
   $('lWhen').innerHTML=(pl?planDays():[[today(),'Today'],[y,'Yesterday']]).map(([d,l])=>'<button type="button" class="chip" data-lwhen="'+d+'" aria-pressed="'+(c.date===d)+'">'+l+'</button>').join('');
   $('lDate').value=c.date;
@@ -2732,12 +2802,11 @@ $('lveil').addEventListener('click',e=>{
   const c=logCtx;if(!c)return;
   const t=e.target.closest('[data-ltype]'),w=e.target.closest('[data-lwho]'),wh=e.target.closest('[data-lwhen]'),k=e.target.closest('[data-lkind]'),rm=e.target.closest('[data-lrm]');
   if(t){c.type=t.dataset.ltype;renderLog()}
-  else if(w){const id=w.dataset.lwho;c.ids=c.ids.includes(id)?c.ids.filter(x=>x!==id):c.ids.concat(id);c.items=c.items.filter(it=>c.ids.includes(it.fid));renderLog()}
   else if(wh){c.date=wh.dataset.lwhen;renderLog()}
   else if(k){c.kind=k.dataset.lkind;renderLog();$('lText').focus()}
   else if(rm){c.items.splice(Number(rm.dataset.lrm),1);renderLog()}
 });
-$('lQ').addEventListener('input',renderLogWho);
+pickerInit('lWho',{tokens:true,get:()=>logCtx?logCtx.ids:[],set:ids=>{logCtx.ids=ids;logCtx.items=logCtx.items.filter(it=>ids.includes(it.fid));renderLog()},suggest:()=>logOrder().map(f=>f.id),placeholder:'Add a friend',onChange:logWhoChanged});
 $('lFor').addEventListener('change',e=>{logCtx.forId=e.target.value});
 $('lDate').addEventListener('change',e=>{const v=e.target.value,pl=logCtx.type==='plan';if(v&&(pl?v>=today():v<=today())){logCtx.date=v;renderLog()}});
 $('lWhatIdeas').addEventListener('click',e=>{const b=e.target.closest('[data-lidea]');if(b){$('lWhat').value=b.dataset.lidea;renderWhatIdeas()}});
@@ -2776,17 +2845,17 @@ $('lSave').onclick=()=>{
 $('q').addEventListener('input',renderFriends);
 $('reflectDone').onclick=()=>{S.meta.reflected=today();persist();renderReflect()};
 $('reflectPick').onclick=()=>{
-  const fs=S.friends.slice().sort((a,b)=>weight(b)-weight(a)||a.name.localeCompare(b.name));
-  $('reflectChips').innerHTML=fs.map(f=>'<button type="button" class="chip" data-rf="'+esc(f.id)+'">'+esc(f.name)+'</button>').join('');
+  pickerClear('reflectChips');pickerRender('reflectChips');
   $('reflectPeople').hidden=false;$('reflectPick').hidden=true;
 };
-$('reflectChips').addEventListener('click',e=>{
-  const b=e.target.closest('[data-rf]');if(!b)return;const f=friendById(b.dataset.rf);if(!f)return;
+pickerInit('reflectChips',{tokens:false,onAdd:fid=>reflectWith(fid),suggest:()=>S.friends.slice().sort((a,b)=>weight(b)-weight(a)||a.name.localeCompare(b.name)).map(f=>f.id),placeholder:'Find them'});
+function reflectWith(fid){
+  const f=friendById(fid);if(!f)return;
   let [,occ,starter]=reflectionToday();
   if(occ==='plan'&&!awayInfo(f).inPerson){starter=REMOTE_PLAN[hash(f.id+today())%REMOTE_PLAN.length];occ='hi'}
   S.meta.reflected=today();persist();renderReflect();
   openComposer('friend',f,occ,null,starter);
-});
+}
 
 /* ---------- calendar export ---------- */
 let dl=null;
@@ -2839,7 +2908,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='31';
+const APP_VERSION='32';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
