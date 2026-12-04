@@ -82,7 +82,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:start;min-height:1.4em}
 section{margin-top:28px}
 .sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
 .sec-h h2{font-size:26px}
-.think{background:var(--sea);color:#f3efe9;border-radius:30px;padding:22px 20px 96px;position:relative;overflow:hidden;isolation:isolate}
+.think{background:var(--sea);color:#f3efe9;border-radius:30px;padding:22px 20px 70px;position:relative;overflow:hidden;isolation:isolate}
 .think .ridge{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:auto;z-index:-1}
 .think .lbl{color:var(--sun);margin:0 0 4px}
 .think h3{font-size:clamp(40px,12vw,54px);margin-bottom:8px}
@@ -123,9 +123,9 @@ section{margin-top:28px}
   </section>
 
 <style>
-.travel{background:light-dark(#e5f2f1,#15343a);border-radius:30px;padding:20px 20px 16px}
+.travel{background:light-dark(#e5f2f1,#15343a);border-radius:22px;padding:16px 16px 12px}
 .travel .k{margin:0 0 4px;color:light-dark(#b8431c,#ff9a73)}
-.travel h3{font-size:clamp(28px,8vw,34px);margin-bottom:6px}
+.travel h3{font-size:25px;margin-bottom:4px}
 .travel .sub{margin:0 0 10px;color:var(--soft)}
 .travel .list{background:var(--bg);margin-bottom:12px}
 .travel .item{min-height:58px}
@@ -133,20 +133,11 @@ section{margin-top:28px}
 .av.trip{background:#9fd3d1}
 .av.trip svg{width:26px;height:26px;color:#0e4a52}
 </style>
-  <section id="travelSec" hidden aria-live="polite">
-    <div class="travel">
-      <p class="k">Travel</p>
-      <h3 id="tvTitle"></h3>
-      <p class="sub" id="tvSub"></p>
-      <ul id="tvList" class="list"></ul>
-      <div class="row" id="tvBtns"></div>
-    </div>
-  </section>
 
 <style>
 .reg{background:light-dark(#fff1e8,#2a1d17);border-radius:30px;padding:20px;margin-bottom:12px}
 .reg .lbl{margin:0 0 4px;color:light-dark(#b8431c,#ff9a73)}
-.reg h3{font-size:clamp(28px,8vw,34px);margin-bottom:6px}
+.reg h3{font-size:clamp(28px,8vw,32px);margin-bottom:6px}
 .reg p{margin:0 0 12px}
 .reg .chip{background:var(--bg)}
 .reg .chip[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#f3efe9}
@@ -156,10 +147,13 @@ section{margin-top:28px}
 .miss{list-style:none;padding:0;margin:0 0 8px}
 .miss li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid light-dark(#f3d9c9,#3a2a22)}
 .miss li .n{flex:1;font-weight:700}
-.sug{border:2px dashed var(--line);border-radius:24px;padding:16px 18px}
+.also>section{margin-top:12px}
+.sug{background:var(--card);border-radius:22px;padding:14px 16px}
+.sug .k{margin:0 0 2px;font-size:13px}
 .sug p{margin:0 0 10px}
+.sug p:last-of-type{font-size:16px}
+.sug .row{gap:4px}
 </style>
-  <section id="moveSec" hidden><div id="moveCard" class="travel"></div></section>
 
   <section id="regSec" aria-live="polite" hidden><div id="regs"></div></section>
 
@@ -177,9 +171,9 @@ section{margin-top:28px}
 .item .s{font-size:15px;color:var(--soft);display:block}
 .when{flex:none;font-size:15px;color:var(--soft);white-space:nowrap;text-align:end;line-height:1.3}
 .when b{color:var(--ink);font-weight:700}
-.reflect{background:var(--sun);color:#191714;border-radius:30px;padding:22px 20px}
+.reflect{background:var(--sun);color:#191714;border-radius:26px;padding:18px 18px 14px}
 .reflect .k{margin:0;color:#6b4c00}
-.reflect p.q{margin:6px 0 16px;font:600 25px/1.2 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 1}
+.reflect p.q{margin:6px 0 14px;font:600 22px/1.25 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 1}
 .reflect .btn{border-color:#191714;background:transparent;color:#191714}
 .reflect .btn.quiet{border-color:transparent;color:#5c4400}
 .reflect .rhint{margin:16px 0 8px;font-size:15px;font-weight:700;color:#5c4400}
@@ -187,8 +181,24 @@ section{margin-top:28px}
 .foot-links{display:flex;justify-content:center;gap:18px;margin-top:32px}
 .why{display:block;margin:0;background:none;border:0;color:var(--soft);font-weight:800;text-decoration:underline;text-underline-offset:3px;min-height:44px}
 </style>
-  <section id="xmasSec" hidden><div id="xmasCard" class="reflect" style="background:light-dark(#e9f4e4,#1d2e1d);color:var(--ink)"></div></section>
+
+
+
+  <div class="also">
+  <section id="moveSec" hidden><div id="moveCard" class="travel"></div></section>
+  <section id="travelSec" hidden aria-live="polite">
+    <div class="travel">
+      <p class="k">Travel</p>
+      <h3 id="tvTitle"></h3>
+      <p class="sub" id="tvSub"></p>
+      <ul id="tvList" class="list"></ul>
+      <div class="row" id="tvBtns"></div>
+    </div>
+  </section>
+  <section id="xmasSec" hidden><div id="xmasCard" class="sug"></div></section>
   <section id="sugSec" hidden><div id="sug" class="sug"></div></section>
+  <section id="yearSec" hidden><div id="yearCard" class="sug"></div></section>
+  </div>
 
   <section id="reflectSec" hidden>
     <div class="reflect">
@@ -201,8 +211,6 @@ section{margin-top:28px}
       </div>
     </div>
   </section>
-
-  <section id="yearSec" hidden><div id="yearCard" class="sug" style="border-style:solid"></div></section>
 
   <section id="bdaySec">
     <div class="sec-h"><h2>Coming up</h2><button id="icsBtn" class="btn quiet k" hidden>Add to calendar</button></div>
@@ -239,7 +247,7 @@ section{margin-top:28px}
     <div id="circleView" hidden>
       <div class="sec-h"><h2>Circles</h2><button class="btn sm" data-act="newCircle">New circle</button></div>
       <ul id="clist" class="list"></ul>
-      <p class="tip">Circles are groups of friends, like uni mates or your church crew. Frend makes one automatically when two or more friends share where they live or how you know them, and you can make your own too. Getting people together helps them become better friends with each other.</p>
+      <p class="tip">Groups of friends to see together. Frend makes them automatically when friends share a town or how you know them, and you can make your own.</p>
     </div>
     <div id="travelView" hidden>
       <div class="sec-h"><h2>Travel</h2></div>
@@ -325,6 +333,8 @@ textarea.in-t{min-height:80px;resize:vertical}
 .check input{width:22px;height:22px;accent-color:var(--coral)}
 .caught{background:var(--card);border-radius:22px;padding:14px;margin-bottom:8px}
 .caught p{margin:0 0 10px}
+.caught .row.fill{flex-wrap:nowrap;gap:6px}
+.caught .row.fill .btn{padding-inline:10px;font-size:15px;white-space:nowrap}
 .another{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-top:12px;font-size:15px;color:var(--soft)}
 .dayrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:8px}
 .foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:24px}
@@ -364,6 +374,17 @@ textarea.in-t{min-height:80px;resize:vertical}
 .xrow .gift{font-size:14px;color:var(--soft);margin-top:4px}
 .xrow.done .n{text-decoration:line-through;color:var(--soft)}
 .ytag{display:inline-block;background:var(--card);border-radius:999px;padding:4px 12px;margin:0 6px 6px 0;font-weight:700;font-size:15px}
+.tabs2{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:999px;padding:4px;margin:14px 0 6px}
+.tabs2 button{min-height:40px;border:0;border-radius:999px;background:none;font-weight:800;color:var(--soft)}
+.tabs2 button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.sheet>.foot{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));z-index:3;background:var(--bg);margin:20px calc(-1*max(18px,env(safe-area-inset-left))) calc(-24px - env(safe-area-inset-bottom));padding:12px max(18px,env(safe-area-inset-left)) calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.sgrp{background:var(--card);border-radius:22px;padding:4px 16px 14px;margin-top:12px}
+.sgrp .chip:not([aria-pressed=true]){background:var(--bg)}
+.sgrp h3{margin-top:12px}
+.sgrp .f:last-child{margin-bottom:0}
+.setlinks{margin-top:12px}
+.setlinks .item{min-height:56px}
+.chev{flex:none;width:20px;height:20px;color:var(--soft)}
 .litems{list-style:none;padding:0;margin:8px 0 0}
 .litems li{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid var(--line)}
 .litems li span{flex:1}
@@ -384,52 +405,57 @@ textarea.in-t{min-height:80px;resize:vertical}
     <h2 id="sTitle">Add a friend</h2>
     <div id="caughtBox" class="caught">
       <p id="caughtText"></p><p id="sideNote" class="muted" style="font-size:15px" hidden></p>
-      <div class="row fill"><button type="button" class="btn pri" id="caughtToday">We caught up</button><button type="button" class="btn" id="reachToday">Checked in</button><button type="button" class="btn" id="msgBtn">Write a message</button></div>
+      <div class="row fill"><button type="button" class="btn pri" id="caughtToday">We caught up</button><button type="button" class="btn" id="reachToday">Checked in</button><button type="button" class="btn" id="msgBtn">Message</button></div>
       <label class="another">Caught up another day?<input type="date" id="caughtDate" class="in-t"></label>
     </div>
-    <label class="f" style="margin-top:14px"><span>Name</span><input id="fName" class="in-t" required maxlength="60"></label>
+    <div class="tabs2" id="fTabs" role="group" aria-label="Show"><button type="button" data-ftab="notes" aria-pressed="true">Notes</button><button type="button" data-ftab="about" aria-pressed="false">About</button></div>
+    <div id="fAbout">
+    <label class="f"><span>Name</span><input id="fName" class="in-t" maxlength="60" autocapitalize="words"></label>
     <div class="f"><span>Birthday</span>
       <div class="two"><select id="fDay" class="in-t" aria-label="Birthday day"></select><select id="fMon" class="in-t" aria-label="Birthday month"></select></div>
-      <small>Optional. Only the day and month are needed.</small></div>
+      <small>Optional. Just the day and month.</small></div>
     <div class="f"><span>Where they live</span><div class="pp"><input id="fPlace" class="in-t" maxlength="60" placeholder="Start typing a town or city" autocomplete="off" autocapitalize="words" aria-label="Where they live"><div class="pp-list" hidden></div></div><small class="pp-ok" id="fPlaceOk"></small></div>
     <label class="f"><span>How you know each other</span><input id="fMet" class="in-t" maxlength="120" list="metList" placeholder="Uni, church, the old netball team…">
-      <small>Friends who share a place or a way you know them are grouped into circles for you.</small></label>
-    <div class="f"><span>Interests</span>
-      <div id="intChips" class="chips" style="margin-bottom:8px"></div>
-      <div class="addrow"><input id="intIn" class="in-t" maxlength="60" list="intList" placeholder="Coffee, camping…" aria-label="Add an interest"><button type="button" class="btn" data-add="interests">Add</button></div>
-      <datalist id="intList"></datalist>
-      <small>What they love doing. Frend uses these to suggest things to do together.</small></div>
+      <small>Friends you know the same way are grouped into a circle.</small></label>
     <datalist id="metList"></datalist>
     <label class="f"><span>How close are you?</span><select id="fTier" class="in-t"></select>
       <small id="tierHint"></small></label>
-    <div class="f"><label class="check"><input type="checkbox" id="fNew"> We have only just met</label><small>For the first two months Frend suggests seeing them more often, because new friendships need the most time early on.</small></div>
-    <div class="f"><span>Going through a tough time?</span>
-      <label class="check"><input type="checkbox" id="fTough"> Check in more often for a while</label>
+    <h3>Right now</h3>
+    <div class="f"><label class="check"><input type="checkbox" id="fNew"> We have only just met</label><small>Frend suggests seeing them more often for the first two months.</small></div>
+    <div class="f">
+      <label class="check"><input type="checkbox" id="fTough"> Going through a tough time</label>
       <div id="toughBox" hidden><div id="toughLen" class="chips" role="group" aria-label="For how long" style="margin:4px 0 8px"></div>
       <input id="toughNote" class="in-t" maxlength="120" placeholder="What is happening (just for you)" aria-label="What is happening"></div>
-      <small>For a few weeks Frend brings them up more often, with gentler prompts. It switches off by itself.</small></div>
-
-    <h3>Things to remember</h3><small>What's happening in their life, so you can ask about it. Tap "Plan it" to turn something into an idea for you two.</small>
+      <small>Gentler, more frequent check-ins for a few weeks. Switches off by itself.</small></div>
+    </div>
+    <div id="fNotes">
+    <h3 style="margin-top:4px">Things to remember</h3><small>What’s happening in their life, so you can ask about it.</small>
     <ul id="noteList" class="notes"></ul>
     <div class="addrow"><input id="noteIn" class="in-t" maxlength="200" placeholder="Started a new job" aria-label="New thing to remember"><button type="button" class="btn" data-add="notes">Add</button></div>
 
-    <h3>Things to do together</h3><small>Ideas for your next catch-up. Tick them off when you do them.</small>
+    <h3>Interests</h3><small>What they love doing. Frend uses these for catch-up ideas.</small>
+    <div class="f" style="margin-top:8px">
+      <div id="intChips" class="chips" style="margin-bottom:8px"></div>
+      <div class="addrow"><input id="intIn" class="in-t" maxlength="60" list="intList" placeholder="Coffee, camping…" aria-label="Add an interest"><button type="button" class="btn" data-add="interests">Add</button></div>
+      <datalist id="intList"></datalist></div>
+    <h3>Things to do together</h3><small>Ideas for your next catch-up.</small>
     <ul id="ideaList" class="notes"></ul>
     <div class="addrow"><input id="ideaIn" class="in-t" maxlength="160" placeholder="Try the new ramen place" aria-label="New idea"><button type="button" class="btn" data-add="ideas">Add</button></div>
     <ul id="doneList" class="notes done"></ul>
     <button type="button" class="btn sm" id="ideasBtn" style="margin-top:10px">Ideas from their interests</button>
 
-    <h3>Big days</h3><small>Exams, interviews, moves, anniversaries. Frend will bring them up so you can wish them well.</small>
+    <h3>Big days</h3><small>Exams, interviews, moves. Frend reminds you to wish them well.</small>
     <ul id="dayList" class="notes"></ul>
     <div class="addrow"><input id="dayText" class="in-t" maxlength="100" placeholder="Job interview, moving day…" aria-label="What's happening"><button type="button" class="btn" data-add="days">Add</button></div>
     <div class="dayrow"><input type="date" id="dayDate" class="in-t" aria-label="Date"><label class="check"><input type="checkbox" id="dayYearly"> Every year</label></div>
 
-    <h3>What I appreciate about them</h3><small>Write it as if you're telling them, so it's ready for a birthday or thank-you message.</small>
+    <h3>What I appreciate about them</h3><small>Write it to them, ready for a birthday or thank-you message.</small>
     <ul id="thanksList" class="notes"></ul>
     <div class="addrow"><input id="thanksIn" class="in-t" maxlength="200" placeholder="You always make time for me." aria-label="Something you appreciate"><button type="button" class="btn" data-add="thanks">Add</button></div>
 
     <h3>Gift ideas</h3>
     <textarea id="fGift" class="in-t" maxlength="500" aria-label="Gift ideas" style="margin-top:6px"></textarea>
+    </div>
     <div class="foot">
       <button type="button" class="btn quiet danger" id="delBtn">Remove</button>
       <div class="row"><button type="button" class="btn" data-close="veil">Cancel</button><button type="submit" class="btn pri">Save</button></div>
@@ -550,20 +576,31 @@ textarea.in-t{min-height:80px;resize:vertical}
 <div id="sveil" class="veil" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
     <h2 id="setTitle">Settings</h2>
-    <h3 style="margin-top:0">Catch-ups</h3><small>One friend at a time to make real time for: a coffee, a walk, or a video call if they live far away.</small>
-    <div class="f"><span>Suggest a catch-up</span><div class="chips" id="setFocus" role="group" aria-label="Suggest a catch-up"></div></div>
+    <div class="sgrp">
+    <h3>Catch-ups</h3><small>Time together with one friend: a coffee, a walk, or a video call if they live far away.</small>
+    <div class="f"><span>Suggest one</span><div class="chips" id="setFocus" role="group" aria-label="Suggest a catch-up"></div></div>
     <div class="f"><span>Weeks start on</span><div class="chips" id="setWeek" role="group" aria-label="Weeks start on"></div></div>
-    <h3>Check-ins</h3><small>A quick message or call to someone else, so friends hear from you between catch-ups.</small>
-    <div class="f"><span>Suggest a check-in</span><div class="chips" id="setCi" role="group" aria-label="Suggest a check-in"></div></div>
-    <h3>Where you live</h3>
-    <p id="setHome" class="muted" style="margin:0 0 10px"></p>
-    <button type="button" class="btn sm" data-act="travel">Change in Travel</button>
-    <h3>Moving soon?</h3><small>Frend will help you make time for friends before you go, switch your home town on the day, and help you get to know new people after.</small>
+    </div>
+    <div class="sgrp">
+    <h3>Check-ins</h3><small>A quick message or call, so friends hear from you between catch-ups.</small>
+    <div class="f"><span>Suggest one</span><div class="chips" id="setCi" role="group" aria-label="Suggest a check-in"></div></div>
+    </div>
+    <div class="sgrp">
+    <h3>Home</h3>
+    <p id="setHome" class="muted" style="margin:0 0 10px;font-size:15px"></p>
+    <div class="row"><button type="button" class="btn sm" data-act="travel">Change</button><button type="button" class="btn sm" id="mvOpen">Planning a move?</button></div>
+    <div id="mvBox" hidden>
+    <h3 style="font-size:19px">Moving soon?</h3><small>Frend helps you make time for friends before you go, switches your home on the day, and helps you get to know new people after.</small>
     <div class="f"><span>Moving to</span><div class="pp"><input id="mvCity" class="in-t" maxlength="60" placeholder="Start typing a town or city" autocomplete="off" autocapitalize="words" aria-label="Moving to"><div class="pp-list" hidden></div></div><small class="pp-ok" id="mvCityOk"></small></div>
     <label class="f"><span>Moving on</span><input type="date" id="mvDate" class="in-t"></label>
     <div class="row"><button type="button" class="btn sm pri" id="mvSave">Save move</button><button type="button" class="btn sm quiet" id="mvClear">Clear</button></div>
-    <h3>More</h3>
-    <div class="row"><button type="button" class="btn" data-act="data">Your data</button><button type="button" class="btn" data-act="about">Why Frend?</button><button type="button" class="btn" data-act="year">Year in friendships</button></div>
+    </div>
+    </div>
+    <ul class="list setlinks">
+      <li><button type="button" class="item" data-act="data"><span class="t"><span class="n">Your data</span><span class="s">Backups, restore and privacy</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>
+      <li><button type="button" class="item" data-act="year"><span class="t"><span class="n">Year in friendships</span><span class="s">A look back at your year</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>
+      <li><button type="button" class="item" data-act="about"><span class="t"><span class="n">Why Frend?</span><span class="s">The heart behind it</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>
+    </ul>
     <div class="foot"><span></span><button type="button" class="btn pri" data-close="sveil">Done</button></div>
   </div>
 </div>
@@ -718,7 +755,7 @@ const REFLECT=[
 ];
 const AVC=['#ffc94a','#ffb199','#9fd3d1','#e8d5b5','#c9b8e8','#b8dba2'];
 const LS='tend-book-v1';
-const RIDGE='<svg class="ridge" viewBox="0 0 400 100" aria-hidden="true"><circle cx="318" cy="38" r="20" fill="#ffc94a"/><path d="M0 100C50 52 120 40 190 66s150-8 210-24v58z" fill="#155e66"/><path d="M60 100c18-36 52-52 92-52s66 22 84 52z" fill="#ff6a3d"/><path d="M220 100c18-26 48-40 84-40s70 18 96 34v6z" fill="#ffb199"/></svg>';
+const RIDGE='<svg class="ridge" viewBox="0 0 400 100" aria-hidden="true"><circle cx="330" cy="56" r="17" fill="#ffc94a"/><path d="M0 100C50 52 120 40 190 66s150-8 210-24v58z" fill="#155e66"/><path d="M60 100c18-36 52-52 92-52s66 22 84 52z" fill="#ff6a3d"/><path d="M220 100c18-26 48-40 84-40s70 18 96 34v6z" fill="#ffb199"/></svg>';
 
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -785,9 +822,11 @@ function syncAuto(){
   const g=autoGroups(),hidden=S.meta.hiddenAuto||[];
   for(const id in g){
     const x=g[id];if(x.members.length<2||hidden.includes(id))continue;
+    if(S.circles.some(c=>!c.auto&&gkey(c.name)===gkey(x.label)))continue;
     if(!S.circles.some(c=>c.id===id))S.circles.push({id,name:x.label,auto:{type:x.type,key:x.key},members:[],ideas:[],last:null});
   }
-  S.circles=S.circles.filter(c=>!c.auto||membersOf(c).length>=2||c.ideas.length||c.last||c.sched);
+  const manual=new Set(S.circles.filter(c=>!c.auto).map(c=>gkey(c.name)));
+  S.circles=S.circles.filter(c=>!c.auto||((membersOf(c).length>=2&&!manual.has(gkey(c.name)))||c.ideas.length||c.last||c.sched));
 }
 function persist(){
   syncAuto();
@@ -1041,7 +1080,7 @@ function renderRegulars(){
       (one?'<p>Did you see '+esc(first(f1.name))+'?</p>':'<p>Who was there? Tap anyone who missed it.</p><div class="chips">'+ms.map(id=>{const f=friendById(id);return '<button type="button" class="chip" data-rtoggle="'+esc(k)+'|'+esc(id)+'" aria-pressed="'+pick.includes(id)+'">'+esc(first(f.name))+'</button>'}).join('')+'</div>')+
       '<div class="row fill"><button class="btn pri" data-rsave="'+esc(k)+'">'+(one?esc(first(f1.name))+' was there':all?'Everyone was there':'Save ('+pick.length+' there)')+'</button>'+
       (one?'<button class="btn" data-rmissone="'+esc(k)+'">'+esc(first(f1.name))+' wasn’t</button>':'')+'</div>'+
-      '<div class="row sec"><button class="btn quiet" data-rnote="'+esc(k)+'">Save and add something new</button><button class="btn quiet" data-rskip="'+esc(k)+'">I didn’t go</button></div></div>';
+      '<div class="row sec"><button class="btn quiet" data-rnote="'+esc(k)+'">Add a note</button><button class="btn quiet" data-rskip="'+esc(k)+'">I didn’t go</button></div></div>';
   }).join('');
 }
 function regSave(k,there,thenNote){
@@ -1138,7 +1177,8 @@ $('mvSave').onclick=()=>{
   if(!city){$('mvCity').focus();return}if(!ppValid('mvCity')){ppError('mvCity');return}if(!d){$('mvDate').focus();toast('Pick your moving day.');return}
   S.meta.move={city,geo:ppGeo('mvCity'),date:d,applied:false};applyMove();persist();renderSettings();render();toast(d>today()?'Saved. Frend will help you make time for friends before you go.':'Saved. Welcome to '+city+'.');
 };
-$('mvClear').onclick=()=>{S.meta.move=null;persist();renderSettings();render();toast('Move cleared.')};
+$('mvOpen').onclick=()=>{$('mvBox').dataset.open='1';$('mvBox').hidden=false;$('mvOpen').hidden=true;$('mvCity').focus()};
+$('mvClear').onclick=()=>{delete $('mvBox').dataset.open;S.meta.move=null;persist();renderSettings();render();toast('Move cleared.')};
 
 /* ---------- Christmas list ---------- */
 const xYear=()=>today().slice(0,4);
@@ -1147,7 +1187,7 @@ function xData(){S.xmas=S.xmas||{};return S.xmas[xYear()]=S.xmas[xYear()]||{}}
 function renderXmasCard(){
   const sec=$('xmasSec');if(!xOn()||!S.friends.length){sec.hidden=true;return}
   const x=S.xmas&&S.xmas[xYear()]||{},ids=Object.keys(x).filter(id=>friendById(id)),done=ids.filter(id=>x[id].done).length;
-  $('xmasCard').innerHTML='<p class="k" style="color:light-dark(#2f6b45,#8fd0a6)">Christmas</p><p class="q">'+(ids.length?(done===ids.length?'Everyone on your list is sorted. Merry Christmas!':done+' of '+ids.length+' sorted on your Christmas list.'):'Who would you like to send a message, card or gift to this Christmas?')+'</p><button class="btn" data-act="xmas" style="border-color:currentColor">'+(ids.length?'Open your list':'Start a list')+'</button>';
+  $('xmasCard').innerHTML='<p class="k" style="color:light-dark(#2f6b45,#8fd0a6)">Christmas</p><p>'+(ids.length?(done===ids.length?'Everyone on your list is sorted. Merry Christmas!':done+' of '+ids.length+' sorted on your Christmas list.'):'Who would you like to send a message, card or gift to this year?')+'</p><button class="btn sm" data-act="xmas">'+(ids.length?'Open your list':'Start a list')+'</button>';
   sec.hidden=false;
 }
 function renderXmas(){
@@ -1174,7 +1214,7 @@ const yYear=()=>{const t=today();return t.slice(5)<'02-01'?String(Number(t.slice
 const yOn=()=>{const md=today().slice(5);return md>='12-01'||md<='01-15'};
 function renderYearCard(){
   const sec=$('yearSec');if(!yOn()||!S.friends.length||S.meta.yearSeen===yYear()+'x'){sec.hidden=true;return}
-  $('yearCard').innerHTML='<p class="k" style="color:var(--soft)">Year in friendships</p><p style="margin:0 0 10px">A warm look back at your '+yYear()+': the people you made time for and the moments you shared.</p><div class="row"><button class="btn pri sm" data-act="year">Look back</button><button class="btn quiet sm" data-act="yearHide">Not now</button></div>';
+  $('yearCard').innerHTML='<p class="k" style="color:var(--soft)">Year in friendships</p><p>A warm look back at the people you made time for in '+yYear()+'.</p><div class="row"><button class="btn sm" data-act="year">Look back</button><button class="btn quiet sm" data-act="yearHide">Not now</button></div>';
   sec.hidden=false;
 }
 function renderYear(){
@@ -1212,7 +1252,7 @@ function renderBackupCard(){
   if(!m.firstUse){m.firstUse=today();persist()}
   const last=m.lastBackup||m.firstUse,due=daysBetween(last,today())>=(m.lastBackup?30:14)&&!(m.bkSnooze&&m.bkSnooze>today());
   if(!due){sec.hidden=true;return}
-  $('bkCard').innerHTML='<p class="k" style="color:var(--soft)">Keep your notes safe</p><p>'+(m.lastBackup?'Your last backup was '+ago(m.lastBackup)+'.':'You haven’t saved a backup yet.')+' Your notes live only on this phone, so a backup in iCloud Drive keeps them safe.</p><div class="row"><button class="btn pri sm" data-act="bkNow">Save a backup</button><button class="btn quiet sm" data-act="bkLater">Later</button></div>';
+  $('bkCard').innerHTML='<p class="k" style="color:var(--soft)">Keep your notes safe</p><p>'+(m.lastBackup?'Last backup '+ago(m.lastBackup)+'.':'No backup yet.')+' Your notes live only on this phone. Save a copy to iCloud Drive.</p><div class="row"><button class="btn sm" data-act="bkNow">Save a backup</button><button class="btn quiet sm" data-act="bkLater">Later</button></div>';
   sec.hidden=false;
 }
 
@@ -1263,8 +1303,8 @@ function renderSettings(){
   const s=settings(),chips=(k,id)=>{$(id).innerHTML=SET_OPTS[k].map(([v,l])=>'<button type="button" class="chip" data-setk="'+k+'" data-setv="'+v+'" aria-pressed="'+(String(s[k])===String(v))+'">'+l+'</button>').join('')};
   chips('focus','setFocus');chips('weekStart','setWeek');chips('checkin','setCi');
   $('setWeek').closest('.f').hidden=s.focus==='month'||s.focus==='off';
-  const mv=S.meta.move;if(document.activeElement!==$('mvCity'))ppSet('mvCity',mv?mv.city:'',mv?mv.geo:null);$('mvDate').value=mv?mv.date:'';$('mvDate').min=addDays(today(),-90);$('mvClear').hidden=!mv;
-  const tv=S.meta.travel||{};$('setHome').textContent=tv.home?tv.home+'. Friends more than about 100 km away get keep-in-touch ideas instead of in-person ones.':'Not set yet. Add it so Frend knows which friends are nearby.';
+  const mv=S.meta.move;if(document.activeElement!==$('mvCity'))ppSet('mvCity',mv?mv.city:'',mv?mv.geo:null);$('mvDate').value=mv?mv.date:'';$('mvDate').min=addDays(today(),-90);$('mvClear').hidden=!mv;$('mvBox').hidden=!mv&&!$('mvBox').dataset.open;$('mvOpen').hidden=!$('mvBox').hidden;
+  const tv=S.meta.travel||{};$('setHome').textContent=tv.home?'You live in '+tv.home+'. Friends more than about 100'+NB+'km away get stay-close ideas instead of in-person ones.':'Not set yet. Add it so Frend knows which friends are nearby.';
 }
 $('sveil').addEventListener('click',e=>{
   const c=e.target.closest('[data-setk]');if(!c)return;
@@ -1531,7 +1571,7 @@ function renderFriends(){
   const list=S.friends.filter(f=>!q||f.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
   $('count').textContent=S.friends.length?S.friends.length+NB+(S.friends.length===1?'friend':'friends'):'';
   $('flist').innerHTML=list.length?list.map(f=>{
-    const lc=contactOf(f),sub=[f.place,lc?(lc===f.last?'Caught up ':lc===f.lastTheirs?'They reached out ':'Checked in ')+ago(lc):(f.met||'No contact noted yet')].filter(Boolean).join(' \u00b7 ');
+    const lc=contactOf(f),sub=[f.place,lc?(lc===f.last?'Caught up ':lc===f.lastTheirs?'They reached out ':'Checked in ')+ago(lc).replace(/^about\s/,''):(f.met||'No contact noted yet')].filter(Boolean).join(' \u00b7 ');
     return '<li><button class="item" data-act="open" data-id="'+esc(f.id)+'">'+avatar(f)+'<span class="t"><span class="n">'+esc(f.name)+(isNew(f)?'<span class="tag" style="background:#9fd3d1;color:#0e3a40">New</span>':'')+(toughOn(f)?'<span class="tag" style="background:#c9b8e8;color:#2a1d4a">Go gently</span>':'')+'</span><span class="s">'+esc(sub)+'</span></span></button></li>'}).join('')
     :'<li class="muted" style="padding:14px 2px">'+(S.friends.length?'No one by that name.':'No friends added yet. Tap + to add someone.')+'</li>';
   const cs=S.circles.slice().sort((a,b)=>(!!a.auto-!!b.auto)||a.name.localeCompare(b.name));
@@ -1546,6 +1586,7 @@ function render(){
   const now=new Date(),h=now.getHours();
   $('date').textContent=now.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
   $('greet').textContent=h<12?'Good morning!':h<17?'Good afternoon!':'Good evening!';
+  document.querySelector('.hello').hidden=view!=='home';
   $('greetSub').textContent=view==='home'?'Who\u2019s on your mind today?':fview==='travel'?'Catch up with friends wherever you go.':'All the good people in your life.';
   if(view==='home'){applyMove();renderThink();renderTravel();renderMove();renderRegulars();renderCheckin();renderXmasCard();renderSuggest();renderReflect();renderYearCard();renderBdays();renderBackupCard();$('sync').textContent=syncMsg}
   else renderFriends();
@@ -1584,6 +1625,11 @@ let editing=null,draft=null,delArm=false;
   $('fTier').innerHTML=TIERS.map(t=>'<option value="'+t.k+'">'+t.label+'</option>').join('');
 })();
 
+function fTab(t){
+  document.querySelectorAll('[data-ftab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ftab===t)));
+  $('fAbout').hidden=t!=='about';$('fNotes').hidden=t!=='notes';
+}
+$('fTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ftab]');if(!b)return;fTab(b.dataset.ftab);$('sheet').scrollTop=0});
 function openSheet(id){
   editing=id||null;delArm=false;
   const f=id?friendById(id):null;
@@ -1599,6 +1645,7 @@ function openSheet(id){
   ['caughtDate','noteIn','ideaIn','dayText','dayDate','thanksIn'].forEach(k=>$(k).value='');$('dayYearly').checked=false;
   $('caughtDate').max=today();
   $('caughtBox').hidden=!f;$('delBtn').hidden=!f;$('delBtn').textContent='Remove';
+  fTab(f?'notes':'about');
   renderDraft();openVeil('veil');
   if(!f)setTimeout(()=>{if(!$('sheet').contains(document.activeElement))$('fName').focus()},50);
 }
@@ -1645,8 +1692,8 @@ function collectDraft(){
   Object.assign(draft,{name:$('fName').value.trim()||draft.name,birthday:m&&d?m+'-'+d:'',met:$('fMet').value.trim(),place:$('fPlace').value.trim(),geo:ppGeo('fPlace'),tier:$('fTier').value,newSince:$('fNew').checked?(isNew(draft)?draft.newSince:today()):null,gift:$('fGift').value.trim()});
 }
 $('sheet').addEventListener('submit',e=>{
-  e.preventDefault();const name=$('fName').value.trim();if(!name){$('fName').focus();return}
-  if(!ppValid('fPlace')){ppError('fPlace');return}
+  e.preventDefault();const name=$('fName').value.trim();if(!name){fTab('about');$('fName').focus();toast('Add their name first.');return}
+  if(!ppValid('fPlace')){fTab('about');ppError('fPlace');return}
   if($('intIn').value.trim())addTo('interests');if($('noteIn').value.trim())addTo('notes');if($('ideaIn').value.trim())addTo('ideas');if($('thanksIn').value.trim())addTo('thanks');
   if($('dayText').value.trim()&&$('dayDate').value)addTo('days');
   collectDraft();
@@ -2194,7 +2241,7 @@ syncAuto();
 render();
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='17';
+const APP_VERSION='18';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
