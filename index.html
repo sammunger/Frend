@@ -355,6 +355,7 @@ textarea.in-t{min-height:80px;resize:vertical}
 .about li{margin-bottom:8px}
 .toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:700;z-index:20;max-width:calc(100% - 32px);text-align:center}
 .toast[hidden]{display:none}
+.upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:21;display:flex;align-items:center;gap:12px;background:var(--sea);color:#f3efe9;padding:10px 10px 10px 18px;border-radius:999px;font-weight:700;width:max-content;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.18)}
 </style>
 
 <!-- Friend sheet -->
@@ -551,6 +552,7 @@ textarea.in-t{min-height:80px;resize:vertical}
   </div>
 </div>
 <div id="toast" class="toast" role="status" hidden></div>
+<div id="upd" class="upd" role="status" hidden><span>A new version of Frend is ready.</span><button type="button" class="btn sm pri" id="updBtn">Update</button></div>
 
 <script>
 {
@@ -703,7 +705,7 @@ function norm(s){
   s.trips=(s.trips||[]).filter(t=>t.end>=cut).map(t=>Object.assign({told:[]},t));
   return s;
 }
-try{const raw=localStorage.getItem(LS);if(raw)S=norm(JSON.parse(raw))}catch(e){}
+try{const raw=localStorage.getItem(LS);S=norm(raw?JSON.parse(raw):{})}catch(e){S=norm({})}
 
 let ref=null,writing=false,queued=false,timer=null,syncMsg='Saved on this device';
 const gkey=s=>(s||'').trim().toLowerCase().replace(/\s+/g,' ');
@@ -1948,13 +1950,26 @@ $('rsBtn').onclick=()=>{
 syncAuto();
 render();
 
+/* ---------- updates: check for a newer version whenever Frend is opened ---------- */
+const APP_VERSION='15';
+async function checkUpdate(){
+  if(inClaude||!navigator.onLine)return;
+  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
+}
+$('updBtn').onclick=async()=>{
+  $('updBtn').textContent='Updating\u2026';
+  try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(x=>x.update().catch(()=>{})))}
+    if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}
+  location.reload();
+};
+
 /* ---------- standalone: offline + keep storage ---------- */
 if(!inClaude){
   setSync('Saved on this device. Make a backup now and then under Your data.');
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-  geocodeAll();checkHere();
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkHere();if(S.meta.day&&S.meta.day.date!==today())render()}});
+  geocodeAll();checkHere();checkUpdate();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkHere();checkUpdate();if(S.meta.day&&S.meta.day.date!==today())render()}});
 }
 
 /* ---------- sync ---------- */
