@@ -28,6 +28,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121517);--ink:light-dark(#191714,#f3efe9);--soft:light-dark(#69635b,#a7a29a);--line:light-dark(#e4dfd8,#2c3134);--card:light-dark(#f7f2ec,#1b2124);--sea:light-dark(#0e4a52,#0d3d44);--sun:#ffc94a;--coral:#ff6a3d;--on-coral:#2a0e04}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;font-variation-settings:"SOFT" 100,"WONK" 1;line-height:1.05;margin:0;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -135,6 +136,24 @@ section{margin-top:28px}
     </div>
   </section>
 
+<style>
+.reg{background:light-dark(#fff1e8,#2a1d17);border-radius:30px;padding:20px;margin-bottom:12px}
+.reg .lbl{margin:0 0 4px;color:light-dark(#b8431c,#ff9a73)}
+.reg h3{font-size:clamp(28px,8vw,34px);margin-bottom:6px}
+.reg p{margin:0 0 12px}
+.reg .chip{background:var(--bg)}
+.reg .chip[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#f3efe9}
+.reg .chip[aria-pressed=false]{text-decoration:line-through;color:var(--soft)}
+.reg .row.sec{margin-top:6px;gap:0;justify-content:flex-start}
+.reg .row.sec .btn{padding-inline:8px;font-size:16px}
+.miss{list-style:none;padding:0;margin:0 0 8px}
+.miss li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid light-dark(#f3d9c9,#3a2a22)}
+.miss li .n{flex:1;font-weight:700}
+.sug{border:2px dashed var(--line);border-radius:24px;padding:16px 18px}
+.sug p{margin:0 0 10px}
+</style>
+  <section id="regSec" aria-live="polite" hidden><div id="regs"></div></section>
+
   <section id="ciSec" aria-live="polite" hidden>
     <div id="ci" class="ci"></div>
   </section>
@@ -159,6 +178,8 @@ section{margin-top:28px}
 .foot-links{display:flex;justify-content:center;gap:18px;margin-top:32px}
 .why{display:block;margin:0;background:none;border:0;color:var(--soft);font-weight:800;text-decoration:underline;text-underline-offset:3px;min-height:44px}
 </style>
+  <section id="sugSec" hidden><div id="sug" class="sug"></div></section>
+
   <section id="reflectSec" hidden>
     <div class="reflect">
       <p class="k">Today’s reflection</p>
@@ -401,6 +422,12 @@ textarea.in-t{min-height:80px;resize:vertical}
     <h3>Who's in it</h3>
     <p id="cAutoNote" class="muted" style="margin:4px 0 8px;font-size:15px" hidden></p>
     <div id="cMembers" class="members"></div>
+    <h3>Meets regularly?</h3><small>For things like church, connect group or a weekly run. Frend will ask who was there, so you can record it in one tap and check in with anyone who missed it.</small>
+    <div id="cEvery" class="chips" role="group" aria-label="How often"></div>
+    <div id="cSched">
+      <div id="cDay" class="chips" role="group" aria-label="Which day"></div>
+      <label class="f" id="cNextBox"><span>Next one</span><input type="date" id="cNext" class="in-t"></label>
+    </div>
     <h3>Things to do together</h3><small>Ideas for a group catch-up.</small>
     <ul id="cIdeaList" class="notes"></ul>
     <div class="addrow"><input id="cIdeaIn" class="in-t" maxlength="160" placeholder="Picnic at New Farm Park" aria-label="New group idea"><button type="button" class="btn" id="cIdeaAdd">Add</button></div>
@@ -671,7 +698,7 @@ let S={friends:[],circles:[],meta:{},updated:0};
 function norm(s){
   s=Object.assign({friends:[],circles:[],meta:{},updated:0},s);
   s.friends=(s.friends||[]).map(f=>Object.assign({interests:[],notes:[],ideas:[],days:[],thanks:[],history:[],gift:'',met:'',place:'',geo:null,birthday:'',rhythm:0,last:null,lastReach:null,reaches:[]},f)).map(f=>{if(!f.tier){const r=f.rhythm||0;f.tier=r>0&&r<=7?'inner':r>0&&r<=30?'close':r>90?'wider':'good'}return f});
-  s.circles=(s.circles||[]).map(c=>Object.assign({members:[],ideas:[],last:null},c));
+  s.circles=(s.circles||[]).map(c=>Object.assign({members:[],ideas:[],last:null,sched:null,sessions:{}},c));
   const cut=ymd(new Date(Date.now()-60*864e5));
   s.trips=(s.trips||[]).filter(t=>t.end>=cut).map(t=>Object.assign({told:[]},t));
   return s;
@@ -702,7 +729,7 @@ function syncAuto(){
     const x=g[id];if(x.members.length<2||hidden.includes(id))continue;
     if(!S.circles.some(c=>c.id===id))S.circles.push({id,name:x.label,auto:{type:x.type,key:x.key},members:[],ideas:[],last:null});
   }
-  S.circles=S.circles.filter(c=>!c.auto||membersOf(c).length>=2||c.ideas.length||c.last);
+  S.circles=S.circles.filter(c=>!c.auto||membersOf(c).length>=2||c.ideas.length||c.last||c.sched);
 }
 function persist(){
   syncAuto();
@@ -887,9 +914,103 @@ function renderThink(){
     '<div class="row sec">'+(fo.order.length>1?'<button class="btn quiet" data-act="fnext">Someone else</button>':'')+'<button class="btn quiet" data-act="open" data-id="'+esc(f.id)+'">Details</button><button class="btn quiet" data-act="fskip" aria-label="Skip this '+P.unit+'">Skip</button></div>';
 }
 
+/* ---------- regular catch-ups ---------- */
+function lastOccurrence(c){
+  const s=c.sched;if(!s)return null;const t=parse(today());
+  if(s.every===7){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()-s.day+7)%7));return ymd(d)}
+  const a=parse(s.anchor),n=Math.round((t-a)/864e5);if(n<0)return null;
+  return ymd(new Date(a.getFullYear(),a.getMonth(),a.getDate()+Math.floor(n/s.every)*s.every));
+}
+const placeWord=name=>/^(church|connect ?group|small group|life group|bible study|youth( group)?|run club|book club|trivia|training|footy|soccer|netball|choir|band practice|work|uni|class|dinner|lunch)$/i.test(name.trim())?name.trim().toLowerCase():name.trim();
+const whenWord=d=>{const n=daysBetween(d,today());return n===0?'today':n===1?'yesterday':'on '+DAYS[parse(d).getDay()]};
+function dueRegulars(){
+  const out=[];
+  for(const c of S.circles){
+    if(!c.sched)continue;const occ=lastOccurrence(c);if(!occ)continue;
+    const ms=membersOf(c).filter(id=>friendById(id));if(!ms.length)continue;
+    const age=daysBetween(occ,today()),ses=(c.sessions||{})[occ];
+    if(!ses&&age<=2)out.push({c,occ,ms,mode:'ask'});
+    else if(ses&&!ses.skipped&&age<=6){const left=(ses.missed||[]).filter(id=>!(ses.followed||[]).includes(id)&&friendById(id));if(left.length)out.push({c,occ,ms,mode:'follow',left})}
+  }
+  return out;
+}
+let regPick={};
+function renderRegulars(){
+  const list=dueRegulars(),sec=$('regSec');
+  if(!list.length){sec.hidden=true;return}
+  sec.hidden=false;
+  $('regs').innerHTML=list.map(({c,occ,ms,mode,left})=>{
+    const name=esc(c.name),k=c.id+'|'+occ;
+    if(mode==='follow'){
+      return '<div class="reg"><p class="k lbl">Missed you</p><h3>Check in after '+esc(placeWord(c.name))+'</h3><p>'+(left.length===1?esc(first(friendById(left[0]).name))+' wasn’t there '+whenWord(occ)+'. A quick message shows you noticed.':'These friends weren’t there '+whenWord(occ)+'. A quick message shows you noticed.')+'</p>'+
+        '<ul class="miss">'+left.map(id=>{const f=friendById(id);return '<li><span class="n">'+esc(f.name)+'</span><button class="btn sm pri" data-rmsg="'+esc(c.id)+'|'+occ+'|'+esc(id)+'">Message</button><button class="btn sm" data-rdone="'+esc(c.id)+'|'+occ+'|'+esc(id)+'">Checked in</button></li>'}).join('')+'</ul>'+
+        '<div class="row sec"><button class="btn quiet" data-rclear="'+esc(c.id)+'|'+occ+'">Not needed</button></div></div>';
+    }
+    const pick=regPick[k]||(regPick[k]=ms.slice());
+    const all=pick.length===ms.length,one=ms.length===1,f1=friendById(ms[0]);
+    const title=one?name+' with '+esc(first(f1.name)):name;
+    return '<div class="reg"><p class="k lbl">Regular catch-up · '+esc(cap1(whenWord(occ)))+'</p><h3>'+title+'</h3>'+
+      (one?'<p>Did you see '+esc(first(f1.name))+'?</p>':'<p>Who was there? Tap anyone who missed it.</p><div class="chips">'+ms.map(id=>{const f=friendById(id);return '<button type="button" class="chip" data-rtoggle="'+esc(k)+'|'+esc(id)+'" aria-pressed="'+pick.includes(id)+'">'+esc(first(f.name))+'</button>'}).join('')+'</div>')+
+      '<div class="row fill"><button class="btn pri" data-rsave="'+esc(k)+'">'+(one?esc(first(f1.name))+' was there':all?'Everyone was there':'Save ('+pick.length+' there)')+'</button>'+
+      (one?'<button class="btn" data-rmissone="'+esc(k)+'">'+esc(first(f1.name))+' wasn’t</button>':'')+'</div>'+
+      '<div class="row sec"><button class="btn quiet" data-rnote="'+esc(k)+'">Save and add something new</button><button class="btn quiet" data-rskip="'+esc(k)+'">I didn’t go</button></div></div>';
+  }).join('');
+}
+function regSave(k,there,thenNote){
+  const [cid,occ]=k.split('|'),c=S.circles.find(x=>x.id===cid);if(!c)return;
+  const ms=membersOf(c).filter(id=>friendById(id)),missed=ms.filter(id=>!there.includes(id));
+  c.sessions=c.sessions||{};c.sessions[occ]={there,missed,followed:[]};
+  const keys=Object.keys(c.sessions).sort();while(keys.length>12)delete c.sessions[keys.shift()];
+  there.forEach(id=>logCatch(friendById(id),occ));if(there.length&&(!c.last||occ>c.last))c.last=occ;
+  delete regPick[k];persist();render();
+  const names=there.map(id=>first(friendById(id).name));
+  if(thenNote&&there.length)openLog('catch',there,occ);
+  else toast(there.length?(names.length===1?'Saved. Good to see '+names[0]+'.':'Saved for '+names.length+NB+'friends.')+(missed.length?' Check in with anyone who missed it.':''):'Saved. Check in with anyone who missed it.');
+}
+$('regs').addEventListener('click',e=>{
+  const g=s=>e.target.closest('['+s+']');let b;
+  if(b=g('data-rtoggle')){const [cid,occ,id]=b.dataset.rtoggle.split('|'),k=cid+'|'+occ,p=regPick[k]||[];regPick[k]=p.includes(id)?p.filter(x=>x!==id):p.concat(id);renderRegulars()}
+  else if(b=g('data-rsave'))regSave(b.dataset.rsave,(regPick[b.dataset.rsave]||[]).slice(),false);
+  else if(b=g('data-rmissone'))regSave(b.dataset.rmissone,[],false);
+  else if(b=g('data-rnote'))regSave(b.dataset.rnote,(regPick[b.dataset.rnote]||[]).slice(),true);
+  else if(b=g('data-rskip')){const [cid,occ]=b.dataset.rskip.split('|'),c=S.circles.find(x=>x.id===cid);if(c){c.sessions=c.sessions||{};c.sessions[occ]={skipped:true}}persist();render();toast('No worries.')}
+  else if(b=g('data-rmsg')){const [cid,occ,id]=b.dataset.rmsg.split('|'),c=S.circles.find(x=>x.id===cid),f=friendById(id);if(c&&f)openComposer('friend',f,'hi',null,'Hey {n}! Missed you at '+placeWord(c.name)+' '+whenWord(occ)+'. Hope all’s well?')}
+  else if(b=g('data-rdone')){const [cid,occ,id]=b.dataset.rdone.split('|'),c=S.circles.find(x=>x.id===cid),f=friendById(id);if(c&&f){const s=c.sessions[occ];s.followed=(s.followed||[]).concat(id);logReach(f,today());persist();render();toast('Nice one. Checked in with '+first(f.name)+'.')}}
+  else if(b=g('data-rclear')){const [cid,occ]=b.dataset.rclear.split('|'),c=S.circles.find(x=>x.id===cid);if(c){const s=c.sessions[occ];s.followed=(s.missed||[]).slice()}persist();render()}
+});
+
+/* Spot regular patterns in your catch-ups: the same weekday, week after week (or every two weeks). */
+function spotPatterns(){
+  const hide=S.meta.regHide||{},groups={},cut=ymd(new Date(Date.now()-63*864e5));
+  for(const f of S.friends){
+    const ds=[...new Set(f.history||[])].filter(d=>d>=cut).sort();
+    for(let w=0;w<7;w++){
+      const on=ds.filter(d=>parse(d).getDay()===w);if(on.length<3)continue;
+      const gaps=on.slice(1).map((d,i)=>daysBetween(on[i],d));
+      let every=0;
+      if(gaps.every(g=>g===7||g===14)&&gaps.filter(g=>g===7).length>=2&&daysBetween(on[on.length-1],today())<=14)every=7;
+      else if(gaps.every(g=>g===14)&&daysBetween(on[on.length-1],today())<=21)every=14;
+      if(!every)continue;
+      if(S.circles.some(c=>c.sched&&c.sched.day===w&&membersOf(c).includes(f.id)))continue;
+      const key=every+'|'+w;if(hide[key+'|'+f.id])continue;
+      (groups[key]=groups[key]||{every,day:w,ids:[],last:on[on.length-1]}).ids.push(f.id);
+      if(on[on.length-1]>groups[key].last)groups[key].last=on[on.length-1];
+    }
+  }
+  return Object.values(groups).sort((a,b)=>b.ids.length-a.ids.length)[0]||null;
+}
+let curPattern=null;
+function renderSuggest(){
+  const p=curPattern=spotPatterns(),sec=$('sugSec');
+  if(!p){sec.hidden=true;return}
+  const names=p.ids.map(id=>first(friendById(id).name)),who=names.length>2?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names.join(' and ');
+  $('sug').innerHTML='<p class="k" style="color:var(--soft)">Spotted a pattern</p><p>You often catch up with <b>'+esc(who)+'</b> '+(p.every===7?'on ':'every second ')+DAYS[p.day]+(p.every===7?'s':'')+'. Make it a regular catch-up, so recording it takes one tap?</p><div class="row"><button class="btn pri sm" data-act="sugYes">Set it up</button><button class="btn sm quiet" data-act="sugNo">No thanks</button></div>';
+  sec.hidden=false;
+}
+
 /* ---------- today's check-in ---------- */
 function isCheckinDay(){const s=settings(),dow=parse(today()).getDay();return s.checkin==='daily'||(s.checkin==='weekdays'&&dow>=1&&dow<=5)||(s.checkin==='mwf'&&[1,3,5].includes(dow))}
-function ciList(){const d=dayOrder(),fid=focusIdActive();let list=d.order.filter(id=>id!==fid);if(!list.length)list=d.order;return {d,list}}
+function ciList(){const d=dayOrder(),fid=focusIdActive(),busy=new Set(dueRegulars().flatMap(x=>x.mode==='ask'?x.ms:x.left));let list=d.order.filter(id=>id!==fid&&!busy.has(id));if(!list.length)list=d.order;return {d,list}}
 function ciCurrent(){const {d,list}=ciList();if(!list.length)return null;d.i=((d.i||0)%list.length+list.length)%list.length;return friendById(list[d.i])}
 function advanceCheckin(skipDone){
   const {d,list}=ciList();if(!list.length)return;
@@ -1196,7 +1317,7 @@ function renderFriends(){
   const cs=S.circles.slice().sort((a,b)=>(!!a.auto-!!b.auto)||a.name.localeCompare(b.name));
   $('clist').innerHTML=cs.length?cs.map(c=>{
     const ms=membersOf(c).map(friendById).filter(Boolean);
-    const sub=ms.length?ms.map(m=>first(m.name)).join(', '):'No one added yet';
+    const sub=(c.sched?schedText(c.sched)+' \u00b7 ':'')+(ms.length?ms.map(m=>first(m.name)).join(', '):'No one added yet');
     return '<li><button class="item" data-act="openCircle" data-id="'+esc(c.id)+'"><span class="t"><span class="n">'+esc(c.name)+(c.auto?'<span class="tag">Auto</span>':'')+'</span><span class="s">'+esc(sub)+'</span></span><span class="stack-av">'+ms.slice(0,4).map(avatar).join('')+'</span></button></li>'}).join('')
     :'<li class="muted" style="padding:14px 2px">No circles yet. Start one for a group you would love to see more of.</li>';
 }
@@ -1206,7 +1327,7 @@ function render(){
   $('date').textContent=now.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
   $('greet').textContent=h<12?'Good morning!':h<17?'Good afternoon!':'Good evening!';
   $('greetSub').textContent=view==='home'?'Who\u2019s on your mind today?':fview==='travel'?'Catch up with friends wherever you go.':'All the good people in your life.';
-  if(view==='home'){renderThink();renderTravel();renderCheckin();renderBdays();renderReflect();$('sync').textContent=syncMsg}
+  if(view==='home'){renderThink();renderTravel();renderRegulars();renderCheckin();renderSuggest();renderBdays();renderReflect();$('sync').textContent=syncMsg}
   else renderFriends();
 }
 
@@ -1220,11 +1341,11 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const v=['mve
 
 function logReach(f,date){
   if(!f.lastReach||date>f.lastReach)f.lastReach=date;
-  f.reaches=(f.reaches||[]).concat(date).sort().slice(-60);
+  f.reaches=[...new Set((f.reaches||[]).concat(date))].sort().slice(-60);
 }
 function logCatch(f,date){
   if(!f.last||date>f.last)f.last=date;
-  f.history=(f.history||[]).concat(date).sort().slice(-60);
+  f.history=[...new Set((f.history||[]).concat(date))].sort().slice(-60);
 }
 function caught(id,date){
   const f=friendById(id);if(!f)return;logCatch(f,date);
@@ -1327,8 +1448,23 @@ function openCircle(id){
   cdraft=c?JSON.parse(JSON.stringify(c)):{id:uid(),name:'',members:[],ideas:[],last:null};
   $('cTitle').textContent=c?c.name:'New circle';$('cName').value=cdraft.name;$('cIdeaIn').value='';
   $('cActions').hidden=!c;$('cDelBtn').hidden=!c;$('cDelBtn').textContent=cdraft.auto?'Hide this circle':'Remove';
-  renderCDraft();openVeil('cveil');if(!c)setTimeout(()=>{if(!$('csheet').contains(document.activeElement))$('cName').focus()},50);
+  renderSched();renderCDraft();openVeil('cveil');if(!c&&!cdraft.name)setTimeout(()=>{if(!$('csheet').contains(document.activeElement))$('cName').focus()},50);
 }
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const EVERY=[[0,'Not regular'],[7,'Every week'],[14,'Every two weeks'],[28,'Every four weeks']];
+function schedText(s){return (s.every===7?'Every ':s.every===14?'Every second ':'Every fourth ')+DAYS[s.day]}
+function nextOn(day,from){const t=parse(from||today());return ymd(new Date(t.getFullYear(),t.getMonth(),t.getDate()+((day-t.getDay()+7)%7)))}
+function renderSched(){
+  const s=cdraft.sched;
+  $('cEvery').innerHTML=EVERY.map(([v,l])=>'<button type="button" class="chip" data-cev="'+v+'" aria-pressed="'+((s?s.every:0)===v)+'">'+l+'</button>').join('');
+  $('cSched').hidden=!s;if(!s)return;
+  $('cDay').innerHTML=[1,2,3,4,5,6,0].map(d=>'<button type="button" class="chip" data-cday="'+d+'" aria-pressed="'+(s.day===d)+'">'+DAYS[d].slice(0,3)+'</button>').join('');
+  $('cNextBox').hidden=s.every===7;$('cNext').value=s.anchor;
+}
+$('cEvery').addEventListener('click',e=>{const b=e.target.closest('[data-cev]');if(!b)return;const v=Number(b.dataset.cev);
+  if(!v)cdraft.sched=null;else{const d=cdraft.sched?cdraft.sched.day:0;cdraft.sched={every:v,day:d,anchor:cdraft.sched?cdraft.sched.anchor:nextOn(d)}}renderSched()});
+$('cDay').addEventListener('click',e=>{const b=e.target.closest('[data-cday]');if(!b)return;const d=Number(b.dataset.cday);cdraft.sched.day=d;cdraft.sched.anchor=nextOn(d);renderSched()});
+$('cNext').addEventListener('change',e=>{const v=e.target.value;if(!v)return;cdraft.sched.anchor=v;cdraft.sched.day=parse(v).getDay();renderSched()});
 function renderCDraft(){
   $('cCaught').textContent=cdraft.last?'You last got together '+ago(cdraft.last)+'.':'No group catch-ups noted yet.';
   const fs=S.friends.slice().sort((a,b)=>a.name.localeCompare(b.name));
@@ -1647,6 +1783,8 @@ document.addEventListener('click',e=>{
     if(pv)openComposer('friend',f,'visit',null,null,{id:pv.trip?pv.trip.id:null,phase:pv.phase,place:pv.place,start:pv.start||null,end:pv.end||null});
     else openComposer('friend',f,'plan',null,awayInfo(f).away?'Hey {n}! Keen for a video call sometime this week? Would love a proper catch-up.':'Hey {n}! Keen to catch up properly sometime this week? Would love to see you.')}
   else if(a==='settings'){renderSettings();openVeil('sveil')}
+  else if(a==='sugYes'&&curPattern){const p=curPattern;openCircle();cdraft.members=p.ids.slice();cdraft.sched={every:p.every,day:p.day,anchor:nextOn(p.day)};$('cName').placeholder='Church, connect group, Sunday run…';renderSched();renderCDraft();setTimeout(()=>$('cName').focus(),60)}
+  else if(a==='sugNo'&&curPattern){const p=curPattern;S.meta.regHide=Object.assign({},S.meta.regHide);p.ids.forEach(id=>S.meta.regHide[p.every+'|'+p.day+'|'+id]=1);persist();renderSuggest()}
   else if(a==='about')openVeil('aveil');
   else if(a==='ideas'){const f=friendById(b.dataset.id);if(f)openIdeas(f,false)}
   else if(a==='travel'){if(!$('sveil').hidden)closeVeil('sveil');openTravel()}
@@ -1671,8 +1809,8 @@ $('qveil').addEventListener('click',e=>{
 /* ---------- log a catch-up or check-in, with anything new ---------- */
 const LKINDS=[['note','Something to remember','Started a new job'],['day','A big day','Moving house'],['interest','New interest','Bouldering'],['idea','Idea for next time','Try the new ramen place'],['thanks','Something I appreciated','You always make time for me.']];
 let logCtx=null;
-function openLog(type,ids){
-  logCtx={type,ids:ids.slice(),date:today(),items:[],kind:'note',forId:ids[0]||null};
+function openLog(type,ids,date){
+  logCtx={type,ids:ids.slice(),date:date||today(),items:[],kind:'note',forId:ids[0]||null};
   $('lQ').value='';$('lText').value='';$('lDayDate').value='';$('lYearly').checked=false;$('lDate').max=today();
   renderLog();openVeil('lveil');
 }
