@@ -436,7 +436,9 @@ textarea.in-t{min-height:80px;resize:vertical}
 .item-main{display:flex;align-items:center;gap:12px;flex:1;min-width:0;background:none;border:0;padding:0;margin:0;text-align:start;color:inherit;font:inherit;cursor:pointer}
 .item .t,.item-main .t{flex:1;min-width:0}
 .item .n,.item .s{overflow-wrap:anywhere}
-.ed{cursor:pointer;border-radius:8px}
+.ed{cursor:pointer;border-radius:8px;display:block;padding:7px 0;margin:-7px 0}
+@keyframes nudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.sheet.nudge{animation:nudge .25s ease}
 .ed:active{opacity:.6}
 li.editing{display:block!important}
 .edrow{display:flex;flex-direction:column;gap:8px;padding:4px 0}
@@ -1565,7 +1567,7 @@ function renderEWho(){
 $('eWho').addEventListener('click',e=>{const b=e.target.closest('[data-ewho]');if(!b)return;const id=b.dataset.ewho;ectx.ids=ectx.ids.includes(id)?ectx.ids.filter(x=>x!==id):ectx.ids.concat(id);renderEWho()});
 function afterEdit(msg){
   persist();closeVeil('eveil');ectx=null;
-  if(!$('veil').hidden&&draft){const f=friendById(draft.id);if(f){draft=JSON.parse(JSON.stringify(f));renderDraft();refreshFriendTl()}}
+  if(!$('veil').hidden&&draft){const f=friendById(draft.id);if(f){draft=JSON.parse(JSON.stringify(f));renderDraft();refreshFriendTl();resnap('veil')}}
   render();toast(msg);
 }
 $('eSave').onclick=()=>{
@@ -1934,11 +1936,25 @@ function render(){
 /* ---------- sheets ---------- */
 let tt;function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,2600)}
 let VZ=10;
-function openVeil(id){$(id).style.zIndex=String(++VZ);$(id).hidden=false;document.body.style.overflow='hidden';const s=$(id).querySelector('.sheet');if(s)s.scrollTop=0}
+const SNAP={};
+function snapOf(v){
+  if(v==='veil'&&draft){collectDraft();return JSON.stringify(draft)+['noteIn','ideaIn','thanksIn','dayText','intIn'].map(i=>$(i).value.trim()).join('|')+(document.querySelector('#sheet li.editing')?'E':'')}
+  if(v==='cveil'&&cdraft){const c=Object.assign({},cdraft);delete c.pick;return JSON.stringify(c)+$('cName').value.trim()+$('cIdeaIn').value.trim()+(document.querySelector('#csheet li.editing')?'E':'')}
+  if(v==='lveil'&&logCtx)return JSON.stringify([logCtx.ids,logCtx.date,logCtx.items,logCtx.type])+$('lWhat').value.trim()+$('lText').value.trim()+$('lTime').value;
+  if(v==='eveil'&&ectx)return JSON.stringify(ectx.ids)+$('eText').value.trim()+$('eDate').value+$('eYearly').checked;
+  return null;
+}
+function resnap(v){SNAP[v]=$(v).hidden?undefined:snapOf(v)}
+function tryClose(v){
+  const s=snapOf(v);
+  if(s!==null&&SNAP[v]!==undefined&&s!==SNAP[v]){const sh=$(v).querySelector('.sheet');if(sh){sh.classList.remove('nudge');void sh.offsetWidth;sh.classList.add('nudge')}toast('You have changes. Tap Save to keep them, or Cancel.');return}
+  closeVeil(v);if(v==='veil')draft=null;
+}
+function openVeil(id){SNAP[id]=undefined;setTimeout(()=>resnap(id),0);$(id).style.zIndex=String(++VZ);$(id).hidden=false;document.body.style.overflow='hidden';const s=$(id).querySelector('.sheet');if(s)s.scrollTop=0}
 function closeVeil(id){$(id).hidden=true;$(id).style.zIndex='';if(['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil','yveil','xveil','eveil'].every(v=>$(v).hidden))VZ=10;if(id==='veil'){$('veil').classList.remove('top');if(!$('cveil').hidden&&cdraft)renderCDraft()}if(['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil','yveil','xveil','eveil'].every(v=>$(v).hidden))document.body.style.overflow=''}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c){closeVeil(c.dataset.close);if(c.dataset.close==='veil')draft=null}});
-['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil','yveil','xveil','eveil'].forEach(v=>$(v).addEventListener('click',e=>{if(e.target===$(v))closeVeil(v)}));
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const v=['eveil','mveil','iveil','dveil','aveil','yveil','xveil','sveil','lveil','qveil','cveil','veil'].find(v=>!$(v).hidden);if(v)closeVeil(v)});
+['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil','yveil','xveil','eveil'].forEach(v=>$(v).addEventListener('click',e=>{if(e.target===$(v))tryClose(v)}));
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const open=['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil','yveil','xveil','eveil'].filter(v=>!$(v).hidden).sort((a,b)=>(+$(b).style.zIndex||10)-(+$(a).style.zIndex||10));if(open[0])tryClose(open[0])});
 
 function logTheirs(f,date){
   if(!f.lastTheirs||date>f.lastTheirs)f.lastTheirs=date;
@@ -2626,7 +2642,7 @@ syncAuto();
 render();
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='25';
+const APP_VERSION='26';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
