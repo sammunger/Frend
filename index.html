@@ -95,7 +95,7 @@ html[data-dir=back]::view-transition-new(root){animation-name:vt-in-l}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <symbol id="mark" viewBox="0 0 64 64"><path d="M0 50A22 22 0 0 1 41 50z" fill="#ff6a3d"/><path d="M23 50A22 22 0 0 1 64 50z" fill="currentColor"/><path d="M23 50A22 22 0 0 1 32 39.25 22 22 0 0 1 41 50z" fill="#ffb199"/><circle cx="32" cy="23" r="8.5" fill="#ffc94a"/></symbol>
+  <symbol id="mark" viewBox="0 0 64 64"><path d="M0 50A22 22 0 0 1 41 50z" fill="#ff6a3d"/><path d="M23 50A22 22 0 0 1 64 50z" fill="currentColor"/><path d="M23 50A22 22 0 0 1 32 39.25 22 22 0 0 1 41 50z" fill="#ffc94a"/><circle cx="32" cy="23" r="8.5" fill="#ffc94a"/></symbol>
 </defs></svg>
 
 <style>
@@ -803,7 +803,7 @@ button.ytag{border:0;color:inherit;font:inherit;font-weight:700;font-size:15px;c
       <li><b>Everything optional.</b> Ignore anything you like, with no consequence.</li>
     </ol>
     <h3>The logo</h3>
-    <p>Two hills lean in and overlap, and the sun rises over the place they meet. Friendship is the ground two people share, and time together is what lights it.</p>
+    <p>Two hills lean in and overlap, and the sun rises over the place they meet. The ground they share glows the colour of the sun, and together they make the i that Frend leaves out. Friendship isn’t about me; it lives in the space between two people.</p>
     <div class="foot"><span></span><button type="button" class="btn pri" data-close="aveil">Back to my people</button></div>
   </div>
 </div>
@@ -936,7 +936,7 @@ const REFLECT=[
 ];
 const AVC=['#ffc94a','#ffb199','#9fd3d1','#e8d5b5','#c9b8e8','#b8dba2'];
 const LS='tend-book-v1';
-const RIDGE='<svg class="ridge" viewBox="0 0 400 100" aria-hidden="true"><path d="M0 100C50 52 120 40 190 66s150-8 210-24v58z" fill="#155e66"/><path d="M195.74 100A62 62 0 0 1 304.26 100z" fill="#ff6a3d"/><path d="M265.74 100A62 62 0 0 1 374.26 100z" fill="#9fd3d1"/><path d="M265.74 100A62 62 0 0 1 285 78.82 62 62 0 0 1 304.26 100z" fill="#ffb199"/><circle cx="285" cy="50" r="13" fill="#ffc94a"/></svg>';
+const RIDGE='<svg class="ridge" viewBox="0 0 400 100" aria-hidden="true"><path d="M0 100C50 52 120 40 190 66s150-8 210-24v58z" fill="#155e66"/><path d="M195.74 100A62 62 0 0 1 304.26 100z" fill="#ff6a3d"/><path d="M265.74 100A62 62 0 0 1 374.26 100z" fill="#9fd3d1"/><path d="M265.74 100A62 62 0 0 1 285 78.82 62 62 0 0 1 304.26 100z" fill="#ffc94a"/><circle cx="285" cy="50" r="13" fill="#ffc94a"/></svg>';
 
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -2839,7 +2839,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='30';
+const APP_VERSION='31';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
