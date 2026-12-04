@@ -597,20 +597,20 @@ const SPARKS=[
 'Share something real that is going on for you. Openness invites openness.',
 'Ask for their advice on something. People like being asked.',
 'Tell them about something you are excited about.',
-'Is there a small way you could make their day easier?',
-'Next time you talk, put your phone away and give them your full attention.',
+'Send a little encouragement their way today.',
+'When they reply, ask a follow-up question. It shows you are really listening.',
 'Notice what lights them up when they talk, and ask more about it.',
-'Hold them in mind for a moment today, and wish them well.'
+'Let them know you are thinking of them today. That is all it takes.'
 ];
 const SPARKS_LOCAL=['You could suggest a walk, a coffee or a quick call this week.','Invite them along to something you are already doing.','Suggest a regular thing, like a monthly breakfast. A routine makes catching up easy.','Plan something you have never done together before.','Cook a meal together, or drop by with something you have baked.','Suggest a bit of adventure: a hike, a swim or a sunset somewhere new.','Keep it simple. Even fifteen minutes together counts.'];
-const SPARKS_REMOTE=['Set up a video call this week. Even twenty minutes face to face counts.','Send a voice message instead of a text. Hearing your voice means more.','Post them a card or a letter. Real mail is a rare treat.','Watch the same film or game and message each other along the way.','Suggest a regular call, like the first Sunday of each month.','Send a photo from your week and ask for one back.','Ask when they might next be in your part of the world.','Send something small from your town that they would enjoy.'];
+const SPARKS_REMOTE=['Send a voice message instead of a text. Hearing your voice means more.','Post them a card or a letter. Real mail is a rare treat.','Send a photo from your week and ask for one back.','Send something small from your town that they would enjoy.','Give them a quick call on your way somewhere. Five minutes is plenty.'];
 const SPARKS_REMOTE_INT=['Send {n} something about {i}: a photo, an article or a recommendation.','Ask {n} what their latest {i} adventure has been.','Tell {n} about something {i}-related you saw and thought of them.'];
 const SPARKS_CHECK=['Try a quick call instead of a text. Hearing a voice builds more closeness than typing, and it is rarely as awkward as we expect.','Send them a sincere compliment. It costs nothing and stays with people.','Share something that made you laugh, just for them.','A short message to say they came to mind is enough. People appreciate it more than we expect.','Ask them one good question, and follow up on the answer.'];
 const SPARKS_GAP=['It has been a while. A simple “I have been thinking of you” is a great way back in.','Don’t worry about the gap. Most people are just happy to hear from you.','Start light: share something that reminded you of them, no catch-up needed.','Skip the apology for the silence. Just say hi and ask how they are.'];
 const SPARKS_RECENT=['Follow up on something you talked about last time.','Send a quick thanks for your last catch-up.','Was there something from your last chat you could check back in on?'];
-const SPARKS_NEW=['Add a note about what is happening in their life, so Frend can help you follow up.','Think of one thing you would love to do together, and add it to their ideas.'];
-const SPARKS_MET=['Share a memory from {met} that still makes you laugh.','Ask if they have heard from anyone else from {met} lately.','Think back to how you met through {met}. What do you value about them now?'];
-const SPARKS_PLACE=['Ask what has been happening in {place} lately.','Ask if there is a new spot in {place} they love.','If you are ever near {place}, let them know. Plans often start with a hint.'];
+const SPARKS_NEW=['Ask what is new with them at the moment.','Ask what has been keeping them busy lately.'];
+const SPARKS_MET=['Share a memory from {met} that still makes you laugh.','Ask if they have heard from anyone else from {met} lately.'];
+const SPARKS_PLACE=['Ask what has been happening in {place} lately.','Ask if there is a new spot in {place} they love.'];
 const REFLECT=[
 ['Who has made your life a little better lately?','thanks','Hey {n}, random one, but I was just thinking how much better life is with you in it. Thanks for being you.'],
 ['Who was there for you when it really counted?','thanks','Hey {n}, I was thinking today about how you were there for me when I needed it. I don’t think I ever properly said thanks, so thank you.'],
@@ -798,9 +798,7 @@ function sparkFor(f){
   const b=nextBday(f.birthday);
   if(b&&b.days<=14)return {text:b.days===0?'It is their birthday today!':'Their birthday is '+inDays(b.days)+'.',occ:'birthday'};
   const opts=[];
-  if(f.notes.length)opts.push({text:'You noted: “'+f.notes[f.notes.length-1].text+'”',occ:'hi'});
-  const open=f.ideas.filter(i=>!i.done);
-  if(open.length){const i=open[hash(f.id+today())%open.length];opts.push({text:'An idea for you two: '+i.text,occ:'plan',ref:i.id})}
+  if(f.notes.length)opts.push({text:'You noted: “'+f.notes[f.notes.length-1].text+'” Ask how it is going.',occ:'hi'});
   if(f.thanks.length){const t=f.thanks[hash(today()+f.id)%f.thanks.length];opts.push({text:'Something you appreciate: “'+t.text+'” Maybe tell them?',occ:'thanks',ref:t.id})}
   // A pool of prompts, some shaped by how long it has been and who they are.
   const c0=contactOf(f),since=c0?daysBetween(c0,today()):null,rh=tierOf(f).check;
@@ -811,7 +809,8 @@ function sparkFor(f){
   if(f.met)pool=pool.concat(SPARKS_MET.map(s=>s.replace('{met}',f.met.trim())));
   if(f.place)pool=pool.concat(SPARKS_PLACE.map(s=>s.replace('{place}',f.place.trim())));
   pool=pool.concat(SPARKS_REMOTE.filter(s=>awayInfo(f).away||!/part of the world/.test(s)),SPARKS_CHECK);
-  if(!awayInfo(f).inPerson){pool=pool.concat(SPARKS_REMOTE);f.interests.slice(0,4).forEach(i=>{pool=pool.concat(SPARKS_REMOTE_INT.map(s=>s.split('{n}').join(first(f.name)).split('{i}').join(i.toLowerCase())))})}
+  if(!awayInfo(f).inPerson)pool=pool.concat(SPARKS_REMOTE);
+  f.interests.slice(0,4).forEach(i=>{pool=pool.concat(SPARKS_REMOTE_INT.map(s=>s.split('{n}').join(first(f.name)).split('{i}').join(i.toLowerCase())))});
   const seed=hash(f.id+'|'+today());
   if(opts.length&&seed%2===0)return opts[(seed>>1)%opts.length];
   return {text:pool[(seed>>1)%pool.length],occ:'hi'};
