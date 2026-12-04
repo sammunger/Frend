@@ -184,7 +184,7 @@ section{margin-top:28px}
 
 
 
-  <div class="also">
+  <div class="also" id="also">
   <section id="planSec" hidden><div id="planCard" class="sug"></div></section>
   <section id="moveSec" hidden><div id="moveCard" class="travel"></div></section>
   <section id="travelSec" hidden aria-live="polite">
@@ -199,6 +199,7 @@ section{margin-top:28px}
   <section id="xmasSec" hidden><div id="xmasCard" class="sug"></div></section>
   <section id="sugSec" hidden><div id="sug" class="sug"></div></section>
   <section id="yearSec" hidden><div id="yearCard" class="sug"></div></section>
+  <button type="button" class="btn quiet sm" id="alsoMore" hidden></button>
   </div>
 
   <section id="reflectSec" hidden>
@@ -254,6 +255,7 @@ section{margin-top:28px}
     <div id="timelineView" hidden>
       <div class="sec-h"><h2>Timeline</h2><button class="btn sm" data-act="newPlan">Plan a catch-up</button></div>
       <p class="muted" style="margin:-4px 0 10px;font-size:15px">A year back and a year ahead. Tap anything to change it.</p>
+      <div class="chips tlf" id="tlF" role="group" aria-label="Show"></div>
       <ul id="tlList" class="tl"></ul>
     </div>
     <div id="travelView" hidden>
@@ -452,6 +454,16 @@ li.editing{display:block!important}
 .xrow .gift{display:block;background:none;border:0;padding:0;margin-top:6px;font:inherit;font-size:14px;color:var(--soft);text-align:start;cursor:pointer}
 button.ytag{border:0;color:inherit;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
 #mTitle .nlink{font-weight:inherit}
+.saved{flex:1;align-self:center;text-align:center;font-size:14px;font-weight:700;color:var(--soft);opacity:0}
+.saved.fade{animation:savedfade 2.2s ease forwards}
+@keyframes savedfade{0%{opacity:0}15%{opacity:1}70%{opacity:1}100%{opacity:0}}
+.also:not(.all)>section.extra{display:none}
+#alsoMore{margin-top:8px}
+.tlf{margin:0 0 10px}
+.tle.grp .more{font-weight:700;font-size:13px;color:var(--soft);margin-inline-start:6px;text-decoration:underline;text-underline-offset:2px}
+.ibtn{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.ibtn svg{width:20px;height:20px}
+@media (max-width:370px){.row.sec .btn{padding-inline:8px;font-size:15px}}
 .litems{list-style:none;padding:0;margin:8px 0 0}
 .litems li{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid var(--line)}
 .litems li span{flex:1}
@@ -464,6 +476,7 @@ button.ytag{border:0;color:inherit;font:inherit;font-weight:700;font-size:15px;c
 .about .lead{font:600 24px/1.25 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 1}
 .about ol{padding-inline-start:22px;margin:0 0 10px}
 .about li{margin-bottom:8px}
+.toast .undo{margin-inline-start:14px;background:none;border:0;color:var(--sun);font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:6px 2px;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:700;z-index:20;max-width:calc(100% - 32px);text-align:center}
 .toast[hidden]{display:none}
 .upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:21;display:flex;align-items:center;gap:12px;background:var(--sea);color:#f3efe9;padding:10px 10px 10px 18px;border-radius:999px;font-weight:700;width:max-content;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.18)}
@@ -478,8 +491,8 @@ button.ytag{border:0;color:inherit;font:inherit;font-weight:700;font-size:15px;c
       <div class="row fill"><button type="button" class="btn pri" id="caughtToday">Caught up</button><button type="button" class="btn" id="reachToday">Checked in</button><button type="button" class="btn" id="msgBtn">Message</button></div>
       <label class="another">Another day?<input type="date" id="caughtDate" class="in-t"></label>
     </div>
-    <div class="tabs2" id="fTabs" role="group" aria-label="Show"><button type="button" data-ftab="notes" aria-pressed="true">Notes</button><button type="button" data-ftab="time" aria-pressed="false" id="fTimeTab">Timeline</button><button type="button" data-ftab="about" aria-pressed="false">About</button></div>
-    <div id="fTime" hidden><ul id="fTlList" class="tl" style="margin-top:12px"></ul><button type="button" class="btn sm" id="fPlanBtn" style="margin-top:12px">Plan a catch-up</button></div>
+    <div class="tabs2" id="fTabs" role="group" aria-label="Show"><button type="button" data-ftab="notes" aria-pressed="true">Notes</button><button type="button" data-ftab="time" aria-pressed="false" id="fTimeTab">Timeline</button><button type="button" data-ftab="about" aria-pressed="false">Details</button></div>
+    <div id="fTime" hidden><div class="chips tlf" id="fTlF" role="group" aria-label="Show" style="margin-top:12px"></div><ul id="fTlList" class="tl"></ul><button type="button" class="btn sm" id="fPlanBtn" style="margin-top:12px">Plan a catch-up</button></div>
     <div id="fAbout">
     <label class="f"><span>Name</span><input id="fName" class="in-t" maxlength="60" autocapitalize="words"></label>
     <div class="f"><span>Birthday</span>
@@ -500,7 +513,7 @@ button.ytag{border:0;color:inherit;font:inherit;font-weight:700;font-size:15px;c
       <small>Gentler, more frequent check-ins for a few weeks. Switches off by itself.</small></div>
     </div>
     <div id="fNotes">
-    <h3 style="margin-top:4px">Things to remember</h3><small>What’s happening in their life, so you can ask about it. Tap anything here to change it.</small>
+    <h3 style="margin-top:4px">Things to remember</h3><small>What’s happening in their life, so you can ask about it. Tap one to change it, or the bulb to turn it into a catch-up idea.</small>
     <ul id="noteList" class="notes"></ul>
     <div class="addrow"><input id="noteIn" class="in-t" maxlength="200" placeholder="Started a new job" aria-label="New thing to remember"><button type="button" class="btn" data-add="notes">Add</button></div>
 
@@ -529,7 +542,8 @@ button.ytag{border:0;color:inherit;font:inherit;font-weight:700;font-size:15px;c
     </div>
     <div class="foot">
       <button type="button" class="btn quiet danger" id="delBtn">Remove</button>
-      <div class="row"><button type="button" class="btn" data-close="veil">Cancel</button><button type="submit" class="btn pri">Save</button></div>
+      <span class="saved" id="fSaved" aria-live="polite"></span>
+      <div class="row"><button type="button" class="btn" data-close="veil" id="fCancel">Cancel</button><button type="submit" class="btn pri" id="fSubmit">Add friend</button></div>
     </div>
   </form>
 </div>
@@ -540,7 +554,7 @@ button.ytag{border:0;color:inherit;font:inherit;font-weight:700;font-size:15px;c
     <h2 id="cTitle">New circle</h2>
     <div id="cActions" class="caught">
       <p id="cCaught"></p>
-      <div class="row fill"><button type="button" class="btn pri" id="cCaughtBtn">We all caught up</button><button type="button" class="btn" id="cMsgBtn">Message them</button></div>
+      <div class="row fill"><button type="button" class="btn pri" id="cCaughtBtn">Caught up together</button><button type="button" class="btn" id="cMsgBtn">Message them</button></div>
     </div>
     <label class="f" style="margin-top:14px"><span>Circle name</span><input id="cName" class="in-t" required maxlength="50" placeholder="Uni mates, church crew, the hiking group…"></label>
     <h3>Who's in it</h3>
@@ -560,7 +574,8 @@ button.ytag{border:0;color:inherit;font:inherit;font-weight:700;font-size:15px;c
     <ul id="cDoneList" class="notes done"></ul>
     <div class="foot">
       <button type="button" class="btn quiet danger" id="cDelBtn">Remove</button>
-      <div class="row"><button type="button" class="btn" data-close="cveil">Cancel</button><button type="submit" class="btn pri">Save</button></div>
+      <span class="saved" id="cSaved" aria-live="polite"></span>
+      <div class="row"><button type="button" class="btn" data-close="cveil" id="cCancel">Cancel</button><button type="submit" class="btn pri" id="cSubmit">Create circle</button></div>
     </div>
   </form>
 </div>
@@ -1145,7 +1160,7 @@ function renderThink(){
   }
   if(f.last&&f.last>=P.start){
     box.classList.add('calm');
-    box.innerHTML=RIDGE+'<p class="k lbl">'+esc(lbl)+'</p><h3 style="font-size:34px">You caught up with '+esc(n)+'</h3><p class="since">Lovely. Time together is what turns friends into close friends.</p><button class="btn" data-act="open" data-id="'+esc(f.id)+'">Details</button>';return;
+    box.innerHTML=RIDGE+'<p class="k lbl">'+esc(lbl)+'</p><h3 style="font-size:34px">You caught up with '+esc(n)+'</h3><p class="since">Lovely. Time together is what turns friends into close friends.</p><button class="btn" data-act="open" data-id="'+esc(f.id)+'">Notes</button>';return;
   }
   const ai=awayInfo(f);
   const since=f.last?'You last caught up '+ago(f.last)+'.':'No catch-ups noted yet.';
@@ -1155,8 +1170,8 @@ function renderThink(){
     :ai.away?n+' lives in '+(f.place||'another city').trim()+', so a video call is a great way to catch up.'
     :'Make time before '+endDay+'. A coffee, a walk or a meal is plenty.';
   box.innerHTML=RIDGE+'<p class="k lbl">'+esc(lbl)+'</p><h3'+(f.name.length>15?' class="long"':'')+'><button type="button" class="hname" data-act="open" data-id="'+esc(f.id)+'">'+esc(f.name)+'</button></h3><p class="since">'+esc(since)+'</p><p class="ftip">'+esc(tip)+'</p>'+briefFor(f)+
-    '<div class="row fill"><button class="btn pri" data-act="caught" data-id="'+esc(f.id)+'">We caught up</button></div><div class="row fill" style="margin-top:8px">'+(pl?'<button class="btn" data-act="planOpen" data-pid="'+esc(pl.id)+'">See plan</button>':'<button class="btn" data-act="plan" data-id="'+esc(f.id)+'">Plan it</button>')+'<button class="btn" data-act="ideas" data-id="'+esc(f.id)+'">Catch-up ideas</button></div>'+
-    '<div class="row sec">'+(fo.order.length>1?'<button class="btn quiet" data-act="fnext">Someone else</button>':'')+'<button class="btn quiet" data-act="open" data-id="'+esc(f.id)+'">Details</button><button class="btn quiet" data-act="fskip" aria-label="Skip this '+P.unit+'">Skip</button></div>';
+    '<div class="row fill"><button class="btn pri" data-act="caught" data-id="'+esc(f.id)+'">Caught up</button></div><div class="row fill" style="margin-top:8px">'+(pl?'<button class="btn" data-act="planOpen" data-pid="'+esc(pl.id)+'">See plan</button>':'<button class="btn" data-act="plan" data-id="'+esc(f.id)+'">Plan it</button>')+'<button class="btn" data-act="ideas" data-id="'+esc(f.id)+'">Catch-up ideas</button></div>'+
+    '<div class="row sec">'+(fo.order.length>1?'<button class="btn quiet" data-act="fnext">Someone else</button>':'')+'<button class="btn quiet" data-act="open" data-id="'+esc(f.id)+'">Notes</button><button class="btn quiet" data-act="fskip" aria-label="Skip this '+P.unit+'">Not this week</button></div>';
 }
 
 /* ---------- regular catch-ups ---------- */
@@ -1284,12 +1299,12 @@ function renderMove(){
     sec.hidden=false;return;
   }
   if(settled()){
-    $('moveCard').innerHTML='<p class="k" style="margin:0 0 4px;color:light-dark(#b8431c,#ff9a73)">New city</p><h3>Settling into '+esc(m.city)+'</h3><p class="sub">'+(m.prevHome?'Friends back in '+esc(m.prevHome)+' now get stay-close ideas. ':'')+'Met someone new? Add them, and Frend will suggest seeing them more often for the first two months.</p><div class="row"><button class="btn pri" data-act="addNew">Add someone new</button><button class="btn quiet" data-act="hideSettled">Hide</button></div>';
+    $('moveCard').innerHTML='<p class="k" style="margin:0 0 4px;color:light-dark(#b8431c,#ff9a73)">New city</p><h3>Settling into '+esc(m.city)+'</h3><p class="sub">'+(m.prevHome?'Friends back in '+esc(m.prevHome)+' now get stay-close ideas. ':'')+'Met someone new? Add them, and Frend will suggest seeing them more often for the first two months.</p><div class="row"><button class="btn pri" data-act="addNew">Add someone new</button><button class="btn quiet" data-act="hideSettled">Not now</button></div>';
     sec.hidden=false;return;
   }
   sec.hidden=true;
 }
-$('moveCard').addEventListener('click',e=>{const b=e.target.closest('[data-mvplan]');if(!b)return;const f=friendById(b.dataset.mvplan),m=S.meta.move;if(f)openComposer('friend',f,'plan',null,'Hey {n}! I’m moving to '+m.city+' on '+fmtDay(parse(m.date))+'. Would love to catch up properly before I go. When suits?')});
+$('moveCard').addEventListener('click',e=>{const b=e.target.closest('[data-mvplan]');if(!b)return;const f=friendById(b.dataset.mvplan);if(f)openLog('plan',[f.id],null,{what:'Catch-up before the move'})});
 $('mvSave').onclick=()=>{
   const city=$('mvCity').value.trim(),d=$('mvDate').value;
   if(!city){$('mvCity').focus();return}if(!ppValid('mvCity')){ppError('mvCity');return}if(!d){$('mvDate').focus();toast('Pick your moving day.');return}
@@ -1319,7 +1334,7 @@ function renderXmas(){
 $('xveil').addEventListener('click',e=>{
   const x=xData(),g=s=>e.target.closest('['+s+']');let b;
   if(b=g('data-xadd')){x[b.dataset.xadd]={how:'message',done:false}}
-  else if(b=g('data-xrm')){delete x[b.dataset.xrm]}
+  else if(b=g('data-xrm')){const before=snapS();delete x[b.dataset.xrm];persist();renderXmas();renderXmasCard();toastUndo('Taken off the list.',before);return}
   else if(b=g('data-xhow')){const [id,k]=b.dataset.xhow.split('|');x[id].how=k}
   else if(b=g('data-xmsg')){const f=friendById(b.dataset.xmsg);if(f)openComposer('friend',f,'hi',null,'Merry Christmas, {n}! Thank you for being such a good friend this year. Hope you have a lovely, restful break.');return}
   else return;
@@ -1371,7 +1386,7 @@ function renderBackupCard(){
   if(!m.firstUse){m.firstUse=today();persist()}
   const last=m.lastBackup||m.firstUse,due=daysBetween(last,today())>=(m.lastBackup?30:14)&&!(m.bkSnooze&&m.bkSnooze>today());
   if(!due){sec.hidden=true;return}
-  $('bkCard').innerHTML='<p class="k" style="color:var(--soft)">Keep your notes safe</p><p>'+(m.lastBackup?'Last backup '+ago(m.lastBackup)+'.':'No backup yet.')+' Your notes live only on this phone. Save a copy to iCloud Drive.</p><div class="row"><button class="btn sm" data-act="bkNow">Save a backup</button><button class="btn quiet sm" data-act="bkLater">Later</button></div>';
+  $('bkCard').innerHTML='<p class="k" style="color:var(--soft)">Keep your notes safe</p><p>'+(m.lastBackup?'Last backup '+ago(m.lastBackup)+'.':'No backup yet.')+' Your notes live only on this phone. Save a copy to iCloud Drive.</p><div class="row"><button class="btn sm" data-act="bkNow">Save a backup</button><button class="btn quiet sm" data-act="bkLater">Not now</button></div>';
   sec.hidden=false;
 }
 
@@ -1402,6 +1417,14 @@ function inlineEdit(span,o){
   li.replaceChildren(box);li.classList.add('editing');t.focus();
 }
 const edAttr=(k,i)=>' class="ed" role="button" tabindex="0" data-ed="'+k+'|'+i+'"';
+
+/* A calmer Home: at most two smaller notices at once, the most timely first. */
+function limitAlso(){
+  const box=$('also'),secs=[...box.querySelectorAll(':scope>section')].filter(s=>!s.hidden),n=secs.length-2;
+  secs.forEach((s,i)=>s.classList.toggle('extra',i>=2));
+  $('alsoMore').hidden=n<=0;$('alsoMore').textContent=box.classList.contains('all')?'Show less':n+NB+'more for later';
+}
+$('alsoMore').onclick=()=>{$('also').classList.toggle('all');limitAlso()};
 
 /* ---------- planned catch-ups ---------- */
 const namesOf=ids=>{const n=ids.map(id=>friendById(id)).filter(Boolean).map(f=>first(f.name));return n.length>2?n.slice(0,-1).join(', ')+' and '+n[n.length-1]:n.join(' and ')};
@@ -1505,21 +1528,44 @@ function tlText(x,fid){
   }
   return ['',''];
 }
+const TLF={g:'all',f:'all'},TLX=new Set();
+const TLGROUPS={together:['catch','regular','idea','plan','trip','met'],checkins:['reach','them'],notes:['note','news','thanks','day','bday','tough']};
+function tlChips(key){return [['all','Everything'],['together','Together'],['checkins','Check-ins'],['notes','Notes']].map(([k,l])=>'<button type="button" class="chip" data-tlf="'+k+'" aria-pressed="'+(TLF[key]===k)+'">'+l+'</button>').join('')}
+function weekOf(d){const t=parse(d),m=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7));return ymd(m)}
 function tlHtml(fid){
-  const all=tlEntries(fid),reg=TLREG[fid?'f':'g']=all,T=today(),nowId=fid?'fTlNow':'tlNow';
-  if(!all.length)return '<li class="muted" style="padding:10px 0 10px 26px">'+(fid?'Nothing yet. Catch-ups, plans, big days and notes will build a story here.':'Your timeline fills up as you log catch-ups and check-ins, plan time together and note the little things.')+'</li>';
+  const key=fid?'f':'g',flt=TLF[key];$(fid?'fTlF':'tlF').innerHTML=tlChips(key);
+  let all=tlEntries(fid);if(flt!=='all')all=all.filter(x=>TLGROUPS[flt].includes(x.k));
+  const T=today(),nowId=fid?'fTlNow':'tlNow',reg=TLREG[key]=[];
+  // in Everything, a week's check-ins sit together on one line until you open them
+  if(flt==='all'){
+    const wk={};all.forEach(x=>{if(!x.fut&&(x.k==='reach'||x.k==='them')){const w=weekOf(x.d);(wk[w]=wk[w]||[]).push(x)}});
+    const out=[];all.forEach(x=>{
+      if(!x.fut&&(x.k==='reach'||x.k==='them')){const w=weekOf(x.d),g=wk[w];if(g.length>1&&!TLX.has(key+w)){if(x===g[g.length-1])out.push({k:'chk',d:x.d,items:g,wk:w});return}}
+      out.push(x)});
+    all=out;
+  }
+  if(!all.length)return '<li class="muted" style="padding:10px 0 10px 26px">'+(flt!=='all'?'Nothing to show here yet.':fid?'Nothing yet. Catch-ups, plans, big days and notes will build a story here.':'Your timeline fills up as you log catch-ups and check-ins, plan time together and note the little things.')+'</li>';
   let h='',mon='',now=false;
   const marker=()=>'<li class="tlnow" id="'+nowId+'"><span>Today · '+esc(fmtDay(parse(T)))+'</span></li>';
-  all.forEach((x,i)=>{
+  all.forEach(x=>{
     if(!now&&x.fut){const tm=parse(T).toLocaleDateString('en-AU',{month:'long',year:'numeric'});if(tm!==mon){h+='<li class="tlm">'+esc(tm)+'</li>';mon=tm}h+=marker();now=true}
     const m=parse(x.d).toLocaleDateString('en-AU',{month:'long',year:'numeric'});
     if(m!==mon){h+='<li class="tlm">'+esc(m)+'</li>';mon=m}
-    const [t,s]=tlText(x,fid);
+    if(x.k==='chk'){
+      const ids=[...new Set(x.items.flatMap(i=>i.ids))].filter(id=>!fid||id!==fid),theirs=x.items.filter(i=>i.k==='them').length;
+      const t=fid?x.items.length+NB+'check-ins this week':x.items.length+NB+'check-ins';
+      const s=fid?(theirs?theirs+' from them':'Week of '+fmtDay(parse(x.wk))):'With '+namesOf(ids);
+      h+='<li><button type="button" class="tle k-reach grp" data-tlg="'+esc(x.wk)+'"><span class="dot"></span><span class="tx"><b>'+esc(t)+' \u203a</b><span>'+esc(s)+'</span></span><time>'+esc(parse(x.d).toLocaleDateString('en-AU',{weekday:'short',day:'numeric'}))+'</time></button></li>';return;
+    }
+    const i=reg.push(x)-1,[t,s]=tlText(x,fid);
     h+='<li><button type="button" class="tle k-'+x.k+(x.fut?' fut':'')+'" data-tle="'+i+'"><span class="dot"></span><span class="tx"><b>'+esc(t)+'</b>'+(s?'<span>'+esc(s)+'</span>':'')+'</span><time>'+esc(parse(x.d).toLocaleDateString('en-AU',{weekday:'short',day:'numeric'}))+'</time></button></li>';
   });
   if(!now)h+=marker();
   return h;
 }
+function tlRefresh(fid){if(fid){$('fTlList').innerHTML=tlHtml(fid)}else renderTimelineView()}
+['tlF','fTlF'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-tlf]');if(!b)return;const f=id==='fTlF';TLF[f?'f':'g']=b.dataset.tlf;tlRefresh(f?draft&&draft.id:null);tlScroll(f?'fTlNow':'tlNow')}));
+['tlList','fTlList'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-tlg]');if(!b)return;e.stopPropagation();const f=id==='fTlList';TLX.add((f?'f':'g')+b.dataset.tlg);const y=scrollY,st=$('sheet').scrollTop;tlRefresh(f?draft&&draft.id:null);scrollTo(0,y);$('sheet').scrollTop=st},true));
 function tlScroll(id){requestAnimationFrame(()=>{const n=$(id);if(n)n.scrollIntoView({block:'center'})})}
 function renderTimelineView(){$('tlList').innerHTML=tlHtml(null)}
 function refreshFriendTl(){if(!$('veil').hidden&&draft&&!$('fTime').hidden)$('fTlList').innerHTML=tlHtml(draft.id)}
@@ -1583,13 +1629,13 @@ $('eSave').onclick=()=>{
   afterEdit('Saved.');
 };
 $('eDel').onclick=()=>{
-  const c=ectx;if(!c)return;if(!c.arm){c.arm=true;$('eDel').textContent='Tap again to confirm';return}
+  const c=ectx;if(!c)return;const before=snapS();
   const s=c.x.src;
   if(s.t==='ev'){const ev=S.events.find(e=>e.id===s.id);if(ev){ev.ids.forEach(id=>unlog(ev.type,friendById(id),ev.date,{ev:ev.id}));S.events=S.events.filter(e=>e.id!==ev.id)}}
   else if(s.t==='leg')unlog(s.type,friendById(s.fid),s.date,{});
   else if(s.t==='ses'){const cc=S.circles.find(z=>z.id===s.cid),se=cc&&cc.sessions[s.d];if(se){(se.there||[]).forEach(id=>unlog('catch',friendById(id),s.d,{ses:s.cid+'|'+s.d}));cc.sessions[s.d]={there:[],missed:[],followed:[],skipped:true}}}
   else{const f=friendById(s.fid);if(f){const k=ITEMARR[s.t];f[k]=(f[k]||[]).filter(i=>i.id!==s.id)}}
-  afterEdit('Removed.');
+  afterEdit('Removed.');toastUndo('Removed.',before);
 };
 $('tlList').addEventListener('click',e=>{const b=e.target.closest('[data-tle]');if(b){const x=TLREG.g[Number(b.dataset.tle)];if(x)openEntry(x)}});
 $('fTlList').addEventListener('click',e=>{const b=e.target.closest('[data-tle]');if(b){const x=TLREG.f[Number(b.dataset.tle)];if(x)openEntry(x)}});
@@ -1620,8 +1666,8 @@ function renderCheckin(){
   const sp=sparkFor(f);currentSpark={id:f.id,...sp};
   const {list}=ciList();
   box.innerHTML='<p class="k lbl">Today’s check-in'+(toughOn(f)?' · go gently':f.met?' · '+esc(f.met):'')+'</p><h3'+(f.name.length>15?' class="long"':'')+'><button type="button" class="hname" data-act="open" data-id="'+esc(f.id)+'">'+esc(f.name)+'</button></h3><p class="since">'+esc(since)+'</p><p class="spark">'+esc(sp.text)+'</p>'+
-    '<div class="row fill"><button class="btn pri" data-act="say" data-id="'+esc(f.id)+'">Write a message</button><button class="btn" data-act="reached" data-id="'+esc(f.id)+'">Checked in</button></div>'+
-    '<div class="row sec">'+(list.length>1?'<button class="btn quiet" data-act="next">Someone else</button>':'')+'<button class="btn quiet" data-act="open" data-id="'+esc(f.id)+'">Details</button><button class="btn quiet" data-act="snooze">Not today</button></div>';
+    '<div class="row fill"><button class="btn pri" data-act="say" data-id="'+esc(f.id)+'">Message</button><button class="btn" data-act="reached" data-id="'+esc(f.id)+'">Checked in</button></div>'+
+    '<div class="row sec">'+(list.length>1?'<button class="btn quiet" data-act="next">Someone else</button>':'')+'<button class="btn quiet" data-act="open" data-id="'+esc(f.id)+'">Notes</button><button class="btn quiet" data-act="snooze">Not today</button></div>';
 }
 
 /* ---------- settings ---------- */
@@ -1729,7 +1775,7 @@ function renderTravel(){
   $('tvSub').textContent=tv.phase==='soon'?'You have '+who+' there. Let them know you’re coming, so you can plan a catch-up.':'Why not catch up with '+(n===1?who:'some of your '+who+' there')+' while you’re in town?';
   const told=tv.trip?tv.trip.told:[];
   $('tvList').innerHTML=tv.friends.map(f=>'<li><div class="item"><button type="button" class="item-main" data-act="open" data-id="'+esc(f.id)+'">'+avatar(f)+'<span class="t"><span class="n">'+esc(f.name)+(told.includes(f.id)?'<span class="tag told">Told</span>':'')+'</span><span class="s">'+esc(f.last?'Caught up '+agoS(f.last):(f.place||''))+'</span></span></button><button class="btn sm" data-act="tvMsg" data-id="'+esc(f.id)+'">Message</button></div></li>').join('');
-  $('tvBtns').innerHTML=(n>1?'<button class="btn" data-act="tvAll">Message everyone</button>':'')+'<button class="btn quiet" data-act="tvHide">Not this time</button>';
+  $('tvBtns').innerHTML=(n>1?'<button class="btn" data-act="tvAll">Message everyone</button>':'')+'<button class="btn quiet" data-act="tvHide">Not now</button>';
   sec.hidden=false;
 }
 function tripCtx(tv){return {id:tv.trip?tv.trip.id:null,phase:tv.phase,place:tv.place,start:tv.trip?tv.trip.start:null,end:tv.trip?tv.trip.end:null}}
@@ -1769,7 +1815,7 @@ let placeChipData=[];
 $('travelView').addEventListener('click',e=>{
   const c=e.target.closest('[data-pc]'),x=e.target.closest('[data-trip]');
   if(c){const p=placeChipData[Number(c.dataset.pc)];if(p){ppSet('tpPlace','',null);PP.tpPlace.inp.value=p.label;PP.tpPlace.chosen={name:p.label,geo:p.geo};PP.tpPlace.ok.textContent=p.geo&&placeDesc(p.geo)?p.label+', '+placeDesc(p.geo):p.label;$('tpStart').focus()}}
-  else if(x){S.trips=S.trips.filter(t=>t.id!==x.dataset.trip);persist();renderTrips();renderTravel();renderBdays()}
+  else if(x){const before=snapS();S.trips=S.trips.filter(t=>t.id!==x.dataset.trip);persist();renderTrips();renderTravel();renderBdays();toastUndo('Trip removed.',before)}
 });
 $('tpStart').addEventListener('change',()=>{const s=$('tpStart').value;$('tpEnd').min=s;if(!$('tpEnd').value||$('tpEnd').value<s)$('tpEnd').value=s});
 let tpEdit=null;
@@ -1929,15 +1975,30 @@ function render(){
   $('greet').textContent=h<12?'Good morning!':h<17?'Good afternoon!':'Good evening!';
   document.querySelector('.hello').hidden=view!=='home';
   $('greetSub').textContent=view==='home'?'Who\u2019s on your mind today?':fview==='travel'?'Catch up with friends wherever you go.':'All the good people in your life.';
-  if(view==='home'){applyMove();renderThink();renderTravel();renderMove();renderRegulars();renderCheckin();renderXmasCard();renderPlanCheck();renderSuggest();renderReflect();renderYearCard();renderBdays();renderBackupCard();$('sync').textContent=syncMsg}
+  if(view==='home'){setTimeout(limitAlso,0);applyMove();renderThink();renderTravel();renderMove();renderRegulars();renderCheckin();renderXmasCard();renderPlanCheck();renderSuggest();renderReflect();renderYearCard();renderBdays();renderBackupCard();$('sync').textContent=syncMsg}
   else renderFriends();
 }
 
 /* ---------- sheets ---------- */
 let tt;function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,2600)}
+const snapS=()=>JSON.stringify(S);
+function toastUndo(t,before){
+  const el=$('toast');el.innerHTML='<span>'+esc(t)+'</span><button type="button" class="undo">Undo</button>';el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,6000);
+  el.querySelector('.undo').onclick=()=>undoTo(before);
+}
+function undoTo(before){
+  S=norm(JSON.parse(before));persist();
+  if(!$('eveil').hidden)closeVeil('eveil');
+  if(!$('veil').hidden&&draft){const f=friendById(draft.id);if(f){fLoading=true;draft=JSON.parse(JSON.stringify(f));renderDraft();refreshFriendTl();fLoading=false}}
+  if(!$('cveil').hidden&&cdraft){const c=S.circles.find(x=>x.id===cdraft.id);if(c){cLoading=true;cdraft=JSON.parse(JSON.stringify(c));renderCDraft();cLoading=false}}
+  if(!$('xveil').hidden)renderXmas();
+  render();toast('Undone.');
+}
 let VZ=10;
 const SNAP={};
 function snapOf(v){
+  if(v==='veil'&&draft&&friendById(draft.id))return null;
+  if(v==='cveil'&&cdraft&&S.circles.some(c=>c.id===cdraft.id))return null;
   if(v==='veil'&&draft){collectDraft();return JSON.stringify(draft)+['noteIn','ideaIn','thanksIn','dayText','intIn'].map(i=>$(i).value.trim()).join('|')+(document.querySelector('#sheet li.editing')?'E':'')}
   if(v==='cveil'&&cdraft){const c=Object.assign({},cdraft);delete c.pick;return JSON.stringify(c)+$('cName').value.trim()+$('cIdeaIn').value.trim()+(document.querySelector('#csheet li.editing')?'E':'')}
   if(v==='lveil'&&logCtx)return JSON.stringify([logCtx.ids,logCtx.date,logCtx.items,logCtx.type])+$('lWhat').value.trim()+$('lText').value.trim()+$('lTime').value;
@@ -1946,6 +2007,8 @@ function snapOf(v){
 }
 function resnap(v){SNAP[v]=$(v).hidden?undefined:snapOf(v)}
 function tryClose(v){
+  if(v==='veil'&&draft&&friendById(draft.id)){$('sheet').requestSubmit();return}
+  if(v==='cveil'&&cdraft&&S.circles.some(c=>c.id===cdraft.id)){$('csheet').requestSubmit();return}
   const s=snapOf(v);
   if(s!==null&&SNAP[v]!==undefined&&s!==SNAP[v]){const sh=$(v).querySelector('.sheet');if(sh){sh.classList.remove('nudge');void sh.offsetWidth;sh.classList.add('nudge')}toast('You have changes. Tap Save to keep them, or Cancel.');return}
   closeVeil(v);if(v==='veil')draft=null;
@@ -1974,7 +2037,25 @@ function caught(id,date){
 }
 
 /* ---------- friend sheet ---------- */
-let editing=null,draft=null,delArm=false;
+let editing=null,draft=null,delArm=false,fLoading=false,fSaveT=null,cLoading=false,cSaveT=null,behindT=null;
+function flashSaved(id){const el=$(id);el.textContent='Saved';el.classList.remove('fade');void el.offsetWidth;el.classList.add('fade')}
+function renderBehind(){clearTimeout(behindT);behindT=setTimeout(render,250)}
+/* Changes to a friend you already have save as you go. */
+function autosaveFriend(){
+  if(fLoading||!draft||$('veil').hidden)return;const i=S.friends.findIndex(x=>x.id===draft.id);if(i<0)return;
+  collectDraft();const old=S.friends[i];
+  if(!ppValid('fPlace')){draft.place=old.place;draft.geo=old.geo}
+  if(!draft.name)draft.name=old.name;
+  const s=JSON.stringify(draft);if(s===JSON.stringify(old))return;
+  S.friends[i]=JSON.parse(s);persist();$('sTitle').textContent=draft.name;flashSaved('fSaved');renderBehind();
+}
+function autosaveCircle(){
+  if(cLoading||!cdraft||$('cveil').hidden)return;const i=S.circles.findIndex(x=>x.id===cdraft.id);if(i<0)return;
+  const nm=$('cName').value.trim();if(nm)cdraft.name=nm;
+  const c=JSON.parse(JSON.stringify(cdraft));delete c.pick;
+  if(JSON.stringify(c)===JSON.stringify(S.circles[i]))return;
+  S.circles[i]=c;persist();$('cTitle').textContent=c.name;flashSaved('cSaved');renderBehind();
+}
 (function fillSelects(){
   let d='<option value="">Day</option>';for(let i=1;i<=31;i++)d+='<option value="'+pad(i)+'">'+i+'</option>';$('fDay').innerHTML=d;
   $('fMon').innerHTML='<option value="">Month</option>'+MONTHS.map((m,i)=>'<option value="'+pad(i+1)+'">'+m+'</option>').join('');
@@ -1990,7 +2071,7 @@ $('fPlanBtn').onclick=()=>{if(draft)openLog('plan',[draft.id])};
 $('sTitle').addEventListener('click',()=>{if(!draft||!friendById(draft.id))return;fTab('about');$('sheet').scrollTop=0;$('fName').focus()});
 $('fTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ftab]');if(!b)return;fTab(b.dataset.ftab);$('sheet').scrollTop=0});
 function openSheet(id){
-  editing=id||null;delArm=false;
+  fLoading=true;editing=id||null;delArm=false;
   const f=id?friendById(id):null;
   draft=f?JSON.parse(JSON.stringify(f)):norm({friends:[{id:uid(),name:''}]}).friends[0];
   $('sTitle').textContent=f?f.name:'Add a friend';
@@ -2003,9 +2084,9 @@ function openSheet(id){
   $('metList').innerHTML=uniq('met').map(v=>'<option value="'+esc(v)+'">').join('');$('fTier').value=draft.tier||'good';tierHint();$('fGift').value=draft.gift||'';
   ['caughtDate','noteIn','ideaIn','dayText','dayDate','thanksIn'].forEach(k=>$(k).value='');$('dayYearly').checked=false;
   $('caughtDate').max=today();
-  $('caughtBox').hidden=!f;$('delBtn').hidden=!f;$('delBtn').textContent='Remove';
+  $('caughtBox').hidden=!f;$('delBtn').hidden=!f;$('delBtn').textContent='Remove';$('fCancel').hidden=!!f;$('fSubmit').textContent=f?'Done':'Add friend';$('fSaved').textContent='';
   fTab(f?'notes':'about');$('fTimeTab').hidden=!f;
-  renderDraft();openVeil('veil');
+  renderDraft();openVeil('veil');fLoading=false;
   if(!f)setTimeout(()=>{if(!$('sheet').contains(document.activeElement))$('fName').focus()},50);
 }
 const delBtn=(k,i)=>'<button type="button" class="x" data-del="'+k+'" data-i="'+i+'" aria-label="Remove">×</button>';
@@ -2016,7 +2097,7 @@ function renderDraft(){
   $('sideNote').textContent='Lately it has mostly been you reaching out. That is okay, life gets busy. Just something to notice.';
   $('fTough').checked=toughOn(draft);$('toughBox').hidden=!toughOn(draft);
   if(toughOn(draft)){const wk=Math.round(daysBetween(draft.tough.since,draft.tough.until)/7);$('toughLen').innerHTML=[2,4,8].map(w=>'<button type="button" class="chip" data-tw="'+w+'" aria-pressed="'+(w===wk)+'">'+w+NB+'weeks</button>').join('')+'<span class="muted" style="align-self:center;font-size:14px">until '+esc(fmtDay(parse(draft.tough.until)))+'</span>';if(document.activeElement!==$('toughNote'))$('toughNote').value=draft.tough.note||''}
-  $('noteList').innerHTML=draft.notes.map((n,i)=>'<li><span'+edAttr('notes',i)+'>'+esc(n.text)+'<em>'+esc(fmtDate(n.date))+'</em></span><button type="button" class="btn sm" data-plan="'+i+'">Make it an idea</button>'+delBtn('notes',i)+'</li>').join('');
+  $('noteList').innerHTML=draft.notes.map((n,i)=>'<li><span'+edAttr('notes',i)+'>'+esc(n.text)+'<em>'+esc(fmtDate(n.date))+'</em></span><button type="button" class="ibtn" data-plan="'+i+'" aria-label="Make it an idea for a catch-up" title="Make it an idea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+delBtn('notes',i)+'</li>').join('');
   const open=draft.ideas.map((x,i)=>({x,i})).filter(o=>!o.x.done),done=draft.ideas.map((x,i)=>({x,i})).filter(o=>o.x.done).slice(-5).reverse();
   $('ideaList').innerHTML=open.map(({x,i})=>'<li><span'+edAttr('ideas',i)+'>'+esc(x.text)+'</span><button type="button" class="btn sm" data-done="'+i+'">Did it</button>'+delBtn('ideas',i)+'</li>').join('');
   $('doneList').innerHTML=done.map(({x,i})=>'<li><span'+edAttr('ideas',i)+'>'+esc(x.text)+'<em>Done together, '+esc(fmtDate(x.done))+'</em></span>'+delBtn('ideas',i)+'</li>').join('');
@@ -2024,6 +2105,7 @@ function renderDraft(){
   $('thanksList').innerHTML=draft.thanks.map((t,i)=>'<li><span'+edAttr('thanks',i)+'>'+esc(t.text)+'</span>'+delBtn('thanks',i)+'</li>').join('');
   $('intChips').innerHTML=draft.interests.map((x,i)=>'<span class="ichip">'+esc(x)+'<button type="button" class="x" data-del="interests" data-i="'+i+'" aria-label="Remove '+esc(x)+'">\u00d7</button></span>').join('');
   $('intChips').hidden=!draft.interests.length;
+  autosaveFriend();
 }
 function addTo(k){
   if(k==='days'){
@@ -2038,6 +2120,8 @@ function addTo(k){
   }
   renderDraft();
 }
+$('sheet').addEventListener('input',()=>{clearTimeout(fSaveT);fSaveT=setTimeout(autosaveFriend,500)});
+$('sheet').addEventListener('change',()=>{clearTimeout(fSaveT);autosaveFriend()});
 function editDraftItem(span){
   const [k,i]=span.dataset.ed.split('|'),it=draft[k][Number(i)];if(!it)return;
   const o={text:it.text,onDone:renderDraft};
@@ -2052,7 +2136,7 @@ $('sheet').addEventListener('click',e=>{
   const ed=e.target.closest('[data-ed]');if(ed&&$('sheet').contains(ed)&&!e.target.closest('button')){editDraftItem(ed);return}
   const a=e.target.closest('[data-add]'),dl_=e.target.closest('[data-del]'),pl=e.target.closest('[data-plan]'),dn=e.target.closest('[data-done]');
   if(a)addTo(a.dataset.add);
-  else if(dl_){draft[dl_.dataset.del].splice(Number(dl_.dataset.i),1);renderDraft()}
+  else if(dl_){autosaveFriend();const before=snapS(),ex=!!friendById(draft.id);draft[dl_.dataset.del].splice(Number(dl_.dataset.i),1);renderDraft();if(ex)toastUndo('Removed.',before)}
   else if(pl){const n=draft.notes[Number(pl.dataset.plan)];draft.ideas.push({id:uid(),text:toIdea(n.text),done:null});renderDraft();toast('Added to things to do together.')}
   else if(dn){const x=draft.ideas[Number(dn.dataset.done)];x.done=today();logCatch(draft,today());renderDraft();toast('Lovely! Saved as a memory.')}
 });
@@ -2069,10 +2153,10 @@ $('sheet').addEventListener('submit',e=>{
   collectDraft();
   const i=S.friends.findIndex(x=>x.id===draft.id);if(i>=0)S.friends[i]=draft;else S.friends.push(draft);
   const isNew=i<0,nm=first(draft.name),before=S.circles.length;persist();closeVeil('veil');draft=null;render();
-  geocodeAll();const made=S.circles.length-before;toast((isNew?nm+' added.':'Saved.')+(made>0?' New circle'+(made>1?'s':'')+' made for you.':''));
+  geocodeAll();const made=S.circles.length-before;if(isNew||made>0)toast((isNew?nm+' added.':'')+(made>0?' New circle'+(made>1?'s':'')+' made for you.':''));
 });
-$('caughtToday').onclick=()=>{logCatch(draft,today());renderDraft();toast('Noted. Save to keep it.')};
-$('reachToday').onclick=()=>{logReach(draft,today());renderDraft();toast('Noted. Save to keep it.')};
+$('caughtToday').onclick=()=>{logCatch(draft,today());renderDraft();toast(friendById(draft.id)?'Noted. Lovely!':'Noted.')};
+$('reachToday').onclick=()=>{logReach(draft,today());renderDraft();toast('Noted.')};
 function tierHint(){
   const t=TIERS.find(x=>x.k===$('fTier').value)||TIERS[2];
   const same=S.friends.filter(f=>f.id!==(draft&&draft.id)&&tierOf(f).k===t.k).length+1;
@@ -2085,20 +2169,19 @@ $('toughNote').addEventListener('input',e=>{if(draft.tough)draft.tough.note=e.ta
 $('caughtDate').addEventListener('change',e=>{const v=e.target.value;if(v&&v<=today()){logCatch(draft,v);renderDraft()}});
 $('msgBtn').onclick=()=>{collectDraft();openComposer('friend',draft)};
 $('delBtn').onclick=()=>{
-  if(!delArm){delArm=true;$('delBtn').textContent='Tap again to remove';return}
-  const nm=first(draft.name),id=editing;S.friends=S.friends.filter(x=>x.id!==id);
+  autosaveFriend();const before=snapS(),nm=first(draft.name),id=editing;S.friends=S.friends.filter(x=>x.id!==id);
   S.circles.forEach(c=>c.members=c.members.filter(m=>m!==id));
-  persist();closeVeil('veil');draft=null;render();toast(nm+' removed.');
+  persist();closeVeil('veil');draft=null;render();toastUndo(nm+' removed.',before);
 };
 
 /* ---------- circle sheet ---------- */
 let cdraft=null,cDelArm=false;
 function openCircle(id){
-  const c=id?S.circles.find(x=>x.id===id):null;cDelArm=false;
+  cLoading=true;const c=id?S.circles.find(x=>x.id===id):null;cDelArm=false;
   cdraft=c?JSON.parse(JSON.stringify(c)):{id:uid(),name:'',members:[],ideas:[],last:null};
   $('cTitle').textContent=c?c.name:'New circle';$('cName').value=cdraft.name;$('cIdeaIn').value='';
-  $('cActions').hidden=!c;$('cDelBtn').hidden=!c;$('cDelBtn').textContent=cdraft.auto?'Hide this circle':'Remove';
-  renderSched();renderCDraft();openVeil('cveil');if(!c&&!cdraft.name)setTimeout(()=>{if(!$('csheet').contains(document.activeElement))$('cName').focus()},50);
+  $('cActions').hidden=!c;$('cDelBtn').hidden=!c;$('cDelBtn').textContent=cdraft.auto?'Hide this circle':'Remove';$('cCancel').hidden=!!c;$('cSubmit').textContent=c?'Done':'Create circle';$('cSaved').textContent='';
+  renderSched();renderCDraft();openVeil('cveil');cLoading=false;if(!c&&!cdraft.name)setTimeout(()=>{if(!$('csheet').contains(document.activeElement))$('cName').focus()},50);
 }
 const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const EVERY=[[0,'Not regular'],[7,'Every week'],[14,'Every two weeks'],[28,'Every four weeks']];
@@ -2148,7 +2231,7 @@ $('cPeople').addEventListener('click',e=>{const b=e.target.closest('[data-cfrien
 $('csheet').addEventListener('click',e=>{
   const d=e.target.closest('[data-cdone]'),x=e.target.closest('[data-cdel]');
   if(d){cdraft.ideas[Number(d.dataset.cdone)].done=today();cdraft.last=today();renderCDraft();toast('Lovely! Saved as a memory.')}
-  else if(x){cdraft.ideas.splice(Number(x.dataset.cdel),1);renderCDraft()}
+  else if(x){autosaveCircle();const before=snapS(),ex=S.circles.some(c=>c.id===cdraft.id);cdraft.ideas.splice(Number(x.dataset.cdel),1);renderCDraft();autosaveCircle();if(ex)toastUndo('Removed.',before)}
 });
 function groupCaught(){
   const t=today();cdraft.last=t;
@@ -2156,16 +2239,19 @@ function groupCaught(){
 }
 $('cCaughtBtn').onclick=()=>{groupCaught();const c=S.circles.find(x=>x.id===cdraft.id);if(c)c.last=cdraft.last;persist();renderCDraft();toast('Lovely! Noted for everyone.')};
 $('cMsgBtn').onclick=()=>{cdraft.name=$('cName').value.trim()||cdraft.name;openComposer('circle',cdraft)};
+$('csheet').addEventListener('input',()=>{clearTimeout(cSaveT);cSaveT=setTimeout(autosaveCircle,500)});
+$('csheet').addEventListener('change',()=>{clearTimeout(cSaveT);autosaveCircle()});
+$('csheet').addEventListener('click',()=>setTimeout(autosaveCircle,0));
 $('csheet').addEventListener('submit',e=>{
   e.preventDefault();const name=$('cName').value.trim();if(!name){$('cName').focus();return}
   if($('cIdeaIn').value.trim())cIdeaAdd();
   cdraft.name=name;delete cdraft.pick;const i=S.circles.findIndex(x=>x.id===cdraft.id);if(i>=0)S.circles[i]=cdraft;else S.circles.push(cdraft);
-  persist();closeVeil('cveil');render();toast(i<0?name+' created.':'Saved.');
+  persist();closeVeil('cveil');render();if(i<0)toast(name+' created.');
 });
 $('cDelBtn').onclick=()=>{
-  if(!cDelArm){cDelArm=true;$('cDelBtn').textContent='Tap again to remove';return}
+  autosaveCircle();const before=snapS();
   if(cdraft.auto)S.meta.hiddenAuto=(S.meta.hiddenAuto||[]).concat(cdraft.id);
-  S.circles=S.circles.filter(x=>x.id!==cdraft.id);persist();closeVeil('cveil');render();toast(cdraft.auto?'Circle hidden.':'Circle removed.');
+  S.circles=S.circles.filter(x=>x.id!==cdraft.id);persist();closeVeil('cveil');render();toastUndo(cdraft.auto?'Circle hidden.':'Circle removed.',before);
 };
 
 /* ---------- catch-up ideas from interests ---------- */
@@ -2449,7 +2535,7 @@ document.addEventListener('click',e=>{
   else if(a==='newPlan'){if(!S.friends.length){toast('Add a friend first.');openSheet();return}const x=focusNow();openLog('plan',x&&x.f&&!x.fo.skip&&!planFor(x.f.id,x.P.end)?[x.f.id]:[])}
   else if(a==='planOpen'){openPlan(b.dataset.pid)}
   else if(a==='planYes'){const pl=(S.plans||[]).find(x=>x.id===b.dataset.pid);if(pl)openLog('catch',pl.ids.filter(id=>friendById(id)),pl.date,{planId:pl.id,what:pl.what})}
-  else if(a==='planNo'){S.plans=S.plans.filter(x=>x.id!==b.dataset.pid);persist();render();toast('No worries. Plans change.')}
+  else if(a==='planNo'){const before=snapS();S.plans=S.plans.filter(x=>x.id!==b.dataset.pid);persist();render();toastUndo('No worries. Plans change.',before)}
   else if(a==='xmas'){renderXmas();openVeil('xveil')}
   else if(a==='year'){if(!$('sveil').hidden)closeVeil('sveil');renderYear();openVeil('yveil')}
   else if(a==='yearHide'){S.meta.yearSeen=yYear()+'x';persist();renderYearCard()}
@@ -2546,7 +2632,7 @@ $('lDate').addEventListener('change',e=>{const v=e.target.value,pl=logCtx.type==
 $('lWhatIdeas').addEventListener('click',e=>{const b=e.target.closest('[data-lidea]');if(b){$('lWhat').value=b.dataset.lidea;renderWhatIdeas()}});
 $('lWhat').addEventListener('input',()=>renderWhatIdeas());
 $('lItems').addEventListener('click',e=>{const s=e.target.closest('[data-led]');if(!s||e.target.closest('button'))return;const it=logCtx&&logCtx.items[Number(s.dataset.led)];if(!it)return;inlineEdit(s,{text:it.text,date:it.kind==='day'?it.date:undefined,yearly:it.kind==='day'?!!it.yearly:undefined,needDate:it.kind==='day',onSave:(t,d,y)=>{it.text=t;if(it.kind==='day'){it.date=d;it.yearly=y}},onDone:renderLog})});
-$('lDel').onclick=()=>{const c=logCtx;if(!c||!c.planId)return;S.plans=S.plans.filter(x=>x.id!==c.planId);persist();closeVeil('lveil');logCtx=null;render();refreshFriendTl();toast('Plan removed.')};
+$('lDel').onclick=()=>{const c=logCtx;if(!c||!c.planId)return;const before=snapS();S.plans=S.plans.filter(x=>x.id!==c.planId);persist();closeVeil('lveil');logCtx=null;render();refreshFriendTl();toastUndo('Plan removed.',before)};
 $('lAdd').onclick=logAddItem;
 $('lText').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();logAddItem()}});
 $('lSave').onclick=()=>{
@@ -2642,7 +2728,7 @@ syncAuto();
 render();
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='26';
+const APP_VERSION='27';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
