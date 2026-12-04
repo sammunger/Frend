@@ -97,6 +97,13 @@ section{margin-top:28px}
 .empty{padding:14px 0 6px}
 .empty h3{font-size:34px;margin-bottom:8px}
 .empty p{color:#bfd6d6;max-width:26em}
+.brief{margin:-6px 0 16px}
+.brief summary{cursor:pointer;font-weight:800;color:var(--sun);min-height:40px;display:flex;align-items:center;list-style:none}
+.brief summary::-webkit-details-marker{display:none}
+.brief summary::after{content:"\25BE";margin-inline-start:6px;font-size:13px}
+.brief ul{margin:4px 0 0;padding:12px 16px 12px 30px;background:rgba(255,255,255,.1);border-radius:18px}
+.brief li{margin-bottom:6px}
+.brief li b{color:#f3efe9}
 .think .ftip{margin:0 0 18px;padding:12px 16px;background:rgba(255,255,255,.12);border-radius:18px;max-width:30em}
 .think.calm{padding-bottom:84px}
 .ci{background:var(--card);border-radius:30px;padding:20px}
@@ -363,7 +370,7 @@ textarea.in-t{min-height:80px;resize:vertical}
   <form id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle" autocomplete="off">
     <h2 id="sTitle">Add a friend</h2>
     <div id="caughtBox" class="caught">
-      <p id="caughtText"></p>
+      <p id="caughtText"></p><p id="sideNote" class="muted" style="font-size:15px" hidden></p>
       <div class="row fill"><button type="button" class="btn pri" id="caughtToday">We caught up</button><button type="button" class="btn" id="reachToday">Checked in</button><button type="button" class="btn" id="msgBtn">Write a message</button></div>
       <label class="another">Caught up another day?<input type="date" id="caughtDate" class="in-t"></label>
     </div>
@@ -382,6 +389,11 @@ textarea.in-t{min-height:80px;resize:vertical}
     <datalist id="metList"></datalist>
     <label class="f"><span>How close are you?</span><select id="fTier" class="in-t"></select>
       <small id="tierHint"></small></label>
+    <div class="f"><span>Going through a tough time?</span>
+      <label class="check"><input type="checkbox" id="fTough"> Check in more often for a while</label>
+      <div id="toughBox" hidden><div id="toughLen" class="chips" role="group" aria-label="For how long" style="margin:4px 0 8px"></div>
+      <input id="toughNote" class="in-t" maxlength="120" placeholder="What is happening (just for you)" aria-label="What is happening"></div>
+      <small>For a few weeks Frend brings them up more often, with gentler prompts. It switches off by itself.</small></div>
 
     <h3>Things to remember</h3><small>What's happening in their life, so you can ask about it. Tap "Plan it" to turn something into an idea for you two.</small>
     <ul id="noteList" class="notes"></ul>
@@ -568,7 +580,10 @@ const TIERS=[
  {k:'wider',label:'Wider circle',check:120,catch:365,size:150,boost:0.7,checkTxt:'every few months',catchTxt:'about once a year',desc:'People you would like to keep in your life.'}
 ];
 const tierOf=f=>TIERS.find(t=>t.k===f.tier)||TIERS[2];
-const contactOf=f=>[f.last,f.lastReach].filter(Boolean).sort().pop()||null;
+const contactOf=f=>[f.last,f.lastReach,f.lastTheirs].filter(Boolean).sort().pop()||null;
+const contactAfter=(f,d)=>[f.last,f.lastReach,f.lastTheirs].some(x=>x&&x>d);
+const addDays=(d,n)=>{const t=parse(d);return ymd(new Date(t.getFullYear(),t.getMonth(),t.getDate()+n))};
+const toughOn=f=>!!(f.tough&&f.tough.until>=today());
 function settings(){return Object.assign({focus:'week',weekStart:1,checkin:'daily'},S.meta.settings||{})}
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const SPARKS=[
@@ -699,7 +714,7 @@ function nextDay(d){
 let S={friends:[],circles:[],meta:{},updated:0};
 function norm(s){
   s=Object.assign({friends:[],circles:[],meta:{},updated:0},s);
-  s.friends=(s.friends||[]).map(f=>Object.assign({interests:[],notes:[],ideas:[],days:[],thanks:[],history:[],gift:'',met:'',place:'',geo:null,birthday:'',rhythm:0,last:null,lastReach:null,reaches:[]},f)).map(f=>{if(!f.tier){const r=f.rhythm||0;f.tier=r>0&&r<=7?'inner':r>0&&r<=30?'close':r>90?'wider':'good'}return f});
+  s.friends=(s.friends||[]).map(f=>Object.assign({interests:[],notes:[],ideas:[],days:[],thanks:[],history:[],gift:'',met:'',place:'',geo:null,birthday:'',rhythm:0,last:null,lastReach:null,reaches:[],lastTheirs:null,theirs:[],news:[],tough:null},f)).map(f=>{if(!f.tier){const r=f.rhythm||0;f.tier=r>0&&r<=7?'inner':r>0&&r<=30?'close':r>90?'wider':'good'}return f});
   s.circles=(s.circles||[]).map(c=>Object.assign({members:[],ideas:[],last:null,sched:null,sessions:{}},c));
   const cut=ymd(new Date(Date.now()-60*864e5));
   s.trips=(s.trips||[]).filter(t=>t.end>=cut).map(t=>Object.assign({told:[]},t));
@@ -763,10 +778,33 @@ function show(v){
 function weight(f){
   const c=contactOf(f),since=c?daysBetween(c,today()):null;
   if(since===0)return 0.01;
-  const r=since==null?1:since/tierOf(f).check;
+  const iv=toughOn(f)?Math.min(tierOf(f).check,4):tierOf(f).check;
+  const r=since==null?1:since/iv;
   return 0.15+Math.pow(Math.min(r,4),1.5);
 }
+/* "How did it go?": a big day that passed 1 to 4 days ago, with no contact since. */
+function followUp(f){
+  let best=null;
+  for(const d of f.days){
+    let occ=d.date;
+    if(d.yearly){occ=today().slice(0,4)+d.date.slice(4);if(occ>today())occ=String(Number(today().slice(0,4))-1)+d.date.slice(4)}
+    const n=daysBetween(occ,today());
+    if(n>=1&&n<=4&&!contactAfter(f,occ)&&(!best||n<best.n))best={d,n,occ};
+  }
+  return best;
+}
+/* Good news: celebrate it a day or so later, then ask how it is going about ten days on. */
+function newsFollow(f){
+  for(const it of (f.news||[]).slice().reverse()){
+    const n=daysBetween(it.date,today());
+    if(n>=1&&n<=4&&!contactAfter(f,it.date))return {it,stage:'celebrate'};
+    if(n>=10&&n<=17&&!contactAfter(f,addDays(it.date,9)))return {it,stage:'later'};
+  }
+  return null;
+}
 function urgent(f){
+  if(followUp(f))return true;
+  const nf=newsFollow(f);if(nf&&nf.stage==='celebrate')return true;
   const b=nextBday(f.birthday);
   return (b&&b.days<=1)||f.days.some(d=>{const n=nextDay(d);return n&&n.days<=2})||S.trips.some(t=>tripPhase(t)==='active'&&friendsIn(t.place,t.geo).includes(f));
 }
@@ -794,7 +832,14 @@ function advanceDay(skipCaught){
   }
   persist();
 }
+const SPARKS_TOUGH=['No need to fix anything. Just let them know you are there.','Ask how they are really going, and make it easy to say \u201cnot great\u201d.','Send a message with no pressure to reply.','Let them know you are thinking of them today.','Offer one specific bit of help, rather than \u201clet me know if you need anything\u201d.','Remember the hard dates. A message on a tough day means a lot.'];
 function sparkFor(f){
+  const fu=followUp(f);
+  if(fu)return {text:fu.d.text+' was '+(fu.n===1?'yesterday':fu.n+NB+'days ago')+'. Ask how it went.',occ:'hi',starter:'Hey {n}! How did it all go'+(fu.n===1?' yesterday':'')+'? I\u2019ve been thinking of you.'};
+  const nf=newsFollow(f);
+  if(nf)return nf.stage==='celebrate'?{text:'Good news: \u201c'+nf.it.text+'\u201d Celebrate it properly, and ask how it feels.',occ:'hi',starter:'Hey {n}! Still so happy about your news. How does it feel?'}
+    :{text:'Their news a little while ago: \u201c'+nf.it.text+'\u201d Ask how it is all going now.',occ:'hi',starter:'Hey {n}! How\u2019s everything going since your big news?'};
+  if(toughOn(f)&&!f.days.some(d=>{const n=nextDay(d);return n&&n.days<=3})){const s=SPARKS_TOUGH[hash(f.id+today())%SPARKS_TOUGH.length];return {text:s,occ:'hi',starter:'Hey {n}, just thinking of you. No need to reply, I just wanted you to know I\u2019m here.'}}
   const big=f.days.map(d=>({d,n:nextDay(d)})).filter(x=>x.n&&x.n.days<=3).sort((a,b)=>a.n.days-b.n.days)[0];
   if(big)return {text:big.d.text+' is '+inDays(big.n.days)+'. A quick good-luck message would mean a lot.',occ:'bigday',ref:big.d.id};
   const b=nextBday(f.birthday);
@@ -910,7 +955,7 @@ function renderThink(){
   const tip=pv?(pv.phase==='here'?'You\u2019re in '+pv.place+' right now. Perfect timing to catch up in person.':pv.phase==='active'?'You\u2019re in '+pv.place+(pv.end>today()?' until '+fd(pv.end):' today')+'. Perfect timing to catch up in person.':'You\u2019ll be in '+pv.place+(pv.start===pv.end?' on '+fd(pv.start):' from '+fd(pv.start)+' to '+fd(pv.end))+'. Perfect timing to catch up in person.')
     :ai.away?n+' lives in '+(f.place||'another city').trim()+', so a video call is a great way to catch up.'
     :'Make time before '+endDay+'. A coffee, a walk or a meal is plenty.';
-  box.innerHTML=RIDGE+'<p class="k lbl">'+esc(lbl)+'</p><h3>'+esc(f.name)+'</h3><p class="since">'+esc(since)+'</p><p class="ftip">'+esc(tip)+'</p>'+
+  box.innerHTML=RIDGE+'<p class="k lbl">'+esc(lbl)+'</p><h3>'+esc(f.name)+'</h3><p class="since">'+esc(since)+'</p><p class="ftip">'+esc(tip)+'</p>'+briefFor(f)+
     '<div class="row fill"><button class="btn pri" data-act="caught" data-id="'+esc(f.id)+'">We caught up</button></div><div class="row fill" style="margin-top:8px"><button class="btn" data-act="plan" data-id="'+esc(f.id)+'">Plan it</button><button class="btn" data-act="ideas" data-id="'+esc(f.id)+'">Catch-up ideas</button></div>'+
     '<div class="row sec">'+(fo.order.length>1?'<button class="btn quiet" data-act="fnext">Someone else</button>':'')+'<button class="btn quiet" data-act="open" data-id="'+esc(f.id)+'">Details</button><button class="btn quiet" data-act="fskip" aria-label="Skip this '+P.unit+'">Skip</button></div>';
 }
@@ -1009,6 +1054,20 @@ function renderSuggest(){
   sec.hidden=false;
 }
 
+/* A quick refresher before a catch-up: the little things worth remembering. */
+function briefFor(f){
+  const li=[],add=(k,v)=>li.push('<li><b>'+esc(k)+':</b> '+esc(v)+'</li>');
+  if(toughOn(f))add('Go gently',f.tough.note?f.tough.note:'going through a tough time');
+  const news=(f.news||[]).filter(x=>daysBetween(x.date,today())<=90).slice(-2).reverse();news.forEach(x=>add('Good news',x.text));
+  f.notes.slice(-3).reverse().forEach(x=>add('You noted',x.text));
+  f.days.map(d=>({d,n:nextDay(d)})).filter(x=>x.n&&x.n.days<=60).sort((a,b)=>a.n.days-b.n.days).slice(0,2).forEach(x=>add('Coming up',x.d.text+', '+fmtDay(x.n.date)));
+  const fu=followUp(f);if(fu)add('Ask about',fu.d.text);
+  if(f.interests.length)add('Loves',f.interests.join(', '));
+  const open=f.ideas.filter(i=>!i.done).slice(0,2);if(open.length)add('Ideas',open.map(i=>i.text).join('; '));
+  if(f.thanks.length)add('You appreciate',f.thanks[f.thanks.length-1].text);
+  return '<details class="brief"><summary>Before you catch up</summary><ul>'+(li.length?li.join(''):'<li>Nothing noted yet. Ask what is new, then note it with the + button afterwards.</li>')+'</ul></details>';
+}
+
 /* ---------- today's check-in ---------- */
 function isCheckinDay(){const s=settings(),dow=parse(today()).getDay();return s.checkin==='daily'||(s.checkin==='weekdays'&&dow>=1&&dow<=5)||(s.checkin==='mwf'&&[1,3,5].includes(dow))}
 function ciList(){const d=dayOrder(),fid=focusIdActive(),busy=new Set(dueRegulars().flatMap(x=>x.mode==='ask'?x.ms:x.left));let list=d.order.filter(id=>id!==fid&&!busy.has(id));if(!list.length)list=d.order;return {d,list}}
@@ -1034,7 +1093,7 @@ function renderCheckin(){
   const c=contactOf(f),since=c?'Last in touch '+ago(c)+'.':'No check-ins noted yet.';
   const sp=sparkFor(f);currentSpark={id:f.id,...sp};
   const {list}=ciList();
-  box.innerHTML='<p class="k lbl">Today’s check-in'+(f.met?' · '+esc(f.met):'')+'</p><h3>'+esc(f.name)+'</h3><p class="since">'+esc(since)+'</p><p class="spark">'+esc(sp.text)+'</p>'+
+  box.innerHTML='<p class="k lbl">Today’s check-in'+(toughOn(f)?' · go gently':f.met?' · '+esc(f.met):'')+'</p><h3>'+esc(f.name)+'</h3><p class="since">'+esc(since)+'</p><p class="spark">'+esc(sp.text)+'</p>'+
     '<div class="row fill"><button class="btn pri" data-act="say" data-id="'+esc(f.id)+'">Write a message</button><button class="btn" data-act="reached" data-id="'+esc(f.id)+'">Checked in</button></div>'+
     '<div class="row sec">'+(list.length>1?'<button class="btn quiet" data-act="next">Someone else</button>':'')+'<button class="btn quiet" data-act="open" data-id="'+esc(f.id)+'">Details</button><button class="btn quiet" data-act="snooze">Not today</button></div>';
 }
@@ -1312,8 +1371,8 @@ function renderFriends(){
   const list=S.friends.filter(f=>!q||f.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
   $('count').textContent=S.friends.length?S.friends.length+NB+(S.friends.length===1?'friend':'friends'):'';
   $('flist').innerHTML=list.length?list.map(f=>{
-    const lc=contactOf(f),sub=[f.place,lc?(lc===f.last?'Caught up ':'Checked in ')+ago(lc):(f.met||'No contact noted yet')].filter(Boolean).join(' \u00b7 ');
-    return '<li><button class="item" data-act="open" data-id="'+esc(f.id)+'">'+avatar(f)+'<span class="t"><span class="n">'+esc(f.name)+'</span><span class="s">'+esc(sub)+'</span></span></button></li>'}).join('')
+    const lc=contactOf(f),sub=[f.place,lc?(lc===f.last?'Caught up ':lc===f.lastTheirs?'They reached out ':'Checked in ')+ago(lc):(f.met||'No contact noted yet')].filter(Boolean).join(' \u00b7 ');
+    return '<li><button class="item" data-act="open" data-id="'+esc(f.id)+'">'+avatar(f)+'<span class="t"><span class="n">'+esc(f.name)+(toughOn(f)?'<span class="tag" style="background:#c9b8e8;color:#2a1d4a">Go gently</span>':'')+'</span><span class="s">'+esc(sub)+'</span></span></button></li>'}).join('')
     :'<li class="muted" style="padding:14px 2px">'+(S.friends.length?'No one by that name.':'No friends added yet. Tap + to add someone.')+'</li>';
   const cs=S.circles.slice().sort((a,b)=>(!!a.auto-!!b.auto)||a.name.localeCompare(b.name));
   $('clist').innerHTML=cs.length?cs.map(c=>{
@@ -1340,6 +1399,10 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');i
 ['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil'].forEach(v=>$(v).addEventListener('click',e=>{if(e.target===$(v))closeVeil(v)}));
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const v=['mveil','iveil','dveil','aveil','sveil','lveil','qveil','cveil','veil'].find(v=>!$(v).hidden);if(v)closeVeil(v)});
 
+function logTheirs(f,date){
+  if(!f.lastTheirs||date>f.lastTheirs)f.lastTheirs=date;
+  f.theirs=[...new Set((f.theirs||[]).concat(date))].sort().slice(-60);
+}
 function logReach(f,date){
   if(!f.lastReach||date>f.lastReach)f.lastReach=date;
   f.reaches=[...new Set((f.reaches||[]).concat(date))].sort().slice(-60);
@@ -1380,7 +1443,12 @@ function openSheet(id){
 }
 const delBtn=(k,i)=>'<button type="button" class="x" data-del="'+k+'" data-i="'+i+'" aria-label="Remove">×</button>';
 function renderDraft(){
-  $('caughtText').textContent=(draft.last?'Last caught up '+ago(draft.last):'No catch-ups noted yet')+(draft.lastReach?' \u00b7 last checked in '+ago(draft.lastReach):'')+'.';
+  $('caughtText').textContent=(draft.last?'Last caught up '+ago(draft.last):'No catch-ups noted yet')+(draft.lastReach?' \u00b7 last checked in '+ago(draft.lastReach):'')+(draft.lastTheirs?' \u00b7 they reached out '+ago(draft.lastTheirs):'')+'.';
+  const cut90=addDays(today(),-90),mine=(draft.reaches||[]).filter(d=>d>=cut90).length,theirs=(draft.theirs||[]).filter(d=>d>=cut90).length;
+  $('sideNote').hidden=!(S.meta.usesTheirs&&mine>=4&&theirs===0);
+  $('sideNote').textContent='Lately it has mostly been you reaching out. That is okay, life gets busy. Just something to notice.';
+  $('fTough').checked=toughOn(draft);$('toughBox').hidden=!toughOn(draft);
+  if(toughOn(draft)){const wk=Math.round(daysBetween(draft.tough.since,draft.tough.until)/7);$('toughLen').innerHTML=[2,4,8].map(w=>'<button type="button" class="chip" data-tw="'+w+'" aria-pressed="'+(w===wk)+'">'+w+NB+'weeks</button>').join('')+'<span class="muted" style="align-self:center;font-size:14px">until '+esc(fmtDay(parse(draft.tough.until)))+'</span>';if(document.activeElement!==$('toughNote'))$('toughNote').value=draft.tough.note||''}
   $('noteList').innerHTML=draft.notes.map((n,i)=>'<li><span>'+esc(n.text)+'<em>'+esc(fmtDate(n.date))+'</em></span><button type="button" class="btn sm" data-plan="'+i+'">Plan it</button>'+delBtn('notes',i)+'</li>').join('');
   const open=draft.ideas.map((x,i)=>({x,i})).filter(o=>!o.x.done),done=draft.ideas.map((x,i)=>({x,i})).filter(o=>o.x.done).slice(-5).reverse();
   $('ideaList').innerHTML=open.map(({x,i})=>'<li><span>'+esc(x.text)+'</span><button type="button" class="btn sm" data-done="'+i+'">Did it</button>'+delBtn('ideas',i)+'</li>').join('');
@@ -1433,6 +1501,9 @@ function tierHint(){
   $('tierHint').textContent=t.desc+' Frend suggests checking in '+t.checkTxt+' and catching up '+t.catchTxt+'.'+(t.k==='inner'||t.k==='close'?' Most people have about '+(t.k==='inner'?'five':'ten')+' people here'+(same>1?'; this would make '+same:'')+'.':'');
 }
 $('fTier').addEventListener('change',tierHint);
+$('fTough').addEventListener('change',e=>{draft.tough=e.target.checked?{since:today(),until:addDays(today(),28),note:$('toughNote').value.trim()}:null;renderDraft()});
+$('toughLen').addEventListener('click',e=>{const b=e.target.closest('[data-tw]');if(!b||!draft.tough)return;draft.tough.until=addDays(draft.tough.since,7*Number(b.dataset.tw));renderDraft()});
+$('toughNote').addEventListener('input',e=>{if(draft.tough)draft.tough.note=e.target.value.trim()});
 $('caughtDate').addEventListener('change',e=>{const v=e.target.value;if(v&&v<=today()){logCatch(draft,v);renderDraft()}});
 $('msgBtn').onclick=()=>{collectDraft();openComposer('friend',draft)};
 $('delBtn').onclick=()=>{
@@ -1771,7 +1842,7 @@ document.addEventListener('click',e=>{
   if(a==='add')openSheet();
   else if(a==='open')openSheet(b.dataset.id);
   else if(a==='caught')openLog('catch',[b.dataset.id]);
-  else if(a==='say'){const f=friendById(b.dataset.id);if(f){const sp=currentSpark&&currentSpark.id===f.id?currentSpark:{};openComposer('friend',f,sp.occ,sp.ref)}}
+  else if(a==='say'){const f=friendById(b.dataset.id);if(f){const sp=currentSpark&&currentSpark.id===f.id?currentSpark:{};openComposer('friend',f,sp.occ,sp.ref,sp.starter)}}
   else if(a==='next'){advanceCheckin(false);renderCheckin()}
   else if(a==='snooze'){S.meta.snooze=today();persist();renderCheckin()}
   else if(a==='unsnooze'){S.meta.snooze='';persist();renderCheckin()}
@@ -1808,7 +1879,7 @@ $('qveil').addEventListener('click',e=>{
 });
 
 /* ---------- log a catch-up or check-in, with anything new ---------- */
-const LKINDS=[['note','Something to remember','Started a new job'],['day','A big day','Moving house'],['interest','New interest','Bouldering'],['idea','Idea for next time','Try the new ramen place'],['thanks','Something I appreciated','You always make time for me.']];
+const LKINDS=[['note','Something to remember','Started a new job'],['news','Good news','Got the job'],['tough','A tough time','Lost a grandparent'],['day','A big day','Moving house'],['interest','New interest','Bouldering'],['idea','Idea for next time','Try the new ramen place'],['thanks','Something I appreciated','You always make time for me.']];
 let logCtx=null;
 function openLog(type,ids,date){
   logCtx={type,ids:ids.slice(),date:date||today(),items:[],kind:'note',forId:ids[0]||null};
@@ -1832,8 +1903,8 @@ function renderLogWho(){
 }
 function renderLog(){
   const c=logCtx;
-  $('lTitle').textContent=c.type==='catch'?'Log a catch-up':'Log a check-in';
-  $('lType').innerHTML=[['catch','Catch-up'],['reach','Check-in']].map(([k,l])=>'<button type="button" class="chip" data-ltype="'+k+'" aria-pressed="'+(c.type===k)+'">'+l+'</button>').join('');
+  $('lTitle').textContent=c.type==='catch'?'Log a catch-up':c.type==='them'?'They reached out':'Log a check-in';
+  $('lType').innerHTML=[['catch','Catch-up'],['reach','Check-in'],['them','They reached out']].map(([k,l])=>'<button type="button" class="chip" data-ltype="'+k+'" aria-pressed="'+(c.type===k)+'">'+l+'</button>').join('');
   const y=ymd(new Date(Date.now()-864e5));
   $('lWhen').innerHTML=[[today(),'Today'],[y,'Yesterday']].map(([d,l])=>'<button type="button" class="chip" data-lwhen="'+d+'" aria-pressed="'+(c.date===d)+'">'+l+'</button>').join('');
   $('lDate').value=c.date;
@@ -1841,7 +1912,7 @@ function renderLog(){
   const kd=LKINDS.find(x=>x[0]===c.kind);$('lText').placeholder=kd[2];$('lDayRow').hidden=c.kind!=='day';
   $('lItems').innerHTML=c.items.map((it,i)=>{const f=friendById(it.fid),kl=LKINDS.find(x=>x[0]===it.kind)[1];
     return '<li><span>'+esc(it.text)+'<em>'+esc((c.ids.length>1&&f?first(f.name)+' · ':'')+kl+(it.kind==='day'?' · '+fmtDay(parse(it.date))+(it.yearly?', every year':''):''))+'</em></span><button type="button" class="x" data-lrm="'+i+'" aria-label="Remove">×</button></li>'}).join('');
-  $('lSave').textContent=c.type==='catch'?'Save catch-up':'Save check-in';
+  $('lSave').textContent=c.type==='catch'?'Save catch-up':c.type==='them'?'Save':'Save check-in';
   renderLogWho();
 }
 function logAddItem(){
@@ -1867,10 +1938,10 @@ $('lAdd').onclick=logAddItem;
 $('lText').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();logAddItem()}});
 $('lSave').onclick=()=>{
   const c=logCtx;if(!c)return;
-  if(!c.ids.length){toast(c.type==='catch'?'Pick who you caught up with.':'Pick who you checked in with.');return}
+  if(!c.ids.length){toast(c.type==='catch'?'Pick who you caught up with.':c.type==='them'?'Pick who reached out.':'Pick who you checked in with.');return}
   if(!logAddItem())return;
   const ciNow=isCheckinDay()?ciCurrent():null;
-  for(const id of c.ids){const f=friendById(id);if(!f)continue;if(c.type==='catch')logCatch(f,c.date);else logReach(f,c.date)}
+  for(const id of c.ids){const f=friendById(id);if(!f)continue;if(c.type==='catch')logCatch(f,c.date);else if(c.type==='them'){logTheirs(f,c.date);S.meta.usesTheirs=true}else logReach(f,c.date)}
   for(const it of c.items){
     const f=friendById(it.fid);if(!f)continue;
     if(it.kind==='note')f.notes.push({id:uid(),text:it.text,date:today()});
@@ -1878,12 +1949,14 @@ $('lSave').onclick=()=>{
     else if(it.kind==='interest')addInterests(f,it.text);
     else if(it.kind==='idea')f.ideas.push({id:uid(),text:it.text,done:null});
     else if(it.kind==='thanks')f.thanks.push({id:uid(),text:it.text,date:today()});
+    else if(it.kind==='news')(f.news=f.news||[]).push({id:uid(),text:it.text,date:c.date});
+    else if(it.kind==='tough')f.tough={since:today(),until:addDays(today(),28),note:it.text};
   }
   if(c.date===today()&&ciNow&&c.ids.includes(ciNow.id)){S.meta.ciDone=today();S.meta.ciWho=ciNow.id}
   const names=c.ids.map(id=>first((friendById(id)||{}).name||'')).filter(Boolean);
   const who=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
   persist();closeVeil('lveil');logCtx=null;render();
-  toast((c.type==='catch'?'Lovely! Caught up with ':'Nice one. Checked in with ')+who+'.'+(c.items.length?' Saved what you learned.':''));
+  toast((c.type==='catch'?'Lovely! Caught up with '+who+'.':c.type==='them'?'Lovely that '+who+' reached out.':'Nice one. Checked in with '+who+'.')+(c.items.length?' Saved what you learned.':''));
 };
 $('q').addEventListener('input',renderFriends);
 $('reflectDone').onclick=()=>{S.meta.reflected=today();persist();renderReflect()};
@@ -1951,7 +2024,7 @@ syncAuto();
 render();
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='15';
+const APP_VERSION='16';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
