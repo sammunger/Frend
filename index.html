@@ -864,29 +864,53 @@ let ref=null,writing=false,queued=false,timer=null,syncMsg='Saved on this device
 const gkey=s=>(s||'').trim().toLowerCase().replace(/\s+/g,' ');
 const slug=s=>gkey(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'x';
 const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
+/* Auto circles: friends in the same town, and friends you know the same way who also live near each other
+   (church in Brisbane and church in Adelaide are two different circles). */
+let AG=null,AGsig='';
 function autoGroups(){
-  const g={};
+  const sig=S.friends.map(f=>f.id+'\u0001'+(f.met||'')+'\u0001'+(f.place||'')).join('\u0002');
+  if(AG&&sig===AGsig)return AG;
+  const g={},geoOfF=f=>f.geo||gOf(f.place||'');
   for(const f of S.friends){
-    for(const [type,val] of [['place',f.place],['met',f.met]]){
-      const k=gkey(val);if(!k)continue;const id='auto-'+type+'-'+slug(k);
-      (g[id]=g[id]||{id,type,key:k,label:type==='place'?'Friends in '+cap1(val.trim()):cap1(val.trim()),members:[]}).members.push(f.id);
+    const k=gkey(f.place);if(!k)continue;const id='auto-place-'+slug(k);
+    (g[id]=g[id]||{id,type:'place',key:k,label:'Friends in '+cap1(f.place.trim()),members:[]}).members.push(f.id);
+  }
+  const byMet={};
+  for(const f of S.friends){const k=gkey(f.met);if(k)(byMet[k]=byMet[k]||[]).push(f)}
+  for(const [mk,fs] of Object.entries(byMet)){
+    const clusters=[];
+    fs.slice().sort((a,b)=>(gkey(a.place)||'￿').localeCompare(gkey(b.place)||'￿')||a.name.localeCompare(b.name)).forEach(f=>{
+      const pk=gkey(f.place),fg=geoOfF(f);
+      let c=clusters.find(c=>c.pk===pk||(fg&&c.geo&&distKm(fg,c.geo)<=60));
+      if(!c){c={pk,geo:fg,place:(f.place||'').trim(),ids:[]};clusters.push(c)}
+      c.ids.push(f.id);
+    });
+    const metLabel=cap1(fs[0].met.trim());
+    for(const c of clusters){
+      const id='auto-met-'+slug(mk)+(c.pk?'--'+slug(c.pk):'');
+      g[id]={id,type:'met',key:mk,place:c.pk,label:metLabel+(c.place?' · '+cap1(c.place):''),members:c.ids};
     }
   }
-  return g;
+  AG=g;AGsig=sig;return g;
 }
 function membersOf(c){
   if(!c.auto)return c.members;
-  return S.friends.filter(f=>gkey(c.auto.type==='place'?f.place:f.met)===c.auto.key).map(f=>f.id);
+  if(c.auto.type==='place')return S.friends.filter(f=>gkey(f.place)===c.auto.key).map(f=>f.id);
+  const x=autoGroups()[c.id];return x?x.members:[];
 }
+const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
 function syncAuto(){
-  const g=autoGroups(),hidden=S.meta.hiddenAuto||[];
+  // circles made before auto circles were split by town: keep any with history as your own circle, drop the rest
+  S.circles.forEach(c=>{if(c.auto&&c.auto.type==='met'&&c.auto.place===undefined){if(c.ideas.length||c.last||c.sched){c.members=S.friends.filter(f=>gkey(f.met)===c.auto.key).map(f=>f.id);delete c.auto}else c.dropMe=true}});
+  S.circles=S.circles.filter(c=>!c.dropMe);
+  const g=autoGroups(),hidden=S.meta.hiddenAuto||[],mine=S.circles.filter(c=>!c.auto);
   for(const id in g){
     const x=g[id];if(x.members.length<2||hidden.includes(id))continue;
-    if(S.circles.some(c=>!c.auto&&gkey(c.name)===gkey(x.label)))continue;
-    if(!S.circles.some(c=>c.id===id))S.circles.push({id,name:x.label,auto:{type:x.type,key:x.key},members:[],ideas:[],last:null});
+    if(mine.some(c=>gkey(c.name)===gkey(x.label)||sameSet(c.members,x.members)))continue;
+    if(!S.circles.some(c=>c.id===id))S.circles.push({id,name:x.label,auto:{type:x.type,key:x.key,place:x.place||''},members:[],ideas:[],last:null});
   }
-  const manual=new Set(S.circles.filter(c=>!c.auto).map(c=>gkey(c.name)));
-  S.circles=S.circles.filter(c=>!c.auto||((membersOf(c).length>=2&&!manual.has(gkey(c.name)))||c.ideas.length||c.last||c.sched));
+  const manual=new Set(mine.map(c=>gkey(c.name)));
+  S.circles=S.circles.filter(c=>{if(!c.auto)return true;if(c.ideas.length||c.last||c.sched)return true;const ms=membersOf(c);return ms.length>=2&&!manual.has(gkey(c.name))&&!mine.some(m=>sameSet(m.members,ms))&&!(c.auto.type==='place'&&S.circles.some(o=>o!==c&&o.auto&&o.auto.type==='met'&&sameSet(membersOf(o),ms)))});
 }
 function persist(){
   syncAuto();
@@ -2009,7 +2033,7 @@ function renderCDraft(){
   $('cAutoNote').hidden=!cdraft.auto;
   if(cdraft.auto){
     const ms=membersOf(cdraft).map(friendById).filter(Boolean);
-    $('cAutoNote').textContent=(cdraft.auto.type==='place'?'Everyone you\u2019ve noted as living in ':'Everyone you know through ')+cap1(cdraft.auto.key)+'. This updates by itself when you change a friend\u2019s details.';
+    $('cAutoNote').textContent=(cdraft.auto.type==='place'?'Everyone you\u2019ve noted as living in '+cap1(cdraft.auto.key):'Everyone you know through '+cap1(cdraft.auto.key)+(cdraft.auto.place?' in or near '+cap1(cdraft.auto.place):''))+'. This updates by itself when you change a friend\u2019s details.';
     $('cMembers').innerHTML=ms.map(f=>'<span class="check" style="font-weight:600">'+avatar(f)+' '+esc(f.name)+'</span>').join('');
     renderCIdeas();return;
   }
@@ -2517,7 +2541,7 @@ syncAuto();
 render();
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='22';
+const APP_VERSION='23';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
