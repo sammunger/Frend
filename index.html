@@ -293,13 +293,14 @@ section{margin-top:28px}
 <style>
 .tabs{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px max(18px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));z-index:5}
 .tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
-.tab{min-height:48px;border:0;border-radius:999px;background:none;font-weight:800;font-size:17px;color:var(--soft)}
+.tab{min-height:48px;border:0;border-radius:999px;background:none;font-weight:800;font-size:17px;color:var(--soft);display:flex;align-items:center;justify-content:center;gap:8px}
+.tab svg{width:22px;height:22px;flex:none}
 .tab[aria-current=page]{color:var(--ink);background:var(--card)}
 .add{width:54px;height:54px;border-radius:50%;border:0;background:var(--coral);color:var(--on-coral);font-size:30px;line-height:1;font-weight:600}
 </style>
 <nav class="tabs" aria-label="Sections"><div class="in">
-  <button class="tab" data-v="home" aria-current="page">Home</button>
-  <button class="tab" data-v="friends">Friends</button>
+  <button class="tab" data-v="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</button>
+  <button class="tab" data-v="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.5 14.6c2.3.2 4 1.7 4.5 4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Friends</button>
   <button class="add" id="addBtn" aria-label="Log a catch-up or check-in, or add a friend">+</button>
 </div></nav>
 
@@ -367,6 +368,8 @@ textarea.in-t{min-height:80px;resize:vertical}
 .qic{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center}
 .qic svg{width:24px;height:24px}
 .qopt.minor{min-height:56px;background:none;border:2px solid var(--line)}
+.qopt.minor .qic{width:38px;height:38px}
+.qopt.minor .qic svg{width:21px;height:21px}
 .pick{max-height:210px;overflow-y:auto;margin-bottom:6px;padding:2px}
 .pick .chip{margin:0}
 .lsec{background:var(--card);border-radius:22px;padding:14px;margin-top:8px}
@@ -391,6 +394,8 @@ textarea.in-t{min-height:80px;resize:vertical}
 .sgrp .f:last-child{margin-bottom:0}
 .setlinks{margin-top:12px}
 .setlinks .item{min-height:56px}
+.sic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center}
+.sic svg{width:21px;height:21px}
 .chev{flex:none;width:20px;height:20px;color:var(--soft)}
 .tl{list-style:none;margin:0;padding:0;position:relative}
 .tl::before{content:'';position:absolute;left:6px;top:14px;bottom:14px;width:2px;background:var(--line);border-radius:2px}
@@ -559,7 +564,7 @@ textarea.in-t{min-height:80px;resize:vertical}
     <button type="button" class="qopt" data-q="reach"><span class="qic" style="background:#ffc94a;color:#3a2a00"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span><b>Log a check-in</b><small>A message, call or voice note</small></span></button>
     <button type="button" class="qopt" data-q="plan"><span class="qic" style="background:#c9b8e8;color:#2a1d4a"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 3.5v4M16 3.5v4M4 10h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>Plan a catch-up</b><small>Pop a date in, so it shows in Coming up</small></span></button>
     <button type="button" class="qopt" data-q="friend"><span class="qic" style="background:#9fd3d1;color:#0e4a52"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 20c.9-3.6 3.4-5.5 6.5-5.5s5.6 1.9 6.5 5.5M19 7v6M16 10h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>Add a friend</b><small>Someone you would like to stay close to</small></span></button>
-    <button type="button" class="qopt minor" data-q="circle"><span><b style="font-size:16px">Start a circle</b><small>A group of friends to see together</small></span></button>
+    <button type="button" class="qopt minor" data-q="circle"><span class="qic" style="background:var(--card);color:var(--ink)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="4.5" r="2" fill="currentColor"/><circle cx="5.5" cy="15.8" r="2" fill="currentColor"/><circle cx="18.5" cy="15.8" r="2" fill="currentColor"/></svg></span><span><b style="font-size:16px">Start a circle</b><small>A group of friends to see together</small></span></button>
     <div class="foot" style="margin-top:6px"><span></span><button type="button" class="btn" data-close="qveil">Cancel</button></div>
   </div>
 </div>
@@ -652,9 +657,9 @@ textarea.in-t{min-height:80px;resize:vertical}
     </div>
     </div>
     <ul class="list setlinks">
-      <li><button type="button" class="item" data-act="data"><span class="t"><span class="n">Your data</span><span class="s">Backups, restore and privacy</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>
-      <li><button type="button" class="item" data-act="year"><span class="t"><span class="n">Year in friendships</span><span class="s">A look back at your year</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>
-      <li><button type="button" class="item" data-act="about"><span class="t"><span class="n">Why Frend?</span><span class="s">The heart behind it</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>
+      <li><button type="button" class="item" data-act="data"><span class="sic" style="background:#9fd3d1;color:#0e4a52"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 19 6v5.5c0 4.3-2.9 7.7-7 9-4.1-1.3-7-4.7-7-9V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="t"><span class="n">Your data</span><span class="s">Backups, restore and privacy</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>
+      <li><button type="button" class="item" data-act="year"><span class="sic" style="background:#ffc94a;color:#3a2a00"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 9.8l5-.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="t"><span class="n">Year in friendships</span><span class="s">A look back at your year</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>
+      <li><button type="button" class="item" data-act="about"><span class="sic" style="background:#ffb199;color:#5a1d0a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.6-7.5 10-7.5 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="t"><span class="n">Why Frend?</span><span class="s">The heart behind it</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>
     </ul>
     <div class="foot"><span></span><button type="button" class="btn pri" data-close="sveil">Done</button></div>
   </div>
@@ -2512,7 +2517,7 @@ syncAuto();
 render();
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='21';
+const APP_VERSION='22';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
