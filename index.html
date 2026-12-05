@@ -1525,23 +1525,28 @@ function renderRegulars(){
       '<div class="row sec"><button class="btn quiet" data-rnote="'+esc(k)+'">Add a note</button><button class="btn quiet" data-rskip="'+esc(k)+'">I didn’t go</button></div></div>';
   }).join('');
 }
-function regSave(k,there,thenNote){
-  const [cid,occ]=k.split('|'),c=S.circles.find(x=>x.id===cid);if(!c)return;
-  const ms=membersOf(c).filter(id=>friendById(id)),missed=ms.filter(id=>!there.includes(id));
+function regRecord(k,there){
+  const [cid,occ]=k.split('|'),c=S.circles.find(x=>x.id===cid);if(!c)return [];
+  const ms=membersOf(c).filter(id=>friendById(id));there=there.filter(id=>ms.includes(id));
+  const missed=ms.filter(id=>!there.includes(id));
   c.sessions=c.sessions||{};c.sessions[occ]={there,missed,followed:[]};
   const keys=Object.keys(c.sessions).sort();while(keys.length>12)delete c.sessions[keys.shift()];
-  there.forEach(id=>logCatch(friendById(id),occ));if(there.length&&(!c.last||occ>c.last))c.last=occ;
-  delete regPick[k];persist();render();
+  if(there.length&&(!c.last||occ>c.last))c.last=occ;
+  delete regPick[k];return missed;
+}
+function regSave(k,there,thenNote){
+  const [cid,occ]=k.split('|'),c=S.circles.find(x=>x.id===cid);if(!c)return;
+  const missed=regRecord(k,there);
+  there.forEach(id=>logCatch(friendById(id),occ));persist();render();
   const names=there.map(id=>first(friendById(id).name));
-  if(thenNote&&there.length)openLog('catch',there,occ);
-  else toast(there.length?(names.length===1?'Saved. Good to see '+names[0]+'.':'Saved for '+names.length+NB+'friends.')+(missed.length?' Check in with anyone who missed it.':''):'Saved. Check in with anyone who missed it.');
+  toast(there.length?(names.length===1?'Saved. Good to see '+names[0]+'.':'Saved for '+names.length+NB+'friends.')+(missed.length?' Check in with anyone who missed it.':''):'Saved. Check in with anyone who missed it.');
 }
 $('regs').addEventListener('click',e=>{
   const g=s=>e.target.closest('['+s+']');let b;
   if(b=g('data-rtoggle')){const [cid,occ,id]=b.dataset.rtoggle.split('|'),k=cid+'|'+occ,p=regPick[k]||[];regPick[k]=p.includes(id)?p.filter(x=>x!==id):p.concat(id);renderRegulars()}
   else if(b=g('data-rsave'))regSave(b.dataset.rsave,(regPick[b.dataset.rsave]||[]).slice(),false);
   else if(b=g('data-rmissone'))regSave(b.dataset.rmissone,[],false);
-  else if(b=g('data-rnote'))regSave(b.dataset.rnote,(regPick[b.dataset.rnote]||[]).slice(),true);
+  else if(b=g('data-rnote')){const k=b.dataset.rnote,[,occ]=k.split('|');openLog('catch',(regPick[k]||[]).slice(),occ,{reg:k})}
   else if(b=g('data-rskip')){const [cid,occ]=b.dataset.rskip.split('|'),c=S.circles.find(x=>x.id===cid);if(c){c.sessions=c.sessions||{};c.sessions[occ]={skipped:true}}persist();render();toast('No worries.')}
   else if(b=g('data-rmsg')){const [cid,occ,id]=b.dataset.rmsg.split('|'),c=S.circles.find(x=>x.id===cid),f=friendById(id);if(c&&f)openComposer('friend',f,'hi',null,'Hey {n}! Missed you at '+placeWord(c.name)+' '+whenWord(occ)+'. Hope all’s well?')}
   else if(b=g('data-rdone')){const [cid,occ,id]=b.dataset.rdone.split('|'),c=S.circles.find(x=>x.id===cid),f=friendById(id);if(c&&f){const s=c.sessions[occ];s.followed=(s.followed||[]).concat(id);logReach(f,today());persist();render();toast('Nice one. Checked in with '+first(f.name)+'.')}}
@@ -2966,7 +2971,7 @@ const LKINDS=[['note','Something to remember','Started a new job'],['news','Good
 let logCtx=null;
 function openLog(type,ids,date,x){
   x=x||{};
-  logCtx={type,ids:ids.slice(),date:date||(type==='plan'?nextFree():today()),items:[],kind:'note',forId:ids[0]||null,planId:x.planId||null,edit:!!x.edit};
+  logCtx={type,ids:ids.slice(),date:date||(type==='plan'?nextFree():today()),items:[],kind:'note',forId:ids[0]||null,planId:x.planId||null,edit:!!x.edit,reg:x.reg||null};
   pickerClear('lWho');$('lText').value='';$('lDayDate').value='';$('lYearly').checked=false;$('lWhat').value=x.what||'';$('lTime').value=x.time||'';$('lCal').checked=!x.edit;
   renderLog();openVeil('lveil');
 }
@@ -3048,6 +3053,7 @@ $('lSave').onclick=()=>{
   S.events.push({id:uid(),type:c.type,ids:c.ids.slice(),date:c.date,what});if(S.events.length>1500)S.events=S.events.slice(-1500);
   if(what)c.ids.forEach(id=>{const f=friendById(id);const i=f&&f.ideas.find(x=>!x.done&&x.text.trim().toLowerCase()===what.toLowerCase());if(i)i.done=c.date});
   if(c.planId)S.plans=S.plans.filter(x=>x.id!==c.planId);
+  if(c.reg&&c.type==='catch'){const [,occ]=c.reg.split('|');if(c.date===occ)regRecord(c.reg,c.ids)}
   if(c.date===today()&&ciNow&&c.ids.includes(ciNow.id)){S.meta.ciDone=today();S.meta.ciWho=ciNow.id}
   const names=c.ids.map(id=>first((friendById(id)||{}).name||'')).filter(Boolean);
   const who=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
@@ -3120,7 +3126,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='35';
+const APP_VERSION='36';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
