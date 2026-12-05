@@ -539,6 +539,16 @@ button.ytag{border:0;color:inherit;font:inherit;font-weight:700;font-size:15px;c
 .pp-head{margin:6px 10px 2px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--soft)}
 #lType{grid-auto-columns:auto}
 #lType button{font-size:15px;padding:0 12px;white-space:nowrap}
+.hold-t{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.hold-t::after{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--coral);opacity:.28;transform:scaleX(0);transform-origin:left center;pointer-events:none}
+.hold-t.holding::after{transform:scaleX(1);transition:transform .6s linear}
+.x.hold-t{border-radius:50%}
+.hold-t.held::after{transform:scaleX(1);opacity:.45;transition:opacity .2s}
+.clr{position:fixed;z-index:100000;width:30px;height:30px;border:0;border-radius:50%;background:color-mix(in srgb,var(--soft) 22%,transparent);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
+.clr svg{width:14px;height:14px}
+.clr[hidden]{display:none}
+input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-right:42px}
+.pk-q{padding-right:34px}
 .litems{list-style:none;padding:0;margin:8px 0 0}
 .litems li{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid var(--line)}
 .litems li span{flex:1}
@@ -1230,6 +1240,58 @@ document.addEventListener('click',e=>{
   const card=b.closest('.think,.ci')||b.closest('section');card.classList.remove('swap-in');card.classList.add('swap-out');
   setTimeout(()=>{again();const c2=document.getElementById(card.id)||card;c2.classList.remove('swap-out');void c2.offsetWidth;c2.classList.add('swap-in')},160);
 },true);
+
+
+/* Removing things takes a press and hold (a fill shows progress), and Undo still follows. */
+const HOLDSEL='#delBtn,#cDelBtn,#eDel,#lDel,[data-del],[data-cdel],[data-trip],[data-xrm],[data-cout]',HOLDMS=600;
+let HL=null,holdHintAt=0;
+function holdMark(){document.querySelectorAll(HOLDSEL).forEach(b=>{if(!b.classList.contains('hold-t')){b.classList.add('hold-t');if(!b.title)b.title='Press and hold to remove'}})}
+new MutationObserver(()=>holdMark()).observe(document.body,{childList:true,subtree:true});holdMark();
+document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest(HOLDSEL);if(!b||b.disabled||(e.pointerType==='mouse'&&e.button!==0))return;
+  holdCancel(false);b.classList.add('hold-t');
+  HL={b,x:e.clientX,y:e.clientY,start:performance.now(),t:setTimeout(()=>{
+    const k=HL;HL=null;if(!k)return;b.classList.remove('holding');b.classList.add('held');
+    if(navigator.vibrate)navigator.vibrate(12);
+    b.dataset.held='1';b.click();delete b.dataset.held;setTimeout(()=>b.classList.remove('held'),260);
+  },HOLDMS)};
+  void b.offsetWidth;b.classList.add('holding');
+},true);
+function holdCancel(hint){
+  if(!HL)return;clearTimeout(HL.t);HL.b.classList.remove('holding');
+  if(hint&&performance.now()-HL.start<HOLDMS&&Date.now()-holdHintAt>1500){holdHintAt=Date.now();toast('Press and hold to remove.')}
+  HL=null;
+}
+document.addEventListener('pointerup',()=>holdCancel(true),true);
+document.addEventListener('pointercancel',()=>holdCancel(false),true);
+document.addEventListener('pointermove',e=>{if(HL&&Math.hypot(e.clientX-HL.x,e.clientY-HL.y)>12)holdCancel(false)},true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest(HOLDSEL))e.preventDefault()},true);
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest(HOLDSEL);if(!b||b.dataset.held)return;
+  if(e.detail===0)return; /* keyboard: Enter or Space still works */
+  e.preventDefault();e.stopPropagation();
+},true);
+
+/* A small x clears whatever you are typing. */
+(function(){
+  const btn=document.createElement('button');btn.type='button';btn.className='clr';btn.hidden=true;btn.setAttribute('aria-label','Clear text');
+  btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  document.body.appendChild(btn);let cur=null;
+  const ok=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&['text','search',''].includes((el.getAttribute('type')||'').toLowerCase())))&&!el.readOnly&&!el.disabled;
+  const place=()=>{
+    if(!cur||!ok(cur)||document.activeElement!==cur||!cur.value){btn.hidden=true;return}
+    const r=cur.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight){btn.hidden=true;return}
+    btn.style.left=(r.right-38)+'px';btn.style.top=(cur.tagName==='TEXTAREA'?r.top+8:r.top+r.height/2-15)+'px';btn.hidden=false;
+  };
+  document.addEventListener('focusin',e=>{cur=ok(e.target)?e.target:null;place()});
+  document.addEventListener('focusout',()=>setTimeout(place,0));
+  document.addEventListener('input',e=>{if(e.target===cur)place()},true);
+  document.addEventListener('scroll',()=>{if(cur)place()},true);
+  addEventListener('resize',()=>{if(cur)place()});
+  btn.addEventListener('pointerdown',e=>e.preventDefault());
+  btn.addEventListener('click',()=>{if(!cur)return;cur.value='';cur.dispatchEvent(new Event('input',{bubbles:true}));cur.focus();place()});
+  setInterval(()=>{if(cur&&!btn.hidden)place()},400);
+})();
 
 /* Daily check-in: a weighted shuffle, made once per day and remembered.
    Weight grows with time since any contact (a check-in or a catch-up), measured
@@ -3058,7 +3120,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='34';
+const APP_VERSION='35';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
