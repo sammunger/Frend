@@ -477,6 +477,15 @@ textarea.in-t{min-height:80px;resize:vertical}
 .ed{cursor:pointer;border-radius:8px;display:block;padding:7px 0;margin:-7px 0}
 @keyframes nudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .sheet.nudge{animation:nudge .25s ease}
+#sheet{height:92vh;height:92dvh;display:flex;flex-direction:column}
+#sheet>*{flex:none}
+#sheet>.foot{margin-top:auto}
+#fPanels{position:relative}
+#fTabs{position:sticky;top:-12px;z-index:4;box-shadow:0 0 0 10px var(--bg)}
+#fTlF{top:36px;z-index:3}
+.fp-peek{position:absolute!important;left:0;right:0;z-index:1}
+.fp-move{will-change:transform}
+html.fp-on #fPanels{overflow-x:clip}
 .ed:active{opacity:.6}
 li.editing{display:block!important}
 .edrow{display:flex;flex-direction:column;gap:8px;padding:4px 0}
@@ -558,6 +567,7 @@ button.ytag{border:0;color:inherit;font:inherit;font-weight:700;font-size:15px;c
       <label class="another">Another day?<input type="date" id="caughtDate" class="in-t"></label>
     </div>
     <div class="tabs2" id="fTabs" role="group" aria-label="Show"><button type="button" data-ftab="notes" aria-pressed="true">Notes</button><button type="button" data-ftab="time" aria-pressed="false" id="fTimeTab">Timeline</button><button type="button" data-ftab="about" aria-pressed="false">Details</button></div>
+    <div id="fPanels">
     <div id="fTime" hidden><div class="chips tlf" id="fTlF" role="group" aria-label="Show" style="margin-top:12px"></div><ul id="fTlList" class="tl"></ul><button type="button" class="btn sm" id="fPlanBtn" style="margin-top:12px">Plan a catch-up</button></div>
     <div id="fAbout">
     <label class="f"><span>Name</span><input id="fName" class="in-t" maxlength="60" autocapitalize="words"></label>
@@ -604,6 +614,7 @@ button.ytag{border:0;color:inherit;font:inherit;font-weight:700;font-size:15px;c
 
     <h3>Gift ideas</h3>
     <textarea id="fGift" class="in-t" maxlength="500" aria-label="Gift ideas" style="margin-top:6px"></textarea>
+    </div>
     </div>
     <div class="foot">
       <button type="button" class="btn quiet danger icon" id="delBtn" aria-label="Remove friend" title="Remove friend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M18 7l-1 13H7L6 7M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -2325,15 +2336,63 @@ function autosaveCircle(){
 let fTlMore=60;
 function pin(el,dir){if(!el||RM.matches)return;el.classList.remove('pin','pin-l','pin-r');void el.offsetWidth;el.classList.add(dir>0?'pin-r':dir<0?'pin-l':'pin')}
 let fTabNow='notes';
-function fTab(t){
+function fTab(t,quiet){
   const ord=['notes','time','about'],dir=Math.sign(ord.indexOf(t)-ord.indexOf(fTabNow));fTabNow=t;
+  const sh=$('sheet'),tt=$('fTabs').offsetTop;if(sh.scrollTop>tt)sh.scrollTop=tt;
   document.querySelectorAll('[data-ftab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ftab===t)));
-  pin(t==='about'?$('fAbout'):t==='time'?$('fTime'):$('fNotes'),dir);
-  $('fAbout').hidden=t!=='about';$('fTime').hidden=t!=='time';if(t==='time'&&draft){$('fTlList').innerHTML=tlHtml(draft.id);tlScroll('fTlNow')}$('fNotes').hidden=t!=='notes';
+  if(!quiet)pin(t==='about'?$('fAbout'):t==='time'?$('fTime'):$('fNotes'),dir);
+  $('fAbout').hidden=t!=='about';$('fTime').hidden=t!=='time';if(t==='time'&&draft&&!quiet){$('fTlList').innerHTML=tlHtml(draft.id);tlScroll('fTlNow')}$('fNotes').hidden=t!=='notes';
 }
+(function(){
+  const PANEL={notes:'fNotes',time:'fTime',about:'fAbout'};let g=null;
+  const order=()=>['notes','time','about'].filter(t=>t!=='time'||!$('fTimeTab').hidden);
+  const scroller=el=>{for(;el&&el.id!=='sheet';el=el.parentElement){if(el.matches('input,textarea,select,[contenteditable],.edrow'))return true;const o=getComputedStyle(el).overflowX;if((o==='auto'||o==='scroll')&&el.scrollWidth>el.clientWidth+2)return true}return false};
+  const sh=$('sheet'),box=$('fPanels');
+  function setup(target,dir){
+    const cur=$(PANEL[fTabNow]),nb=$(PANEL[target]),tt=$('fTabs').offsetTop,used=Math.max(0,sh.scrollTop-tt);
+    if(target==='time'&&draft)$('fTlList').innerHTML=tlHtml(draft.id);
+    g.cur=cur;g.nb=nb;g.used=used;g.W=box.clientWidth+40;
+    document.documentElement.classList.add('fp-on');
+    nb.hidden=false;nb.classList.add('fp-peek','fp-move');cur.classList.add('fp-move');nb.style.top=used+'px';
+  }
+  function drag(d){if(g.cur)g.cur.style.transform='translate3d('+d+'px,0,0)';if(g.nb)g.nb.style.transform='translate3d('+(g.dir*g.W+d)+'px,0,0)'}
+  function release(k,go){
+    const {cur,nb,dir,W,target,used}=k,t='transform '+(go?.4:.26)+'s cubic-bezier(.32,.72,0,1)';
+    [cur,nb].forEach(el=>{if(el)el.style.transition=t});
+    if(go){cur.style.transform='translate3d('+(-dir*W)+'px,0,0)';nb.style.transform='translate3d(0,0,0)';document.querySelectorAll('[data-ftab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ftab===target)))}
+    else{cur.style.transform='translate3d(0,0,0)';if(nb)nb.style.transform='translate3d('+(dir*W)+'px,0,0)'}
+    setTimeout(()=>{
+      [cur,nb].forEach(el=>{if(!el)return;el.classList.remove('fp-peek','fp-move');el.style.transform=el.style.transition=el.style.top=''});
+      document.documentElement.classList.remove('fp-on');
+      if(go){const st=sh.scrollTop;fTab(target,true);sh.scrollTop=Math.max(0,st-used);if(target==='time')tlScroll('fTlNow')}
+      else if(nb)nb.hidden=true;
+    },go?410:270);
+  }
+  sh.addEventListener('touchstart',e=>{
+    if(e.touches.length!==1||RM.matches||!box.contains(e.target)||scroller(e.target)||!draft){g=null;return}
+    const t=e.touches[0];g={x:t.clientX,y:t.clientY,lock:null,dx:0,s:[[t.clientX,performance.now()]]};
+  },{passive:true});
+  sh.addEventListener('touchmove',e=>{
+    if(!g)return;const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
+    if(!g.lock){if(Math.abs(dx)<9&&Math.abs(dy)<9)return;g.lock=Math.abs(dx)>Math.abs(dy)*1.25?'x':'y';
+      if(g.lock==='y'){g=null;return}
+      const o=order(),dir=dx<0?1:-1;g.dir=dir;g.target=o[o.indexOf(fTabNow)+dir]||null;
+      if(g.target)setup(g.target,dir);else{g.cur=$(PANEL[fTabNow]);g.cur.classList.add('fp-move');g.W=box.clientWidth}
+    }
+    e.preventDefault();
+    let d=dx;if(g.target)d=g.dir>0?Math.min(0,dx):Math.max(0,dx);else d=dx*.22;
+    g.dx=d;g.s.push([t.clientX,performance.now()]);if(g.s.length>6)g.s.shift();drag(d);
+  },{passive:false});
+  const end=()=>{
+    if(!g)return;const k=g;g=null;if(k.lock!=='x')return;
+    const a=k.s[0],b=k.s[k.s.length-1],v=(b[0]-a[0])/Math.max(1,b[1]-a[1]);
+    release(k,!!k.target&&(Math.abs(k.dx)>k.W*.28||(Math.abs(v)>.35&&Math.sign(v)===-k.dir&&Math.abs(k.dx)>24)));
+  };
+  sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end);
+})();
 $('fPlanBtn').onclick=()=>{if(draft)openLog('plan',[draft.id])};
 $('sTitle').addEventListener('click',()=>{if(!draft||!friendById(draft.id))return;fTab('about');$('sheet').scrollTop=0;$('fName').focus()});
-$('fTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ftab]');if(!b)return;fTab(b.dataset.ftab);$('sheet').scrollTop=0});
+$('fTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ftab]');if(!b||b.dataset.ftab===fTabNow)return;fTab(b.dataset.ftab)});
 function openSheet(id){
   fLoading=true;editing=id||null;delArm=false;
   const f=id?friendById(id):null;
@@ -2999,7 +3058,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='33';
+const APP_VERSION='34';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
