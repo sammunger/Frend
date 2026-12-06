@@ -430,6 +430,9 @@ textarea.in-t{min-height:80px;resize:vertical}
 .tabs2 button{min-height:40px;border:0;border-radius:999px;background:none;font-weight:800;color:var(--soft)}
 .tabs2 button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .sheet>.foot{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));z-index:3;background:var(--bg);margin:20px calc(-1*max(18px,env(safe-area-inset-left))) calc(-24px - env(safe-area-inset-bottom));padding:12px max(18px,env(safe-area-inset-left)) calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#ntBtns{flex-wrap:wrap;gap:8px}#ntOpts{margin-top:10px}
+.nudged{animation:nudgedglow 1.6s ease}
+@keyframes nudgedglow{0%,100%{box-shadow:0 0 0 0 rgba(255,107,61,0)}20%,60%{box-shadow:0 0 0 4px rgba(255,107,61,.45)}}
 .sgrp{background:var(--card);border-radius:22px;padding:4px 16px 14px;margin-top:12px}
 .sgrp .chip:not([aria-pressed=true]){background:var(--bg)}
 .sgrp h3{margin-top:12px}
@@ -816,6 +819,17 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     <h3>Check-ins</h3><small>A quick hello between catch-ups.</small>
     <div class="f"><span>Suggest one</span><div class="chips" id="setCi" role="group" aria-label="Suggest a check-in"></div></div>
     </div>
+    <div class="sgrp" id="ntGrp">
+    <h3>Notifications</h3><small>A gentle nudge in the morning. In the evening, only if something is still open.</small>
+    <p id="ntState" class="muted" style="margin:8px 0 10px;font-size:15px"></p>
+    <div class="row" id="ntBtns"><button type="button" class="btn sm pri" id="ntOn">Turn on</button><button type="button" class="btn sm" id="ntTest">Send a test</button><button type="button" class="btn sm" id="ntPause">Pause for a week</button></div>
+    <div id="ntOpts">
+    <div class="f"><span>Mornings, around</span><div class="chips" id="setNm" role="group" aria-label="Morning time"></div></div>
+    <div class="f"><span>Evenings, around</span><div class="chips" id="setNe" role="group" aria-label="Evening time"></div></div>
+    <div class="f"><span>On the lock screen</span><div class="chips" id="setNp" role="group" aria-label="On the lock screen"></div></div>
+    </div>
+    <div class="row"><button type="button" class="btn sm quiet" id="ntOff">Turn off notifications</button></div>
+    </div>
     <div class="sgrp">
     <h3>Home</h3>
     <p id="setHome" class="muted" style="margin:0 0 10px;font-size:15px"></p>
@@ -940,7 +954,7 @@ const contactOf=f=>[f.last,f.lastReach,f.lastTheirs].filter(Boolean).sort().pop(
 const contactAfter=(f,d)=>[f.last,f.lastReach,f.lastTheirs].some(x=>x&&x>d);
 const addDays=(d,n)=>{const t=parse(d);return ymd(new Date(t.getFullYear(),t.getMonth(),t.getDate()+n))};
 const toughOn=f=>!!(f.tough&&f.tough.until>=today());
-function settings(){return Object.assign({focus:'week',weekStart:1,checkin:'daily'},S.meta.settings||{})}
+function settings(){return Object.assign({focus:'week',weekStart:1,checkin:'daily',nm:'mid',ne:'eve',np:'names'},S.meta.settings||{})}
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const SPARKS=[
 'A short message just to say you thought of them often means more than people expect.',
@@ -1037,7 +1051,8 @@ const RIDGE='<svg class="ridge" viewBox="0 0 400 100" aria-hidden="true"><path d
 
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const today=()=>ymd(new Date());
+let DAYOFF=0,SIM=false;
+const today=()=>ymd(DAYOFF?new Date(Date.now()+DAYOFF*864e5):new Date());
 const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const daysBetween=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
@@ -1131,7 +1146,8 @@ function syncAuto(){
   S.circles=S.circles.filter(c=>{if(!c.auto)return true;if(c.ideas.length||c.last||c.sched)return true;const ms=membersOf(c);return ms.length>=2&&!manual.has(gkey(c.name))&&!mine.some(m=>sameSet(m.members,ms))&&!(c.auto.type==='place'&&S.circles.some(o=>o!==c&&o.auto&&o.auto.type==='met'&&sameSet(membersOf(o),ms)))});
 }
 function persist(){
-  syncAuto();
+  if(SIM)return;
+  syncAuto();nudgeSoon();
   S.updated=Date.now();
   try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
   if(!ref)return;clearTimeout(timer);timer=setTimeout(flush,600);
@@ -1986,10 +2002,10 @@ function renderCheckin(){
 }
 
 /* ---------- settings ---------- */
-const SET_OPTS={focus:[['week','Every week'],['fortnight','Every two weeks'],['month','Every month'],['off','Off']],weekStart:[[1,'Monday'],[0,'Sunday'],[6,'Saturday']],checkin:[['daily','Every day'],['weekdays','Weekdays'],['mwf','Mon, Wed and Fri'],['off','Off']]};
+const SET_OPTS={nm:[['early','6:30 to 8:30'],['mid','7:30 to 9:30'],['late','9 to 11']],ne:[['early','4 to 6'],['eve','5:30 to 8'],['late','7:30 to 9:30']],np:[['names','Names and details'],['private','Keep it private']],focus:[['week','Every week'],['fortnight','Every two weeks'],['month','Every month'],['off','Off']],weekStart:[[1,'Monday'],[0,'Sunday'],[6,'Saturday']],checkin:[['daily','Every day'],['weekdays','Weekdays'],['mwf','Mon, Wed and Fri'],['off','Off']]};
 function renderSettings(){
   const s=settings(),chips=(k,id)=>{$(id).innerHTML=SET_OPTS[k].map(([v,l])=>'<button type="button" class="chip" data-setk="'+k+'" data-setv="'+v+'" aria-pressed="'+(String(s[k])===String(v))+'">'+l+'</button>').join('')};
-  chips('focus','setFocus');chips('weekStart','setWeek');chips('checkin','setCi');
+  chips('focus','setFocus');chips('weekStart','setWeek');chips('checkin','setCi');chips('nm','setNm');chips('ne','setNe');chips('np','setNp');nudgeUi();
   $('setWeek').closest('.f').hidden=s.focus==='month'||s.focus==='off';
   const mv=S.meta.move;if(document.activeElement!==$('mvCity'))ppSet('mvCity',mv?mv.city:'',mv?mv.geo:null);$('mvDate').value=mv?mv.date:'';$('mvDate').min=addDays(today(),-90);$('mvClear').hidden=!mv;$('mvBox').hidden=!mv&&!$('mvBox').dataset.open;$('mvOpen').hidden=!$('mvBox').hidden;
   const tv=S.meta.travel||{};$('setHome').textContent=tv.home?'Home is '+tv.home+'.':'Not set yet.';
@@ -1997,7 +2013,7 @@ function renderSettings(){
 $('sveil').addEventListener('click',e=>{
   const c=e.target.closest('[data-setk]');if(!c)return;
   const k=c.dataset.setk,v=k==='weekStart'?Number(c.dataset.setv):c.dataset.setv;
-  S.meta.settings=Object.assign({},settings(),{[k]:v});if(k!=='checkin')S.meta.focus=null;
+  S.meta.settings=Object.assign({},settings(),{[k]:v});if(!['checkin','nm','ne','np'].includes(k))S.meta.focus=null;
   persist();renderSettings();render();
 });
 function reached(id,date){
@@ -2911,6 +2927,178 @@ $('mCopy').onclick=async()=>{
   catch(e){$('mText').focus();$('mText').select();toast('Select the text and copy it from here.')}
 };
 
+
+/* ---------- notifications ----------
+   Frend works out the next few weeks of gentle nudges here, on your phone, and keeps the words on your phone.
+   A tiny server only knows your time zone, your time windows and which days have a nudge waiting. */
+const NUDGE_URL=(()=>{try{return localStorage.getItem('frend-nudge-url')||''}catch(e){return ''}})()||'';
+const NUDGE_DAYS=21;
+const NWIN={m:{early:[390,510],mid:[450,570],late:[540,660]},e:{early:[960,1080],eve:[1050,1200],late:[1170,1290]}};
+const nudgeState=()=>S.meta.nudge||{};
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function simDay(off,fn,assumed){
+  const real=S;S=JSON.parse(JSON.stringify(real));SIM=true;DAYOFF=off;
+  try{(assumed||[]).forEach(a=>{const f=friendById(a.fid);if(f)logReach(f,a.date)});return fn()}catch(e){return null}finally{S=real;SIM=false;DAYOFF=0}
+}
+const pick=(arr,seed)=>arr[seed%arr.length];
+function ciNudge(f,d,recent){
+  const n=first(f.name),seed=hash('n|'+f.id+d),P={t:'Someone’s on your mind',b:'Tap to see today’s friend.',u:'#go=ci'};
+  const fu=followUp(f);
+  if(fu)return {t:'How did it go for '+n+'?',b:'“'+fu.d.text+'” was '+(fu.n===1?'yesterday':'a few days ago')+'. Might be a nice time to ask.',u:'#go=ci',p:P};
+  const nf=newsFollow(f);
+  if(nf)return nf.stage==='celebrate'?{t:'Good news for '+n,b:'“'+nf.it.text+'” is worth celebrating. Maybe send a message?',u:'#go=ci',p:P}:{t:'Thinking of '+n,b:'A little while on from “'+nf.it.text+'”. How’s it all going?',u:'#go=ci',p:P};
+  if(toughOn(f))return {t:'Thinking of '+n,b:'No need to fix anything. Just let them know you’re there.',u:'#go=ci',p:P};
+  const big=f.days.map(x=>({x,k:nextDay(x)})).filter(y=>y.k&&y.k.days>=1&&y.k.days<=3).sort((a,b)=>a.k.days-b.k.days)[0];
+  if(big)return {t:n+' has a big day coming',b:'“'+big.x.text+'” is '+inDays(big.k.days)+'. A quick message could mean a lot.',u:'#go=ci',p:P};
+  const c0=contactOf(f),since=c0?daysBetween(c0,today()):null,ai=awayInfo(f),opts=[];
+  if(f.notes.length){const t=f.notes[f.notes.length-1].text.replace(/[.!\s]+$/,'');if(t.length<=70)opts.push({t:'Thinking of '+n,b:'You noted “'+t+'”. How’s that going?'})}
+  if(since!=null&&since>=Math.max(60,tierOf(f).check*2))opts.push({t:n+' came to mind',b:'It’s been a little while. A quick hello could make their day.'});
+  if(f.interests.length){const i=pick(f.interests,seed>>3).toLowerCase();opts.push({t:n+' came to mind',b:'Seen anything about '+i+' lately? It might be worth sending their way.'})}
+  if(ai.visit)opts.push({t:n+' is close by',b:(ai.visit.phase==='soon'?'You’ll be in ':'You’re in ')+ai.visit.place+(ai.visit.phase==='soon'?' soon':'')+'. Could you catch up while you’re there?'});
+  else if(ai.away&&f.place)opts.push({t:'Thinking of '+n+' in '+f.place.trim(),b:'A quick message can make the distance feel a little smaller.'});
+  if(f.thanks.length)opts.push({t:n+' came to mind',b:'You appreciate them: “'+pick(f.thanks,seed>>5).text.replace(/[.!\s]+$/,'')+'”. Maybe tell them?'});
+  const gen=['Even a short message says you’re thinking of them.','A voice message takes less than a minute and feels personal.','Send a photo of something that made you think of them.','No agenda needed. Just say hi.','Ask how their week is going. Simple and kind.'];
+  /* Vary the words, so a friend who comes up again doesn't get the same nudge twice in a row. */
+  const g=gen.map(b=>({t:'Today’s friend: '+n,b})),all=opts.length&&seed%3!==0?opts.concat(g):g.concat(opts);
+  const start=(seed>>1)%all.length;let o=all[start];
+  for(let k=0;k<all.length;k++){const c=all[(start+k)%all.length];if(!(recent||[]).includes(c.t+'|'+c.b)){o=c;break}}
+  return Object.assign({},o,{u:'#go=ci',p:P});
+}
+function nudgeDay(off,prev,assumed,recent){
+  return simDay(off,()=>{
+    const d=today(),dow=parse(d).getDay(),y=addDays(d,-1),out={m:null,e:null};
+    const live=S.friends.filter(f=>f.name);
+    /* Morning, most meaningful first. */
+    const bd=live.filter(f=>{const b=nextBday(f.birthday);return b&&b.days===0});
+    const bg=live.flatMap(f=>f.days.filter(x=>{const k=nextDay(x);return k&&k.days===0}).map(x=>({f,x})));
+    if(bd.length)out.m={t:bd.length>1?'Birthdays today':'It’s '+first(bd[0].name)+'’s birthday',b:(bd.length>1?namesOf(bd.map(f=>f.id))+'. ':'')+'A message from you would mean a lot today.',u:'#go=friend&id='+bd[0].id,p:{t:'A special day',b:'Someone has a birthday today. Tap to see who.',u:'#go=friend&id='+bd[0].id}};
+    else if(bg.length)out.m={t:'A big day for '+first(bg[0].f.name),b:'Today is “'+bg[0].x.text+'”. A quick message to say you’re thinking of them could mean a lot.',u:'#go=friend&id='+bg[0].f.id,p:{t:'A big day for someone',b:'Tap to see who.',u:'#go=friend&id='+bg[0].f.id}};
+    if(!out.m){
+      const rg=dueRegulars().find(x=>x.mode==='ask'&&x.occ===y);
+      const pl=(S.plans||[]).find(x=>x.date===y&&x.ids.some(id=>friendById(id)));
+      if(rg)out.m={t:'How was '+placeWord(rg.c.name)+'?',b:'Tap to note who was there.',u:'#go=regs',p:{t:'How was yesterday?',b:'Tap to note who was there.',u:'#go=regs'}};
+      else if(pl)out.m={t:'How was '+(pl.what?pl.what.charAt(0).toLowerCase()+pl.what.slice(1)+' with ':'your catch-up with ')+namesOf(pl.ids)+'?',b:'Tap to note it, and anything worth remembering.',u:'#go=plancheck',p:{t:'How was your catch-up?',b:'Tap to note it.',u:'#go=plancheck'}};
+    }
+    if(!out.m&&(dow===6||dow===0)){
+      const x=focusNow();
+      if(x&&!x.fo.skip&&x.f&&!(x.f.last&&x.f.last>=x.P.start)&&!planFor(x.f.id,x.P.end)&&!(prev&&prev.focusKey===x.P.key)){
+        const n=first(x.f.name),away=awayInfo(x.f).away&&!periodVisit(x.f,x.P);
+        out.m={t:'A catch-up with '+n+'?',b:n+' is this '+(x.P.unit==='month'?'month':'week')+'’s catch-up idea. '+(away?'A video call could be a lovely way to see them.':'Could the weekend suit a coffee or a walk?'),u:'#go=focus',p:{t:'A catch-up this weekend?',b:'Tap to see who came to mind.',u:'#go=focus'},focusKey:x.P.key};
+      }
+    }
+    if(!out.m){
+      const soon=live.map(f=>({f,b:nextBday(f.birthday),a:awayInfo(f).away})).find(z=>z.b&&(z.a?z.b.days===5:z.b.days===2&&['inner','close'].includes(tierOf(z.f).k)));
+      if(soon){const n=first(soon.f.name),wd=DAYS[soon.b.date.getDay()];out.m={t:n+'’s birthday is on '+wd,b:soon.a?'Still time to post a card, or plan a call.':'Anything you’d like to do for it?',u:'#go=friend&id='+soon.f.id,p:{t:'A birthday this week',b:'Tap to see who.',u:'#go=friend&id='+soon.f.id}}}
+    }
+    if(!out.m){
+      for(const t of S.trips){const k=daysBetween(d,t.start);if(k!==6&&k!==2)continue;const fs=friendsIn(t.place,t.geo).filter(f=>!(t.told||[]).includes(f.id));if(!fs.length)continue;
+        const nm=fs.length>3?fs.slice(0,2).map(f=>first(f.name)).join(', ')+' and '+(fs.length-2)+' others':namesOf(fs.map(f=>f.id));
+        out.m={t:'Off to '+t.place.trim()+(k===6?' next week':' soon'),b:'Want to let '+nm+' know you’re coming?',u:'#go=trips',p:{t:'A trip coming up',b:'Want to let friends there know you’re coming?',u:'#go=trips'}};break}
+    }
+    const ci=isCheckinDay()&&S.meta.ciDone!==d?ciCurrent():null;
+    if(!out.m&&ci)out.m=ciNudge(ci,d,recent);
+    /* Evening, only if something is still open. */
+    if(ci)out.e={t:'Did you say hi to '+first(ci.name)+'?',b:'If you already did, tap to note it. If not, no worries.',u:'#go=ci',p:{t:'Did you check in today?',b:'If you already did, tap to note it. If not, no worries.',u:'#go=ci'}};
+    else if(dow===0&&S.meta.reflected!==d&&live.length)out.e={t:'A moment to reflect',b:reflectionToday()[0],u:'#go=reflect'};
+    out.said=[ci&&ci.id,...bd.map(f=>f.id)].filter(Boolean);
+    return out;
+  },assumed);
+}
+function nudgePlan(){
+  if(!S.meta.salt){S.meta.salt=uid();persist()}
+  const plan={},pause=nudgeState().pause||'',assumed=[];let prev=null;
+  for(let i=0;i<NUDGE_DAYS;i++){
+    const recent=[1,2,3].map(k=>plan[addDays(today(),i-k)]).filter(x=>x&&x.m).map(x=>x.m.t+'|'+x.m.b);
+    const day=nudgeDay(i,prev,assumed,recent)||{m:null,e:null},d=addDays(today(),i);
+    /* Plan ahead as if you say hi to each day's friend, so the same person doesn't come up day after day. */
+    (day.said||[]).forEach(fid=>assumed.push({fid,date:d}));delete day.said;
+    if(day.m&&day.m.focusKey)prev={focusKey:day.m.focusKey};
+    if(pause&&d<pause){day.m=null;day.e=null}
+    plan[d]=day;
+  }
+  return plan;
+}
+function idbPut(k,v){return new Promise(res=>{try{const q=indexedDB.open('frend-nudge',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{const db=q.result,tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>{db.close();res(true)};tx.onerror=()=>{db.close();res(false)}};q.onerror=()=>res(false)}catch(e){res(false)}})}
+const b64uBytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
+async function nudgeSub(){try{const reg=await navigator.serviceWorker.ready;return await reg.pushManager.getSubscription()}catch(e){return null}}
+var nudgeT=null;
+function nudgeSoon(){if(SIM||!nudgeState().on)return;clearTimeout(nudgeT);nudgeT=setTimeout(()=>nudgeSync(false),1500)}
+async function nudgeSync(force){
+  const st=nudgeState();if(!st.on||!NUDGE_URL||!pushOk())return false;
+  const plan=nudgePlan(),s0=settings();
+  await idbPut('plan',{plan,priv:s0.np==='private',made:today()});
+  const sub=await nudgeSub();if(!sub){S.meta.nudge=Object.assign({},st,{on:false});persist();nudgeUi();return false}
+  const days={};for(const [d,x] of Object.entries(plan))days[d]={m:!!x.m,e:!!x.e};
+  const body={id:st.id,sub:sub.toJSON(),tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Australia/Brisbane',win:{m:NWIN.m[s0.nm]||NWIN.m.mid,e:NWIN.e[s0.ne]||NWIN.e.eve},days};
+  const sig=JSON.stringify(body);let last='';try{last=localStorage.getItem('frend-nudge-sig')||''}catch(e){}
+  if(!force&&sig===last)return true;
+  try{const r=await fetch(NUDGE_URL.replace(/\/$/,'')+'/save',{method:'POST',headers:{'Content-Type':'application/json'},body:sig});if(!r.ok)return false;try{localStorage.setItem('frend-nudge-sig',sig)}catch(e){}return true}catch(e){return false}
+}
+async function nudgeOn(){
+  if(!pushOk()){nudgeUi();return}
+  let perm=Notification.permission;
+  if(perm==='default'){try{perm=await Notification.requestPermission()}catch(e){perm='denied'}}
+  if(perm!=='granted'){nudgeUi();toast('Notifications are off for Frend in your phone’s settings.');return}
+  $('ntOn').textContent='Turning on…';
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    const key=(await (await fetch(NUDGE_URL.replace(/\/$/,'')+'/')).json()).key;
+    let sub=await reg.pushManager.getSubscription();
+    if(sub&&nudgeState().key&&nudgeState().key!==key){await sub.unsubscribe();sub=null}
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uBytes(key)});
+    const id=nudgeState().id||[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+    S.meta.nudge=Object.assign({},nudgeState(),{id,key,on:true});persist();
+    const ok=await nudgeSync(true);
+    toast(ok?'Notifications are on. Gentle ones, promise.':'Turned on, but Frend couldn’t reach its server. It will try again later.');
+  }catch(e){toast('Frend couldn’t turn on notifications. Try again in a moment.')}
+  nudgeUi();
+}
+async function nudgeOff(){
+  const st=nudgeState();S.meta.nudge=Object.assign({},st,{on:false,pause:''});persist();nudgeUi();
+  try{localStorage.removeItem('frend-nudge-sig')}catch(e){}
+  try{const sub=await nudgeSub();if(sub)await sub.unsubscribe()}catch(e){}
+  if(NUDGE_URL&&st.id)fetch(NUDGE_URL.replace(/\/$/,'')+'/remove',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:st.id})}).catch(()=>{});
+  toast('Notifications are off.');
+}
+function nudgeUi(){
+  const g=$('ntGrp');if(!g)return;
+  g.hidden=inClaude;const st=nudgeState(),on=!!st.on,s0=settings();
+  let msg='',can=false;
+  if(!NUDGE_URL)msg='Coming soon.';
+  else if(!pushOk())msg=/iphone|ipad/i.test(navigator.userAgent)&&!standalone()?'Open Frend from its Home Screen icon to turn these on.':'This browser can’t show notifications.';
+  else if(Notification.permission==='denied')msg='Notifications are off for Frend in your phone’s settings. You can turn them on under Settings, Notifications, Frend.';
+  else{can=true;
+    const fm=m=>{const h=Math.floor(m/60),mm=m%60,h12=(h+11)%12+1;return h12+(mm?':'+String(mm).padStart(2,'0'):'')};
+    const wm=NWIN.m[s0.nm]||NWIN.m.mid,we=NWIN.e[s0.ne]||NWIN.e.eve;
+    msg=on?(st.pause&&st.pause>today()?'Paused until '+fmtDay(parse(st.pause))+'.':'On. Mornings between '+fm(wm[0])+' and '+fm(wm[1])+' am, evenings between '+fm(we[0])+' and '+fm(we[1])+' pm.'):'Off.';
+  }
+  $('ntState').textContent=msg;
+  $('ntOn').hidden=!can||on;$('ntOff').hidden=!on;$('ntTest').hidden=!on||!can;
+  $('ntPause').hidden=!on||!can;$('ntPause').textContent=st.pause&&st.pause>today()?'Resume now':'Pause for a week';
+  $('ntOpts').hidden=!on||!can;
+}
+$('ntOn').onclick=nudgeOn;
+$('ntOff').onclick=nudgeOff;
+$('ntPause').onclick=()=>{const st=nudgeState(),paused=st.pause&&st.pause>today();S.meta.nudge=Object.assign({},st,{pause:paused?'':addDays(today(),7)});persist();nudgeUi();nudgeSync(true);toast(paused?'Notifications are back on.':'Paused for a week. Enjoy the quiet.')};
+$('ntTest').onclick=async()=>{
+  const st=nudgeState();if(!NUDGE_URL||!st.id)return;$('ntTest').textContent='Sending…';
+  await nudgeSync(true);
+  try{const r=await fetch(NUDGE_URL.replace(/\/$/,'')+'/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:st.id})});const j=await r.json();toast(j.ok?'Sent. It should arrive in a moment.':'The test didn’t go through. Try turning notifications off and on again.')}catch(e){toast('Frend couldn’t reach its server. Check your connection.')}
+  $('ntTest').textContent='Send a test';
+};
+/* Opening Frend from a notification takes you straight to the right card. */
+function nudgeGo(u){
+  const q=new URLSearchParams((u||'').replace(/^#/,''));const go=q.get('go');if(!go)return;
+  if(go==='friend'&&friendById(q.get('id'))){openSheet(q.get('id'));return}
+  if(go==='trips'){openTravel();return}
+  const sec={ci:'ciSec',regs:'regSec',plancheck:'planSec',focus:'thinkSec',reflect:'reflectSec'}[go]||'ciSec';
+  if(!$('veil').hidden)closeVeil('veil');
+  if(view!=='home')showNow('home');else render();
+  setTimeout(()=>{const el=$(sec);if(!el||el.hidden)return;const c=el.querySelector('.card,.reg,#ci')||el;el.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});c.classList.remove('nudged');void c.offsetWidth;c.classList.add('nudged')},120);
+}
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.frendGo!=null)nudgeGo(e.data.frendGo)});
+
 /* ---------- actions ---------- */
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
@@ -3131,7 +3319,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='37';
+const APP_VERSION='38';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
@@ -3149,7 +3337,9 @@ if(!inClaude){
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
   geocodeAll();checkHere();checkUpdate();
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkHere();checkUpdate();if(S.meta.day&&S.meta.day.date!==today())render()}});
+  if(/go=/.test(location.hash)){const h=location.hash;history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>nudgeGo(h),400)}
+  setTimeout(()=>{if(nudgeState().on)nudgeSync(false)},2500);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkHere();checkUpdate();if(S.meta.day&&S.meta.day.date!==today())render();if(nudgeState().on)nudgeSoon()}});
 }
 
 /* ---------- sync ---------- */
