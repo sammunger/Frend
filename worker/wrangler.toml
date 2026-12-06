@@ -1,0 +1,11 @@
+# Frend nudges: deployed by Cloudflare Workers Builds from this folder.
+name = "frend-nudges"
+main = "frend-nudges.js"
+compatibility_date = "2026-11-01"
+
+[[kv_namespaces]]
+binding = "NUDGES"
+id = "9a7ee3ae9e27488d939f148512353b08"
+
+[triggers]
+crons = ["*/10 * * * *"]
