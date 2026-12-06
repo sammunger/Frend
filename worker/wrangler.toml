@@ -1,4 +1,5 @@
 # Frend nudges: deployed by Cloudflare Workers Builds from this folder.
+# Pushing a change to this folder redeploys the server.
 name = "frend-nudges"
 main = "frend-nudges.js"
 compatibility_date = "2026-11-01"
