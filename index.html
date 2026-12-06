@@ -226,6 +226,7 @@ section{margin-top:28px}
 .list{list-style:none;margin:0;padding:4px 14px;background:var(--card);border-radius:24px}
 .list li+li{border-top:1px solid var(--line)}
 .item{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 2px;background:none;border:0;text-align:start}
+.qadd .av{background:var(--card);color:var(--sea);border:2px dashed currentColor}.qadd .av svg{width:20px;height:20px}.qadd .n{color:var(--sea)}
 .av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:800 18px Nunito,sans-serif;color:#191714}
 .item .t{flex:1}
 .item .n{font-weight:700;display:block}
@@ -526,7 +527,7 @@ button.ytag{border:0;color:inherit;font:inherit;font-weight:700;font-size:15px;c
 .pk-field:focus-within{border-color:var(--sea)}
 .pk-toks{display:contents}
 .pk-q{flex:1 1 120px;min-width:110px;border:0;background:none;font:inherit;font-size:17px;color:inherit;padding:8px 4px;outline:none;-webkit-appearance:none;appearance:none}
-.pk-q::-webkit-search-cancel-button{display:none}
+.pk-q::-webkit-search-cancel-button,.search::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
 .pk-ic{width:20px;height:20px;color:var(--soft);flex:none}
 .tok{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:36px;padding:3px 8px 3px 3px;border:0;border-radius:999px;background:var(--sea);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .tok span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2270,17 +2271,19 @@ function renderReflect(){
   $('reflectPeople').hidden=true;$('reflectPick').hidden=false;sec.hidden=false;
 }
 
+function nameCase(t){return t===t.toLowerCase()?t.replace(/(^|[\s'-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()):t}
 function renderFriends(){
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fv===fview)));
   if(fview!=='circles')fview='people';
   $('peopleView').hidden=fview!=='people';$('circleView').hidden=fview!=='circles';
-  const q=$('q').value.trim().toLowerCase();
+  const qRaw=$('q').value.trim().replace(/\s+/g,' '),q=qRaw.toLowerCase();
   const list=S.friends.filter(f=>!q||f.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
   $('count').textContent=S.friends.length?S.friends.length+NB+(S.friends.length===1?'friend':'friends'):'';
   $('flist').innerHTML=list.length?list.map(f=>{
     const lc=contactOf(f),sub=[f.place,lc?(lc===f.last?'Caught up ':lc===f.lastTheirs?'They reached out ':'Checked in ')+ago(lc).replace(/^about\s/,''):(f.met||'No contact noted yet')].filter(Boolean).join(' \u00b7 ');
     return '<li><button class="item" data-act="open" data-id="'+esc(f.id)+'">'+avatar(f)+'<span class="t"><span class="n">'+esc(f.name)+(isNew(f)?'<span class="tag" style="background:#9fd3d1;color:#0e3a40">New</span>':'')+(toughOn(f)?'<span class="tag" style="background:#c9b8e8;color:#2a1d4a">Go gently</span>':'')+'</span><span class="s">'+esc(sub)+'</span></span></button></li>'}).join('')
-    :'<li class="muted" style="padding:14px 2px">'+(S.friends.length?'No one by that name.':'No friends added yet. Tap + to add someone.')+'</li>';
+    :(q?'':'<li class="muted" style="padding:14px 2px">No friends added yet. Tap + to add someone.</li>');
+  if(q&&!S.friends.some(f=>f.name.trim().toLowerCase()===q))$('flist').insertAdjacentHTML('beforeend','<li><button class="item qadd" data-act="addNamed"><span class="av"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span><span class="t"><span class="n">Add '+esc(nameCase(qRaw))+'</span><span class="s">'+(list.length?'Someone else?':'No one by that name yet.')+'</span></span></button></li>');
   const cs=S.circles.slice().sort((a,b)=>(!!a.auto-!!b.auto)||a.name.localeCompare(b.name));
   $('clist').innerHTML=cs.length?cs.map(c=>{
     const ms=membersOf(c).map(friendById).filter(Boolean);
@@ -2460,10 +2463,10 @@ function fTab(t,quiet){
 $('fPlanBtn').onclick=()=>{if(draft)openLog('plan',[draft.id])};
 $('sTitle').addEventListener('click',()=>{if(!draft||!friendById(draft.id))return;fTab('about');$('sheet').scrollTop=0;$('fName').focus()});
 $('fTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ftab]');if(!b||b.dataset.ftab===fTabNow)return;fTab(b.dataset.ftab)});
-function openSheet(id){
+function openSheet(id,name){
   fLoading=true;editing=id||null;delArm=false;
   const f=id?friendById(id):null;
-  draft=f?JSON.parse(JSON.stringify(f)):norm({friends:[{id:uid(),name:''}]}).friends[0];
+  draft=f?JSON.parse(JSON.stringify(f)):norm({friends:[{id:uid(),name:name||''}]}).friends[0];
   $('sTitle').textContent=f?f.name:'Add a friend';
   $('fName').value=draft.name;
   const [m,d]=(draft.birthday||'-').split('-');$('fMon').value=m||'';$('fDay').value=d||'';
@@ -2545,7 +2548,7 @@ $('sheet').addEventListener('submit',e=>{
   if($('dayText').value.trim()&&$('dayDate').value)addTo('days');
   collectDraft();
   const i=S.friends.findIndex(x=>x.id===draft.id);if(i>=0)S.friends[i]=draft;else S.friends.push(draft);
-  const isNew=i<0,nm=first(draft.name),before=S.circles.length;persist();closeVeil('veil');draft=null;render();
+  const isNew=i<0,nm=first(draft.name),before=S.circles.length;if(isNew&&$('q').value.trim())$('q').value='';persist();closeVeil('veil');draft=null;render();
   geocodeAll();const made=S.circles.length-before;if(isNew||made>0)toast((isNew?nm+' added.':'')+(made>0?' New circle'+(made>1?'s':'')+' made for you.':''));
 });
 $('caughtToday').onclick=()=>{logCatch(draft,today());renderDraft();toast(friendById(draft.id)?'Noted. Lovely!':'Noted.')};
@@ -2912,6 +2915,7 @@ $('mCopy').onclick=async()=>{
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='add')openSheet();
+  else if(a==='addNamed')openSheet(null,nameCase($('q').value.trim().replace(/\s+/g,' ')));
   else if(a==='open'){if(!$('veil').hidden&&draft&&draft.id===b.dataset.id){$('sheet').scrollTop=0;return}if(!$('veil').hidden){closeVeil('veil');draft=null}openSheet(b.dataset.id)}
   else if(a==='bdayOpen'){openSheet(b.dataset.id);fTab('about')}
   else if(a==='dayEdit'){const f=friendById(b.dataset.id),d=f&&f.days.find(x=>x.id===b.dataset.did);if(d)openEntry({d:d.date,k:'day',ids:[f.id],what:d.text,src:{t:'day',fid:f.id,id:d.id}})}
@@ -3061,6 +3065,7 @@ $('lSave').onclick=()=>{
   toast((c.type==='catch'?'Lovely! Caught up with '+who+'.':c.type==='them'?'Lovely that '+who+' reached out.':'Nice one. Checked in with '+who+'.')+(c.items.length?' Saved what you learned.':''));
 };
 $('q').addEventListener('input',renderFriends);
+$('q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=$('flist').querySelector('.qadd');const q=$('q').value.trim().toLowerCase();if(b&&!S.friends.some(f=>f.name.toLowerCase().includes(q))){e.preventDefault();$('q').blur();b.click()}});
 $('reflectDone').onclick=()=>fold($('reflectSec'),()=>{S.meta.reflected=today();persist();renderReflect()});
 $('reflectPick').onclick=()=>{
   pickerClear('reflectChips');pickerRender('reflectChips');
@@ -3126,7 +3131,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='36';
+const APP_VERSION='37';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
