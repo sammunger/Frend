@@ -2931,7 +2931,7 @@ $('mCopy').onclick=async()=>{
 /* ---------- notifications ----------
    Frend works out the next few weeks of gentle nudges here, on your phone, and keeps the words on your phone.
    A tiny server only knows your time zone, your time windows and which days have a nudge waiting. */
-const NUDGE_URL=(()=>{try{return localStorage.getItem('frend-nudge-url')||''}catch(e){return ''}})()||'';
+const NUDGE_URL=(()=>{try{return localStorage.getItem('frend-nudge-url')||''}catch(e){return ''}})()||'https://frend-nudges.samjmunger.workers.dev';
 const NUDGE_DAYS=21;
 const NWIN={m:{early:[390,510],mid:[450,570],late:[540,660]},e:{early:[960,1080],eve:[1050,1200],late:[1170,1290]}};
 const nudgeState=()=>S.meta.nudge||{};
@@ -3319,7 +3319,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='38';
+const APP_VERSION='39';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
