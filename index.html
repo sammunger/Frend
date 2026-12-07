@@ -247,6 +247,7 @@ section{margin-top:28px}
 
 
   <div class="also" id="also">
+  <section id="ntLostSec" hidden><div id="ntLostCard" class="sug"></div></section>
   <section id="planSec" hidden><div id="planCard" class="sug"></div></section>
   <section id="moveSec" hidden><div id="moveCard" class="travel"></div></section>
   <section id="travelSec" hidden aria-live="polite">
@@ -261,11 +262,6 @@ section{margin-top:28px}
   </section>
   <section id="xmasSec" hidden><div id="xmasCard" class="sug"></div></section>
   <section id="sugSec" hidden><div id="sug" class="sug"></div></section>
-  <section id="yearSec" hidden><div id="yearCard" class="sug"></div></section>
-  <section id="gapSec" hidden><div id="gapCard" class="sug"></div></section>
-  <button type="button" class="btn quiet sm" id="alsoMore" hidden></button>
-  </div>
-
   <section id="reflectSec" hidden>
     <div class="reflect">
       <p class="k">Today’s reflection</p>
@@ -278,6 +274,11 @@ section{margin-top:28px}
       </div>
     </div>
   </section>
+  <section id="yearSec" hidden><div id="yearCard" class="sug"></div></section>
+  <section id="gapSec" hidden><div id="gapCard" class="sug"></div></section>
+  <button type="button" class="btn quiet sm" id="alsoMore" hidden></button>
+  </div>
+
 
   <section id="bdaySec">
     <div class="sec-h"><h2>Coming up</h2><button class="btn quiet k" data-act="newPlan">Plan a catch-up</button></div>
@@ -413,6 +414,7 @@ textarea.in-t{min-height:80px;resize:vertical}
 .jrow .t{flex:1;min-width:0}.jrow .n{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jrow .s{display:block;color:var(--soft);font-size:13px}
 .jrow input[type=checkbox]{width:22px;height:22px;accent-color:var(--sea);flex:none}
 .jrow select.in-t{width:auto;flex:none;min-height:40px;padding:6px 34px 6px 12px;font-size:15px}
+.jsel{display:flex;flex-direction:column;gap:6px;flex:none}.jsel select.in-t{width:150px}
 label.jrow{cursor:pointer}
 .jcount{color:var(--soft);font-size:14px;margin:6px 0 0}
 .jgrp{background:var(--card);border-radius:16px;padding:10px 14px;margin:0 0 8px;font-size:15px}
@@ -466,6 +468,8 @@ label.jrow{cursor:pointer}
 .ipromise b{color:#f3efe9}
 @media (max-height:700px){.irings{transform:scale(.8)}.icards,.ibubbles,.ipromise{zoom:.85}.ipage{padding-top:48px}.itext h2{font-size:28px}.iart{min-height:130px}.imark{width:110px;height:110px}.itext p{font-size:16px}}
 @media (prefers-reduced-motion:reduce){#intro.leaving{animation:none;opacity:0}.idots button{transition:none}}
+.alsowk{margin:12px 0 0;font-size:15px;opacity:.92}
+.alsowk button{background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .pp{position:relative}
 .pp-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--bg);border:2px solid var(--line);border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.14);padding:4px;max-height:280px;overflow-y:auto}
 .pp-list[hidden]{display:none}
@@ -798,7 +802,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     <section class="ipage last">
       <div class="iart"><svg class="imark" viewBox="0 0 64 64" aria-hidden="true"><path d="M0 50A22 22 0 0 1 41 50z" fill="#ff6a3d"/><path d="M23 50A22 22 0 0 1 64 50z" fill="#9fd3d1"/><path d="M23 50A22 22 0 0 1 32 39.25 22 22 0 0 1 41 50z" fill="#ffc94a"/><circle cx="32" cy="23" r="8.5" fill="#ffc94a"/></svg></div>
       <div class="itext"><p class="ik">Let’s begin</p><h2>Who matters to you?</h2><p>Add the people you’d like to stay close to. A jump start takes a couple of minutes, and the details grow over time.</p>
-      <div class="ibtns"><button type="button" class="btn pri" data-intro="jump">Jump start</button><button type="button" class="btn ghost" data-intro="one">Add one friend</button><button type="button" class="ilink" data-intro="look">Look around first</button></div></div>
+      <div class="ibtns"><button type="button" class="btn pri" data-intro="jump">Jump start</button><button type="button" class="btn ghost" data-intro="one">Add one friend</button><button type="button" class="ilink" data-intro="look">Look around first</button><button type="button" class="ilink" data-intro="restore" style="padding-top:0">New phone? Restore your backup</button></div></div>
     </section>
   </div>
   <div class="ifoot"><div class="idots" id="introDots"></div><button type="button" class="btn pri" id="introNext">Next</button></div>
@@ -1003,12 +1007,27 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle">
     <h2 id="dTitle">Your data</h2>
     <p id="dWhere" style="margin:0 0 6px"></p>
-    <p class="muted" style="margin:0 0 4px;font-size:15px">Frend never sends your notes anywhere. A backup is a small file with everything in it, so you can keep it safe or move Frend to another device.</p>
-    <h3>Back up</h3>
+    <p class="muted" style="margin:0 0 4px;font-size:15px">Everything lives on this phone. Back it up so a lost phone, or removing Frend from your Home Screen, never loses it.</p>
+    <div id="clBox">
+    <h3>Automatic backup</h3><small>Once a day, Frend saves a copy locked with a passphrase only you know. It’s scrambled before it leaves your phone, so no one else can read it, including whoever runs the server.</small>
+    <p id="clState" style="margin:8px 0 10px;font-size:15px"></p>
+    <div id="clForm" hidden>
+      <label class="f"><span>Your name or email</span><input id="clName" class="in-t" autocomplete="username" autocapitalize="off" placeholder="So your backup can be found again"></label>
+      <label class="f"><span>Passphrase</span><input id="clPass" class="in-t" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>
+      <label class="f" id="clPass2Row"><span>Passphrase again</span><input id="clPass2" class="in-t" type="password" autocomplete="new-password"></label>
+      <p class="muted" id="clWarn" style="font-size:14px;margin:0 0 10px">Frend can’t recover a forgotten passphrase. Without it, the backup can’t be opened by anyone, including you.</p>
+      <p id="clFound" style="font-size:15px;margin:0 0 10px" hidden></p>
+      <div class="row"><button type="button" class="btn pri sm" id="clGo">Turn on</button><button type="button" class="btn sm" id="clCancel">Cancel</button></div>
+    </div>
+    <div class="row" id="clBtns" style="flex-wrap:wrap;gap:8px"><button type="button" class="btn pri sm" id="clOn">Turn on</button><button type="button" class="btn sm" id="clNow">Back up now</button><button type="button" class="btn sm" id="clRestore">Restore from a backup</button><button type="button" class="btn sm quiet" id="clOff">Turn off</button></div>
+    </div>
+    <div id="fileBox">
+    <h3>Back up to a file</h3>
     <div class="row" style="margin-top:8px"><button type="button" class="btn pri" id="bkSave">Save a backup file</button><button type="button" class="btn" id="bkCopy">Copy backup</button></div>
     <h3>Restore</h3><small>This replaces what is in Frend now with the backup.</small>
     <label class="btn" style="display:inline-flex;align-items:center;margin-bottom:10px">Choose a backup file<input type="file" id="rsFile" accept=".json,application/json,text/plain" hidden></label>
     <textarea id="rsText" class="in-t" placeholder="Or paste a copied backup here" aria-label="Paste a backup"></textarea>
+    </div>
     <div class="foot"><button type="button" class="btn" data-close="dveil">Close</button><button type="button" class="btn pri" id="rsBtn">Restore</button></div>
   </div>
 </div>
@@ -1093,8 +1112,10 @@ function recPace(){
   const live=S.friends.filter(f=>f.name),cov=regularIds();let needC=0,needK=0;
   for(const f of live){if(cov.has(f.id))continue;const t=tierOf(f);needC+=7/t.catch;needK+=7/t.check}
   /* Some time together happens without a prompt, so catch-ups aim for most of the rhythm, not all of it. */
-  const fo=live.length?(['month','fortnight','week','week2'].find(k=>FO_N[k].wk>=needC*0.6)||'week2'):'week';
-  const ci=['mwf','weekdays','daily','twice'].find(k=>CI_N[k]>=needK-FO_N[fo].wk)||'twice';
+  /* Round to the nearest option rather than up, so Frend never asks for more than it needs to. */
+  const near=(opts,v,get)=>opts.reduce((a,b)=>Math.abs(Math.log(get(b)/Math.max(v,.05)))<Math.abs(Math.log(get(a)/Math.max(v,.05)))?b:a);
+  const fo=live.length?near(['month','fortnight','week'],needC*0.6,k=>FO_N[k].wk):'week';
+  const ci=near(['mwf','weekdays','daily','twice'],Math.max(needK-FO_N[fo].wk,1),k=>CI_N[k]);
   return {ci,fo,needC,needK,n:live.length,cov:live.filter(f=>cov.has(f.id)).length};
 }
 const busyOn=()=>{const b=S.meta.busy;return !!(b&&b.until&&b.until>=today())};
@@ -1299,7 +1320,7 @@ function syncAuto(){
 }
 function persist(){
   if(SIM)return;
-  syncAuto();nudgeSoon();
+  syncAuto();nudgeSoon();if(typeof cloudSoon==='function')cloudSoon();
   S.updated=Date.now();
   try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
   if(!ref)return;clearTimeout(timer);timer=setTimeout(flush,600);
@@ -1392,7 +1413,7 @@ function staggerHome(){
   home.classList.remove('stagger');void home.offsetWidth;home.classList.add('stagger');setTimeout(()=>home.classList.remove('stagger'),900);
 }
 
-const FOLD=new Set(['tvHide','yearHide','bkLater','hideSettled','planNo']),SWAP=new Set(['fnext','fskip','next','snooze']);
+const FOLD=new Set(['tvHide','yearHide','bkLater','hideSettled','planNo']),SWAP=new Set(['fnext','fskip','next','snooze','fswap']);
 function fold(el,done){
   if(!el||RM.matches){done();return}
   const hgt=el.offsetHeight;el.style.height=hgt+'px';el.style.overflow='hidden';void el.offsetHeight;
@@ -1590,7 +1611,7 @@ function periodInfo(){
       end=add(start,13);label='This fortnight';unit='fortnight';
     }else{end=add(start,6);label='This week';unit='week'}
   }
-  return {key:pc.fo+':'+ymd(start),start:ymd(start),end:ymd(end),label,unit,n:fo.n};
+  return {key:fo.unit+':'+ymd(start),start:ymd(start),end:ymd(end),label,unit,n:fo.n};
 }
 /* A trip only counts for the catch-up if its dates overlap this period. */
 function periodVisit(f,P){
@@ -1630,6 +1651,8 @@ function buildFocus(P){
 function focusNow(){
   const P=periodInfo();if(!P||!S.friends.length)return null;
   let fo=S.meta.focus;
+  /* Same week, just a different pace (or an older key): keep this week's picks rather than reshuffling. */
+  if(fo&&fo.key!==P.key){const [ok,os]=String(fo.key).split(':');if(os===P.start&&(ok===P.unit||(FO_N[ok]&&FO_N[ok].unit===P.unit)))fo.key=P.key}
   if(!fo||fo.key!==P.key||fo.sig!==periodTripSig(P)){buildFocus(P);persist();fo=S.meta.focus}
   fo.order=fo.order.filter(id=>friendById(id));
   for(const f of S.friends)if(!fo.order.includes(f.id))fo.order.push(f.id);
@@ -1674,6 +1697,7 @@ function renderThink(){
     :ai.away?n+' lives in '+(f.place||'another city').trim()+', so a video call is a great way to catch up.'
     :'Make time before '+endDay+'. A coffee, a walk or a meal is plenty.';
   box.innerHTML=RIDGE+'<p class="k lbl">'+esc(lbl)+'</p><h3'+(f.name.length>15?' class="long"':'')+'><button type="button" class="hname" data-act="open" data-id="'+esc(f.id)+'" aria-label="'+esc(f.name)+', open notes">'+esc(f.name)+'<svg class="nchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3><p class="since">'+esc(since)+'</p><p class="ftip">'+esc(tip)+'</p>'+briefFor(f)+
+    (x.pend.length>1?'<p class="alsowk">Also this week: '+x.pend.slice(1).map(id=>'<button type="button" data-act="fswap" data-id="'+esc(id)+'">'+esc(first(friendById(id).name))+'</button>').join(' and ')+'</p>':'')+
     '<div class="row fill"><button class="btn pri" data-act="caught" data-id="'+esc(f.id)+'">Caught up</button></div><div class="row fill" style="margin-top:8px">'+(pl?'<button class="btn" data-act="planOpen" data-pid="'+esc(pl.id)+'">See plan</button>':'<button class="btn" data-act="plan" data-id="'+esc(f.id)+'">Plan it</button>')+'<button class="btn" data-act="ideas" data-id="'+esc(f.id)+'">Catch-up ideas</button></div>'+
     '<div class="ctools">'+(fo.order.length>1?'<button type="button" class="icb" data-act="fnext" aria-label="Someone else" title="Someone else"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'')+'<button type="button" class="icb" data-act="fskip" aria-label="Not this '+P.unit+'" title="Not this '+P.unit+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
 }
@@ -1720,6 +1744,7 @@ $('busyDate').addEventListener('change',e=>{const v=e.target.value;if(v&&v>today
    Add the people who matter in a couple of minutes: import from a Contacts export, or answer three
    quick questions. Closeness and how you know people can be set as you go. Nothing leaves the phone. */
 let J=null;
+const JSEEN=[['','Last seen?'],['recent','Seen recently'],['months','Months ago'],['ages','Ages ago']];
 const JTIERS=[['inner','Inner circle'],['close','Close friend'],['good','Good friend'],['wider','Wider circle']];
 const jKey=n=>gkey(n);
 const jExisting=n=>S.friends.find(f=>gkey(f.name)===jKey(n));
@@ -1791,10 +1816,11 @@ function jRender(){
       '<div class="row" style="margin-top:6px"><button type="button" class="btn" id="jGrpSave"'+(g.met.trim()&&g.ids.size?'':' disabled')+'>Save this group</button></div>';
   }else if(st==='review'){
     stepL='Nearly done';title='Ready to add?';const n=J.people.length;next=n?'Add '+n+NB+(n===1?'friend':'friends'):'';
-    h='<p class="since" style="margin:0 0 6px">'+(n?'Check how close each person is. You can change anything later.':'No one added yet. Go back to add some names.')+'</p>'+
+    h='<p class="since" style="margin:0 0 6px">'+(n?'Check how close each person is, and roughly when you last saw them. It helps Frend suggest the right people first.':'No one added yet. Go back to add some names.')+'</p>'+
       JTIERS.map(([k,l])=>{const ps=J.people.filter(p=>(p.tier||'good')===k);if(!ps.length)return '';
         return '<h3 class="jtier">'+l+' <small class="muted" style="font-size:15px">'+ps.length+'</small></h3><ul class="jlist">'+ps.map(p=>{const ex=jExisting(p.name);
-          return '<li class="jrow"><span class="t"><span class="n">'+esc(p.name)+'</span><span class="s">'+esc([ex?'Already in Frend, details will be added':'',p.met,p.place,jBday(p.bday)].filter(Boolean).join(' · '))+'</span></span><select class="in-t" data-jtier="'+p.k+'" aria-label="How close is '+esc(p.name)+'">'+JTIERS.map(([v,lv])=>'<option value="'+v+'"'+((p.tier||'good')===v?' selected':'')+'>'+lv.split(' ')[0]+'</option>').join('')+'</select></li>'}).join('')+'</ul>'}).join('');
+          return '<li class="jrow"><span class="t"><span class="n">'+esc(p.name)+'</span><span class="s">'+esc([ex?'Already in Frend, details will be added':'',p.met,p.place,jBday(p.bday)].filter(Boolean).join(' · '))+'</span></span><span class="jsel"><select class="in-t" data-jtier="'+p.k+'" aria-label="How close is '+esc(p.name)+'">'+JTIERS.map(([v,lv])=>'<option value="'+v+'"'+((p.tier||'good')===v?' selected':'')+'>'+lv.split(' ')[0]+'</option>').join('')+'</select>'+
+            (ex?'':'<select class="in-t" data-jseen="'+p.k+'" aria-label="When did you last see '+esc(p.name)+'">'+JSEEN.map(([v,lv])=>'<option value="'+v+'"'+((p.seen||'')===v?' selected':'')+'>'+lv+'</option>').join('')+'</select>')+'</span></li>'}).join('')+'</ul>'}).join('');
   }
   $('jStep').textContent=stepL?'Jump start · '+stepL:'';$('jStep').hidden=!stepL;$('jTitle').textContent=title;
   b.innerHTML=h;$('jBack').textContent=back;$('jNext').textContent=next;$('jNext').hidden=!next;
@@ -1818,13 +1844,15 @@ function jGo(d){
   jRender();$('jveil').querySelector('.sheet').scrollTop=0;
 }
 function jFinish(){
-  if(!J||!J.people.length)return;let added=0,merged=0;
+  if(!J||!J.people.length)return;let added=0,merged=0;const had=S.friends.length;
   for(const p of J.people){
     const ex=jExisting(p.name);
     if(ex){if(!ex.birthday&&p.bday)ex.birthday=p.bday;if(!ex.place&&p.place)ex.place=p.place;if(!ex.met&&p.met)ex.met=p.met;merged++;continue}
-    S.friends.push(norm({friends:[{id:uid(),name:p.name,tier:p.tier||'good',birthday:p.bday||'',place:p.place||'',met:p.met||''}]}).friends[0]);added++;
+    const nf=norm({friends:[{id:uid(),name:p.name,tier:p.tier||'good',birthday:p.bday||'',place:p.place||'',met:p.met||''}]}).friends[0];
+    const sn={recent:[14,7],months:[90,45],ages:[365,200]}[p.seen];if(sn){nf.last=addDays(today(),-sn[0]);nf.lastReach=addDays(today(),-sn[1])}
+    S.friends.push(nf);added++;
   }
-  S.meta.focus=null;S.meta.day=null;J=null;persist();closeVeil('jveil');render();geocodeAll();
+  if(!had){S.meta.focus=null;S.meta.day=null}J=null;persist();closeVeil('jveil');render();geocodeAll();
   toast((added?added+NB+(added===1?'friend':'friends')+' added. ':'')+(merged?merged+' already here, details added. ':'')+'Welcome to a fuller Frend.');
 }
 $('jveil').addEventListener('click',e=>{
@@ -1847,6 +1875,7 @@ $('jveil').addEventListener('change',e=>{
   if(!J)return;const t=e.target;
   if(t.dataset.jpick){t.checked?J.picked.add(t.dataset.jpick):J.picked.delete(t.dataset.jpick);$('jNext').hidden=!J.picked.size;$('jNext').textContent='Next';const c=$('jveil').querySelector('.jcount');if(c)c.textContent=J.picked.size?J.picked.size+' picked':'None picked yet'}
   else if(t.dataset.jtier){const p=J.people.find(x=>x.k===t.dataset.jtier);if(p){p.tier=t.value;jRender()}}
+  else if(t.dataset.jseen){const p=J.people.find(x=>x.k===t.dataset.jseen);if(p)p.seen=t.value}
 });
 $('jveil').addEventListener('input',e=>{
   if(!J)return;const t=e.target;
@@ -1937,7 +1966,7 @@ $('introNext').onclick=()=>introGo(introPage()+1);
 $('introSkip').onclick=()=>introGo($('introPages').children.length-1);
 $('introDots').addEventListener('click',e=>{const d=e.target.closest('[data-idot]');if(d)introGo(Number(d.dataset.idot))});
 $('intro').addEventListener('click',e=>{const b=e.target.closest('[data-intro]');if(!b)return;const k=b.dataset.intro;
-  introClose(k==='jump'?jumpOpen:k==='one'?()=>openSheet():null)});
+  introClose(k==='jump'?jumpOpen:k==='one'?()=>openSheet():k==='restore'?()=>{openData();clMode('restore')}:null)});
 $('intro').addEventListener('keydown',e=>{if(e.key==='ArrowRight')introGo(introPage()+1);else if(e.key==='ArrowLeft')introGo(Math.max(0,introPage()-1));else if(e.key==='Escape')introClose()});
 
 /* ---------- regular catch-ups ---------- */
@@ -1960,7 +1989,19 @@ function dueRegulars(){
   }
   return out;
 }
-let regPick={};
+let regPick={},regDirty=false;
+/* Who usually comes: anyone there for at least half of the last few times. */
+function usualOf(c,ms){
+  const ss=Object.entries(c.sessions||{}).filter(([,v])=>v&&!v.skipped&&Array.isArray(v.there)).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,4);
+  if(ss.length<2)return ms.slice();
+  const u=ms.filter(id=>ss.filter(([,v])=>v.there.includes(id)).length*2>=ss.length);return u.length?u:ms.slice();
+}
+const sameIds=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+/* A group you've left unanswered the last two times doesn't get a morning notification. The card still shows. */
+function regIgnored(c,occ){
+  const ev=c.sched&&c.sched.every;if(!ev)return false;const asked=S.meta.regAsked||{};
+  return [1,2].every(k=>{const o=addDays(occ,-ev*k);return asked[c.id+'|'+o]&&!(c.sessions||{})[o]});
+}
 function renderRegulars(){
   const list=dueRegulars(),sec=$('regSec');
   if(!list.length){sec.hidden=true;return}
@@ -1972,12 +2013,13 @@ function renderRegulars(){
         '<ul class="miss">'+left.map(id=>{const f=friendById(id);return '<li><span class="n">'+esc(f.name)+'</span><button class="btn sm pri" data-rmsg="'+esc(c.id)+'|'+occ+'|'+esc(id)+'">Message</button><button class="btn sm" data-rdone="'+esc(c.id)+'|'+occ+'|'+esc(id)+'">Checked in</button></li>'}).join('')+'</ul>'+
         '<div class="row sec"><button class="btn quiet" data-rclear="'+esc(c.id)+'|'+occ+'">Not needed</button></div></div>';
     }
-    const pick=regPick[k]||(regPick[k]=ms.slice());
-    const all=pick.length===ms.length,one=ms.length===1,f1=friendById(ms[0]);
+    if(!SIM){const A=S.meta.regAsked=S.meta.regAsked||{};if(!A[k]){A[k]=1;const ks=Object.keys(A);if(ks.length>60)ks.slice(0,ks.length-60).forEach(x=>delete A[x]);regDirty=true}}
+    const usual=usualOf(c,ms),pick=regPick[k]||(regPick[k]=usual.slice());
+    const all=pick.length===ms.length,one=ms.length===1,f1=friendById(ms[0]),asUsual=!all&&sameIds(pick,usual);
     const title=one?name+' with '+esc(first(f1.name)):name;
     return '<div class="reg"><p class="k lbl">Regular catch-up · '+esc(cap1(whenWord(occ)))+'</p><h3>'+title+'</h3>'+
       (one?'<p>Did you see '+esc(first(f1.name))+'?</p>':'<p>Who was there? Tap anyone who missed it.</p><div class="chips">'+ms.map(id=>{const f=friendById(id);return '<button type="button" class="chip" data-rtoggle="'+esc(k)+'|'+esc(id)+'" aria-pressed="'+pick.includes(id)+'">'+esc(first(f.name))+'</button>'}).join('')+'</div>')+
-      '<div class="row fill"><button class="btn pri" data-rsave="'+esc(k)+'">'+(one?esc(first(f1.name))+' was there':all?'Everyone was there':'Save ('+pick.length+' there)')+'</button>'+
+      '<div class="row fill"><button class="btn pri" data-rsave="'+esc(k)+'">'+(one?esc(first(f1.name))+' was there':all?'Everyone was there':asUsual?'Same as usual':'Save ('+pick.length+' there)')+'</button>'+
       (one?'<button class="btn" data-rmissone="'+esc(k)+'">'+esc(first(f1.name))+' wasn’t</button>':'')+'</div>'+
       '<div class="row sec"><button class="btn quiet" data-rnote="'+esc(k)+'">Add a note</button><button class="btn quiet" data-rskip="'+esc(k)+'">I didn’t go</button></div></div>';
   }).join('');
@@ -1985,8 +2027,9 @@ function renderRegulars(){
 function regRecord(k,there){
   const [cid,occ]=k.split('|'),c=S.circles.find(x=>x.id===cid);if(!c)return [];
   const ms=membersOf(c).filter(id=>friendById(id));there=there.filter(id=>ms.includes(id));
-  const missed=ms.filter(id=>!there.includes(id));
-  c.sessions=c.sessions||{};c.sessions[occ]={there,missed,followed:[]};
+  const missed=ms.filter(id=>!there.includes(id)),usual=usualOf(c,ms);
+  /* Only someone who usually comes gets a "missed you" nudge. Regular absentees aren't flagged every week. */
+  c.sessions=c.sessions||{};c.sessions[occ]={there,missed,followed:missed.filter(id=>!usual.includes(id))};
   const keys=Object.keys(c.sessions).sort();while(keys.length>12)delete c.sessions[keys.shift()];
   if(there.length&&(!c.last||occ>c.last))c.last=occ;
   delete regPick[k];return missed;
@@ -2118,7 +2161,8 @@ $('xList').addEventListener('change',e=>{const id=e.target.dataset.xdone;if(!id)
 const yYear=()=>{const t=today();return t.slice(5)<'02-01'?String(Number(t.slice(0,4))-1):t.slice(0,4)};
 const yOn=()=>{const md=today().slice(5);return md>='12-01'||md<='01-15'};
 function renderYearCard(){
-  const sec=$('yearSec');if(!yOn()||!S.friends.length||S.meta.yearSeen===yYear()+'x'){sec.hidden=true;return}
+  const sec=$('yearSec'),Y=yYear(),moments=S.friends.reduce((n,f)=>n+(f.history||[]).concat(f.reaches||[]).filter(d=>d&&d.slice(0,4)===Y).length,0);
+  if(!yOn()||!S.friends.length||S.meta.yearSeen===yYear()+'x'||moments<6){sec.hidden=true;return}
   $('yearCard').innerHTML='<p class="k" style="color:var(--soft)">Year in friendships</p><p>A warm look back at the people you made time for in '+yYear()+'.</p><div class="row"><button class="btn sm" data-act="year">Look back</button></div><div class="ctools">'+'<button type="button" class="icb" data-act="yearHide" aria-label="Not now" title="Not now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+'</div>';
   sec.hidden=false;
 }
@@ -2156,9 +2200,10 @@ function renderBackupCard(){
   const sec=$('bkSec'),m=S.meta;
   if(inClaude||S.friends.length<3){sec.hidden=true;return}
   if(!m.firstUse){m.firstUse=today();persist()}
+  const cc=cloudCfg();if(cc&&cc.at&&Date.now()-cc.at<4*864e5){sec.hidden=true;return}
   const last=m.lastBackup||m.firstUse,due=daysBetween(last,today())>=(m.lastBackup?30:14)&&!(m.bkSnooze&&m.bkSnooze>today());
   if(!due){sec.hidden=true;return}
-  $('bkCard').innerHTML='<p class="k" style="color:var(--soft)">Keep your notes safe</p><p>'+(m.lastBackup?'Last backup '+ago(m.lastBackup)+'.':'No backup yet.')+' Your notes live only on this phone. Save a copy to iCloud Drive.</p><div class="row"><button class="btn sm" data-act="bkNow">Save a backup</button></div><div class="ctools">'+'<button type="button" class="icb" data-act="bkLater" aria-label="Not now" title="Not now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+'</div>';
+  $('bkCard').innerHTML='<p class="k" style="color:var(--soft)">Keep your notes safe</p><p>'+(m.lastBackup?'Last backup '+ago(m.lastBackup)+'.':'No backup yet.')+' Your notes live only on this phone. Turn on automatic backup, or save a copy to Files.</p><div class="row"><button class="btn sm" data-act="data">Back up</button></div><div class="ctools">'+'<button type="button" class="icb" data-act="bkLater" aria-label="Not now" title="Not now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+'</div>';
   sec.hidden=false;
 }
 
@@ -2415,6 +2460,12 @@ $('fTlList').addEventListener('click',e=>{const b=e.target.closest('[data-tle]')
 function isCheckinDay(){const c=pace().ci,dow=parse(today()).getDay();return ['daily','twice','three'].includes(c)||(c==='weekdays'&&dow>=1&&dow<=5)||(c==='mwf'&&[1,3,5].includes(dow))}
 function ciList(){const d=dayOrder(),fids=focusIdsActive(),busy=new Set(dueRegulars().flatMap(x=>x.mode==='ask'?x.ms:x.left));let list=d.order.filter(id=>!fids.includes(id)&&!busy.has(id));if(!list.length)list=d.order;return {d,list}}
 const ciToday=()=>{const L=S.meta.ciLog;return L&&L.date===today()?L.ids:[]};
+/* Contact logged anywhere (a profile, the + menu, the timeline) with today's check-in friend counts. */
+function ciSync(){
+  if(!isCheckinDay())return false;let ch=false;
+  for(let k=0;k<3;k++){if(S.meta.ciDone===today())break;const f=ciCurrent();if(!f||contactOf(f)!==today()||ciToday().includes(f.id))break;ciMark(f.id);ch=true}
+  return ch;
+}
 function ciMark(id){
   const t=today();if(!S.meta.ciLog||S.meta.ciLog.date!==t)S.meta.ciLog={date:t,ids:[]};
   if(!S.meta.ciLog.ids.includes(id))S.meta.ciLog.ids.push(id);
@@ -2429,6 +2480,7 @@ function advanceCheckin(skipDone){
 }
 function renderCheckin(){
   const sec=$('ciSec'),box=$('ci');box.classList.remove('calm');
+  if(!SIM&&S.friends.length&&ciSync())persist();
   if(!S.friends.length||!isCheckinDay()||S.friends.length<2&&focusIdActive()){sec.hidden=true;return}
   sec.hidden=false;
   const tgt=ciTarget(),doneIds=ciToday().filter(id=>friendById(id));
@@ -2743,7 +2795,8 @@ function reflectionToday(){
 }
 function renderReflect(){
   const sec=$('reflectSec');
-  if(!S.friends.length||S.meta.reflected===today()){sec.hidden=true;return}
+  const dow=parse(today()).getDay();
+  if(!S.friends.length||S.meta.reflected===today()||![0,3].includes(dow)){sec.hidden=true;return}
   $('reflectText').textContent=reflectionToday()[0];
   $('reflectPeople').hidden=true;$('reflectPick').hidden=false;sec.hidden=false;
 }
@@ -2774,7 +2827,7 @@ function render(){
   $('date').textContent=now.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
   $('greet').textContent=h<12?'Good morning!':h<17?'Good afternoon!':'Good evening!';
   $('greetSub').textContent=view==='home'?'Who\u2019s on your mind today?':'All the good people in your life.';
-  if(view==='home'){setTimeout(limitAlso,0);applyMove();renderThink();renderTravel();renderMove();renderRegulars();renderCheckin();renderXmasCard();renderPlanCheck();renderSuggest();renderReflect();renderYearCard();renderGap();renderBdays();renderBackupCard();$('sync').textContent=syncMsg}
+  if(view==='home'){setTimeout(limitAlso,0);applyMove();renderThink();renderTravel();renderMove();renderRegulars();if(regDirty){regDirty=false;persist()}renderCheckin();renderXmasCard();renderPlanCheck();renderSuggest();renderReflect();renderYearCard();renderGap();renderNtLost();renderBdays();renderBackupCard();$('sync').textContent=syncMsg}
   else if(view==='timeline'){renderTimelineView();sizeTl()}
   else renderFriends();
 }
@@ -3453,7 +3506,7 @@ function nudgeDay(off,prev,assumed,recent){
     if(bd.length)out.m={t:bd.length>1?'Birthdays today':'It’s '+first(bd[0].name)+'’s birthday',b:(bd.length>1?namesOf(bd.map(f=>f.id))+'. ':'')+'A message from you would mean a lot today.',u:'#go=friend&id='+bd[0].id,p:{t:'A special day',b:'Someone has a birthday today. Tap to see who.',u:'#go=friend&id='+bd[0].id}};
     else if(bg.length)out.m={t:'A big day for '+first(bg[0].f.name),b:'Today is “'+bg[0].x.text+'”. A quick message to say you’re thinking of them could mean a lot.',u:'#go=friend&id='+bg[0].f.id,p:{t:'A big day for someone',b:'Tap to see who.',u:'#go=friend&id='+bg[0].f.id}};
     if(!out.m){
-      const rg=dueRegulars().find(x=>x.mode==='ask'&&x.occ===y);
+      const rg=dueRegulars().find(x=>x.mode==='ask'&&x.occ===y&&!regIgnored(x.c,x.occ));
       const pl=(S.plans||[]).find(x=>x.date===y&&x.ids.some(id=>friendById(id)));
       if(rg)out.m={t:'How was '+placeWord(rg.c.name)+'?',b:'Tap to note who was there.',u:'#go=regs',p:{t:'How was yesterday?',b:'Tap to note who was there.',u:'#go=regs'}};
       else if(pl)out.m={t:'How was '+(pl.what?pl.what.charAt(0).toLowerCase()+pl.what.slice(1)+' with ':'your catch-up with ')+namesOf(pl.ids)+'?',b:'Tap to note it, and anything worth remembering.',u:'#go=plancheck',p:{t:'How was your catch-up?',b:'Tap to note it.',u:'#go=plancheck'}};
@@ -3474,6 +3527,7 @@ function nudgeDay(off,prev,assumed,recent){
         const nm=fs.length>3?fs.slice(0,2).map(f=>first(f.name)).join(', ')+' and '+(fs.length-2)+' others':namesOf(fs.map(f=>f.id));
         out.m={t:'Off to '+t.place.trim()+(k===6?' next week':' soon'),b:'Want to let '+nm+' know you’re coming?',u:'#go=trips',p:{t:'A trip coming up',b:'Want to let friends there know you’re coming?',u:'#go=trips'}};break}
     }
+    ciSync();
     const ci=isCheckinDay()&&S.meta.ciDone!==d?ciCurrent():null;
     if(!out.m&&ci)out.m=ciNudge(ci,d,recent);
     /* Evening, only if something is still open. */
@@ -3487,6 +3541,8 @@ function nudgeDay(off,prev,assumed,recent){
 function nudgePlan(){
   if(!S.meta.salt){S.meta.salt=uid();persist()}
   const plan={},pause=nudgeState().pause||'',assumed=[];let prev=null;
+  /* If yesterday's morning already carried this week's catch-up idea, don't send it again today. */
+  const y0=nudgeDay(-1,null,[],[]);if(y0&&y0.m&&y0.m.focusKey)prev={focusKey:y0.m.focusKey};
   for(let i=0;i<NUDGE_DAYS;i++){
     const recent=[1,2,3].map(k=>plan[addDays(today(),i-k)]).filter(x=>x&&x.m).map(x=>x.m.t+'|'+x.m.b);
     const day=nudgeDay(i,prev,assumed,recent)||{m:null,e:null},d=addDays(today(),i);
@@ -3507,7 +3563,7 @@ async function nudgeSync(force){
   const st=nudgeState();if(!st.on||!NUDGE_URL||!pushOk())return false;
   const plan=nudgePlan(),s0=settings();
   await idbPut('plan',{plan,priv:s0.np==='private',made:today()});
-  const sub=await nudgeSub();if(!sub){S.meta.nudge=Object.assign({},st,{on:false});persist();nudgeUi();return false}
+  const sub=await nudgeSub();if(!sub){S.meta.nudge=Object.assign({},st,{on:false,lost:true});persist();nudgeUi();render();return false}
   const days={};for(const [d,x] of Object.entries(plan))days[d]={m:!!x.m,e:!!x.e};
   const body={id:st.id,sub:sub.toJSON(),tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Australia/Brisbane',win:{m:NWIN.m[s0.nm]||NWIN.m.mid,e:NWIN.e[s0.ne]||NWIN.e.eve},days};
   const sig=JSON.stringify(body);let last='';try{last=localStorage.getItem('frend-nudge-sig')||''}catch(e){}
@@ -3527,7 +3583,7 @@ async function nudgeOn(){
     if(sub&&nudgeState().key&&nudgeState().key!==key){await sub.unsubscribe();sub=null}
     if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uBytes(key)});
     const id=nudgeState().id||[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
-    S.meta.nudge=Object.assign({},nudgeState(),{id,key,on:true});persist();
+    S.meta.nudge=Object.assign({},nudgeState(),{id,key,on:true,lost:false});persist();
     const ok=await nudgeSync(true);
     toast(ok?'Notifications are on. Gentle ones, promise.':'Turned on, but Frend couldn’t reach its server. It will try again later.');
   }catch(e){toast('Frend couldn’t turn on notifications. Try again in a moment.')}
@@ -3566,6 +3622,15 @@ $('ntTest').onclick=async()=>{
   try{const r=await fetch(NUDGE_URL.replace(/\/$/,'')+'/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:st.id})});const j=await r.json();toast(j.ok?'Sent. It should arrive in a moment.':'The test didn’t go through. Try turning notifications off and on again.')}catch(e){toast('Frend couldn’t reach its server. Check your connection.')}
   $('ntTest').textContent='Send a test';
 };
+function renderNtLost(){
+  const sec=$('ntLostSec'),st=nudgeState();
+  if(!st.lost||inClaude){sec.hidden=true;return}
+  const denied=pushOk()&&Notification.permission==='denied';
+  $('ntLostCard').innerHTML='<p class="k" style="color:var(--soft)">Notifications stopped</p><p>'+(denied?'They’re switched off for Frend in your phone’s settings. You can turn them back on under Settings, Notifications, Frend.':'Your phone switched off Frend’s notifications. Would you like them back?')+'</p>'+
+    (denied?'':'<div class="row"><button class="btn sm pri" data-act="ntBack">Turn back on</button></div>')+
+    '<div class="ctools"><button type="button" class="icb" data-act="ntLostX" aria-label="Not now" title="Not now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
+  sec.hidden=false;
+}
 /* Opening Frend from a notification takes you straight to the right card. */
 function nudgeGo(u){
   const q=new URLSearchParams((u||'').replace(/^#/,''));const go=q.get('go');if(!go)return;
@@ -3595,11 +3660,14 @@ document.addEventListener('click',e=>{
   else if(a==='unsnooze'){S.meta.snooze='';persist();renderCheckin()}
   else if(a==='reached')openLog('reach',[b.dataset.id]);
   else if(a==='ciMore'){S.meta.ciDone='';advanceCheckin(true);persist();renderCheckin()}
+  else if(a==='fswap'){const x=focusNow();if(x){x.fo.picks=[b.dataset.id].concat(x.fo.picks.filter(id=>id!==b.dataset.id));persist();renderThink()}}
   else if(a==='fnext'){const x=focusNow();if(x&&x.pend.length){const cur=x.pend[0],fo=x.fo;fo.gone=[...new Set(fo.gone.concat(cur))];
     let nx=fo.order.find(id=>!fo.picks.includes(id)&&!fo.gone.includes(id)&&catchWeight(friendById(id),x.P)>0.05);
     if(!nx){fo.gone=[cur];nx=fo.order.find(id=>!fo.picks.includes(id)&&id!==cur)}
     if(nx)fo.picks=fo.picks.map(id=>id===cur?nx:id);persist();render()}}
   else if(a==='jump')jumpOpen();
+  else if(a==='ntBack'){nudgeOn().then(()=>render())}
+  else if(a==='ntLostX'){S.meta.nudge=Object.assign({},nudgeState(),{lost:false});persist();fold($('ntLostSec'),()=>render())}
   else if(a==='tour'){closeVeil('aveil');setTimeout(introOpen,200)}
   else if(a==='gapSave')gapSave();
   else if(a==='gapLater'){gapRest(14);persist();fold($('gapSec'),()=>render())}
@@ -3792,13 +3860,96 @@ const backup=()=>JSON.stringify({app:'frend',version:1,exported:new Date().toISO
 function openData(){
   const n=S.friends.length,c=S.circles.length;
   $('dWhere').textContent=(n?n+NB+(n===1?'friend':'friends')+(c?' and '+c+NB+(c===1?'circle':'circles'):''):'Nothing saved yet')+'. '+(ref?'Saved to your Claude account.':'Saved on this device.');
-  $('bkSave').hidden=!canSave();$('rsText').value='';rsArm=false;$('rsBtn').textContent='Restore';
+  $('bkSave').hidden=!canSave();$('rsText').value='';rsArm=false;$('rsBtn').textContent='Restore';clM='';clArm=null;clUi();
   openVeil('dveil');
 }
 $('bkSave').onclick=async()=>{try{await saveFile('Frend backup '+today()+'.json',backup(),'application/json');S.meta.lastBackup=today();persist();renderBackupCard();toast('Backup saved.')}catch(e){toast('The backup was not saved.')}};
 $('bkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(backup());S.meta.lastBackup=today();persist();toast('Backup copied. Paste it into Restore in the other Frend.')}catch(e){$('rsText').value=backup();$('rsText').select();toast('Copy the text in the box below.')}};
 $('rsFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;$('rsText').value=await f.text();e.target.value='';toast('Backup loaded. Tap Restore.')});
 let rsArm=false;
+/* ---------- automatic encrypted backup ----------
+   Your name and passphrase are stretched (PBKDF2, 250,000 rounds) into two things on the phone: a key that
+   encrypts the backup (AES-GCM) and a separate code the server files it under. The passphrase never leaves the
+   phone, and the server only ever sees scrambled text. The same name and passphrase find and open it on a new phone. */
+const CLOUD_K='frend-cloud';
+const cloudCfg=()=>{try{return JSON.parse(localStorage.getItem(CLOUD_K)||'null')}catch(e){return null}};
+const cloudSet=c=>{try{c?localStorage.setItem(CLOUD_K,JSON.stringify(c)):localStorage.removeItem(CLOUD_K)}catch(e){}};
+function toB64(u8){let x='';for(let i=0;i<u8.length;i+=0x8000)x+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(x)}
+const fromB64=v=>Uint8Array.from(atob(v),c=>c.charCodeAt(0));
+async function cloudDerive(name,pass){
+  const te=new TextEncoder(),base=await crypto.subtle.importKey('raw',te.encode(pass),'PBKDF2',false,['deriveBits']);
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode('frend-backup|'+name.trim().toLowerCase()),iterations:250000},base,512));
+  const k=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bits.slice(32)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  return {k,key:toB64(bits.slice(0,32)),name:name.trim()};
+}
+async function gz(u8,pack){
+  if(typeof CompressionStream==='undefined')return null;
+  try{const st=new Blob([u8]).stream().pipeThrough(pack?new CompressionStream('gzip'):new DecompressionStream('gzip'));return new Uint8Array(await new Response(st).arrayBuffer())}catch(e){return null}
+}
+async function cloudSeal(cfg,text){
+  let data=new TextEncoder().encode(text),z=false;const c=await gz(data,true);if(c){data=c;z=true}
+  const iv=crypto.getRandomValues(new Uint8Array(12)),key=await crypto.subtle.importKey('raw',fromB64(cfg.key),'AES-GCM',false,['encrypt']);
+  return JSON.stringify({v:1,z,iv:toB64(iv),ct:toB64(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,data)))});
+}
+async function cloudOpen(cfg,blob){
+  const o=JSON.parse(blob),key=await crypto.subtle.importKey('raw',fromB64(cfg.key),'AES-GCM',false,['decrypt']);
+  let data=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(o.iv)},key,fromB64(o.ct)));
+  if(o.z){const d=await gz(data,false);if(!d)throw new Error('unzip');data=d}
+  return new TextDecoder().decode(data);
+}
+async function cloudPost(path,body){
+  const r=await fetch(NUDGE_URL.replace(/\/$/,'')+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'failed'),{status:r.status});return j;
+}
+var cloudBusy=false,cloudT=null;
+async function cloudBackup(force){
+  const cfg=cloudCfg();if(!cfg||!NUDGE_URL||cloudBusy)return false;
+  const raw=JSON.stringify(S),sig=hash(raw)+':'+raw.length;
+  if(!force&&(cfg.sig===sig||cfg.at&&Date.now()-cfg.at<6*36e5))return true;
+  cloudBusy=true;
+  try{const blob=await cloudSeal(cfg,backup());await cloudPost('/backup/put',{k:cfg.k,data:blob});Object.assign(cfg,{sig,at:Date.now(),err:''});cloudSet(cfg);return true}
+  catch(e){cfg.err=e.status===403?'full':'offline';cloudSet(cfg);return false}
+  finally{cloudBusy=false;if(!$('dveil').hidden)clUi()}
+}
+function cloudSoon(){if(SIM||!cloudCfg())return;clearTimeout(cloudT);cloudT=setTimeout(()=>cloudBackup(false),20000)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&cloudCfg())cloudBackup(false)});
+setTimeout(()=>cloudBackup(false),5000);
+var clM='',clArm=null;
+function clMode(m){clM=m;clArm=null;clUi();if(m)setTimeout(()=>{const el=m==='restore'?$('clName'):$('clName');el.focus();$('clBox').scrollIntoView({block:'start',behavior:RM.matches?'auto':'smooth'})},250)}
+function clUi(){
+  const cfg=cloudCfg(),box=$('clBox');box.hidden=inClaude||!NUDGE_URL;if(box.hidden)return;
+  $('clState').textContent=cfg?(cfg.at?'On. Last saved '+(daysBetween(ymd(new Date(cfg.at)),today())===0?'today':ago(ymd(new Date(cfg.at))))+(cfg.err==='offline'?'. The last try didn’t go through; Frend will try again.':cfg.err==='full'?'. The backup server is full. Let Sam know.':'.'):'On. Saving the first copy…'):'Off.';
+  const form=!!clM;$('clForm').hidden=!form;$('clBtns').hidden=form;$('fileBox').hidden=form;$('rsBtn').hidden=form;
+  $('clOn').hidden=!!cfg;$('clNow').hidden=!cfg;$('clOff').hidden=!cfg;
+  $('clPass2Row').hidden=clM!=='setup';$('clWarn').hidden=clM!=='setup';
+  $('clGo').textContent=clArm?(S.friends.length?'Replace this phone’s data':'Restore it'):clM==='restore'?'Find my backup':'Turn on';
+  $('clFound').hidden=!clArm;if(clArm)$('clFound').textContent='Found a backup from '+fmtDay(parse(ymd(new Date(clArm.at||Date.now()))))+' with '+clArm.n+NB+(clArm.n===1?'friend':'friends')+'.'+(S.friends.length?' Restoring replaces what’s on this phone now.':'');
+}
+$('clOn').onclick=()=>clMode('setup');
+$('clRestore').onclick=()=>clMode('restore');
+$('clCancel').onclick=()=>{$('clPass').value='';$('clPass2').value='';clMode('')};
+$('clNow').onclick=async()=>{$('clNow').textContent='Saving…';const ok=await cloudBackup(true);$('clNow').textContent='Back up now';toast(ok?'Backed up.':'Couldn’t reach the backup server. Check your connection.')};
+$('clOff').onclick=async()=>{const cfg=cloudCfg();if(!cfg)return;cloudSet(null);try{await cloudPost('/backup/del',{k:cfg.k})}catch(e){}clUi();toast('Automatic backup is off, and the saved copy was deleted.')};
+$('clGo').onclick=async()=>{
+  const name=$('clName').value.trim(),pass=$('clPass').value;
+  if(clArm){S=norm(clArm.d);persist();cloudSet(clArm.cfg);$('clPass').value='';clMode('');closeVeil('dveil');render();toast('Welcome back. Restored '+S.friends.length+NB+(S.friends.length===1?'friend':'friends')+'.');return}
+  if(!name){$('clName').focus();toast('Add your name or email, so your backup can be found again.');return}
+  if(pass.length<8){$('clPass').focus();toast('Use a passphrase of at least 8 characters.');return}
+  if(clM==='setup'&&pass!==$('clPass2').value){$('clPass2').focus();toast('The two passphrases don’t match.');return}
+  $('clGo').disabled=true;$('clGo').textContent=clM==='restore'?'Looking…':'Turning on…';
+  try{
+    const cfg=await cloudDerive(name,pass);
+    if(clM==='restore'){
+      let j;try{j=await cloudPost('/backup/get',{k:cfg.k})}catch(e){toast(e.status===404?'No backup found for that name and passphrase. Check both and try again.':'Couldn’t reach the backup server. Check your connection.');return}
+      let d;try{const o=JSON.parse(await cloudOpen(cfg,j.data));d=o&&o.data?o.data:o}catch(e){toast('That backup couldn’t be opened. Check your passphrase.');return}
+      if(!d||!Array.isArray(d.friends)){toast('That backup couldn’t be opened.');return}
+      clArm={d,cfg:Object.assign(cfg,{at:j.at||Date.now()}),at:j.at,n:d.friends.length};clUi();return;
+    }
+    cloudSet(cfg);$('clPass').value='';$('clPass2').value='';clMode('');
+    const ok=await cloudBackup(true);toast(ok?'Automatic backup is on. Keep your passphrase somewhere safe.':'Turned on, but the first copy didn’t go through. Frend will try again.');
+  }finally{$('clGo').disabled=false;clUi()}
+};
+
 $('rsBtn').onclick=()=>{
   let o;try{o=JSON.parse($('rsText').value.trim())}catch(e){toast('That does not look like a Frend backup.');return}
   const d=o&&o.data?o.data:o;
@@ -3811,7 +3962,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='45';
+const APP_VERSION='46';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
@@ -3831,7 +3982,7 @@ if(!inClaude){
   geocodeAll();checkHere();checkUpdate();
   if(!S.meta.seenIntro&&!S.friends.length&&!inClaude)introOpen();
   if(/go=/.test(location.hash)){const h=location.hash;history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>nudgeGo(h),400)}
-  setTimeout(()=>{if(nudgeState().on)nudgeSync(false)},2500);
+  setTimeout(()=>{const st=nudgeState();if(st.on&&pushOk()&&Notification.permission==='denied'){S.meta.nudge=Object.assign({},st,{on:false,lost:true});persist();render()}else if(st.on)nudgeSync(false)},2500);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkHere();checkUpdate();if(S.meta.day&&S.meta.day.date!==today())render();if(nudgeState().on)nudgeSoon()}});
 }
 

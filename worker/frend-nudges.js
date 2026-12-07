@@ -4,6 +4,10 @@
 
 const VAPID_SUB = 'https://sammunger.github.io/Frend/';
 const ORIGINS = ['https://sammunger.github.io', 'http://localhost:8765'];
+// Room for you and your friends' phones, and no more, so no one else can fill up the free storage.
+const MAX_DEVICES = 30, MAX_BACKUPS = 40, MAX_BACKUP_CHARS = 4000000;
+// If Frend hasn't been opened for a while, a gentle weekly nudge, for up to 12 weeks.
+const LAPSED_WEEKS = 12;
 
 export default {
   async fetch(req, env) {
@@ -21,6 +25,26 @@ export default {
     if (req.method !== 'POST') return json({ error: 'not found' }, 404);
     let b;
     try { b = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
+    /* Encrypted backups. Frend encrypts on the phone with a passphrase only you know; this server
+       only ever holds scrambled text it cannot read, stored under a code derived from that passphrase. */
+    if (url.pathname.startsWith('/backup/')) {
+      if (!b || typeof b.k !== 'string' || !/^[a-f0-9]{64}$/.test(b.k)) return json({ error: 'bad key' }, 400);
+      const bk = 'b:' + b.k;
+      if (url.pathname === '/backup/put') {
+        if (typeof b.data !== 'string' || !b.data.length || b.data.length > MAX_BACKUP_CHARS) return json({ error: 'bad backup' }, 400);
+        const had = await env.NUDGES.get(bk);
+        if (!had && (await count(env, 'b:')) >= MAX_BACKUPS) return json({ error: 'full' }, 403);
+        await env.NUDGES.put(bk, b.data, { metadata: { at: Date.now() } });
+        return json({ ok: true, at: Date.now() });
+      }
+      if (url.pathname === '/backup/get') {
+        const r = await env.NUDGES.getWithMetadata(bk);
+        if (!r || r.value == null) return json({ error: 'not found' }, 404);
+        return json({ ok: true, data: r.value, at: r.metadata && r.metadata.at });
+      }
+      if (url.pathname === '/backup/del') { await env.NUDGES.delete(bk); return json({ ok: true }); }
+      return json({ error: 'not found' }, 404);
+    }
     if (!b || typeof b.id !== 'string' || !/^[a-z0-9]{16,64}$/i.test(b.id)) return json({ error: 'bad id' }, 400);
     const key = 'u:' + b.id;
     if (url.pathname === '/save') {
@@ -28,6 +52,7 @@ export default {
       if (!sub || typeof sub.endpoint !== 'string' || !/^https:\/\//.test(sub.endpoint) || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return json({ error: 'bad subscription' }, 400);
       if (typeof b.tz !== 'string' || !validTz(b.tz)) return json({ error: 'bad time zone' }, 400);
       const old = await env.NUDGES.get(key, 'json');
+      if (!old && (await count(env, 'u:')) >= MAX_DEVICES) return json({ error: 'full' }, 403);
       const days = {};
       for (const [d, v] of Object.entries(b.days || {}).slice(0, 40)) if (/^\d{4}-\d{2}-\d{2}$/.test(d)) days[d] = { m: !!(v && v.m), e: !!(v && v.e) };
       const rec = {
@@ -35,6 +60,7 @@ export default {
         tz: b.tz,
         win: { m: win(b.win && b.win.m, [450, 570]), e: win(b.win && b.win.e, [1050, 1200]) },
         days,
+        until: Object.keys(days).sort().pop() || '',
         sent: old && old.sent && old.sub && old.sub.endpoint === sub.endpoint ? old.sent : {},
         saved: Date.now(),
       };
@@ -74,7 +100,9 @@ async function check(env, key, now) {
   const rec = await env.NUDGES.get(key, 'json');
   if (!rec) return;
   const { date, mins } = localNow(rec.tz, now);
-  const day = rec.days && rec.days[date];
+  let day = rec.days && rec.days[date];
+  // Past the last planned day: Frend hasn't been opened in a while. One gentle morning nudge a week.
+  if (!day && rec.until && date > rec.until && now - (rec.saved || 0) < LAPSED_WEEKS * 7 * 864e5 && daysBetween(rec.until, date) % 7 === 0) day = { m: true, e: false };
   if (!day) return;
   let changed = false;
   for (const slot of ['m', 'e']) {
@@ -120,6 +148,12 @@ function localNow(tz, t) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(t)).map(x => [x.type, x.value]));
   return { date: p.year + '-' + p.month + '-' + p.day, mins: Number(p.hour) * 60 + Number(p.minute) };
 }
+async function count(env, prefix) {
+  let n = 0, cursor;
+  do { const p = await env.NUDGES.list({ prefix, cursor }); n += p.keys.length; cursor = p.list_complete ? null : p.cursor; } while (cursor && n < 1000);
+  return n;
+}
+function daysBetween(a, b) { return Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5); }
 function addDays(d, n) { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 const enc = new TextEncoder();
