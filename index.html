@@ -400,6 +400,23 @@ textarea.in-t{min-height:80px;resize:vertical}
 .chips.seg .chip[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .sgrp .chips.seg .chip[aria-pressed=true]{background:var(--sea);color:#f3efe9;box-shadow:none}
 .chips.seg.days .chip{padding:6px 0;font-size:14px}
+.jopt{display:flex;gap:14px;align-items:center;width:100%;text-align:start;background:var(--card);border:0;border-radius:20px;padding:16px;margin:0 0 10px;color:var(--ink);font:inherit;cursor:pointer}
+.jopt b{display:block;font-size:17px}.jopt small{display:block;color:var(--soft);font-size:14px;margin-top:2px}
+.jopt .qic{flex:none}
+#jveil details{background:var(--card);border-radius:16px;padding:12px 16px;margin:4px 0 0;font-size:15px}
+#jveil details summary{font-weight:700;cursor:pointer}
+#jveil details ol{margin:8px 0 2px;padding-left:20px;line-height:1.5}
+.jlist{list-style:none;margin:8px 0 0;padding:0}
+.jrow{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.jrow:last-child{border-bottom:0}
+.jrow .t{flex:1;min-width:0}.jrow .n{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jrow .s{display:block;color:var(--soft);font-size:13px}
+.jrow input[type=checkbox]{width:22px;height:22px;accent-color:var(--sea);flex:none}
+.jrow select.in-t{width:auto;flex:none;min-height:40px;padding:6px 34px 6px 12px;font-size:15px}
+label.jrow{cursor:pointer}
+.jcount{color:var(--soft);font-size:14px;margin:6px 0 0}
+.jgrp{background:var(--card);border-radius:16px;padding:10px 14px;margin:0 0 8px;font-size:15px}
+#jChips{margin-top:10px}
+.jtier{font-family:var(--serif,inherit);font-size:20px;margin:18px 0 0}
 .pp{position:relative}
 .pp-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--bg);border:2px solid var(--line);border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.14);padding:4px;max-height:280px;overflow-y:auto}
 .pp-list[hidden]{display:none}
@@ -703,6 +720,15 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
 </div>
 
 <!-- Quick menu -->
+<div id="jveil" class="veil" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="jTitle">
+    <p class="lbl k" id="jStep" style="margin:0 0 4px"></p>
+    <h2 id="jTitle">Jump start</h2>
+    <div id="jBody"></div>
+    <input type="file" id="jFile" accept=".vcf,.vcard,text/vcard,text/x-vcard" hidden>
+    <div class="foot"><button type="button" class="btn" id="jBack">Cancel</button><button type="button" class="btn pri" id="jNext">Next</button></div>
+  </div>
+</div>
 <div id="qveil" class="veil" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="qTitle">
     <h2 id="qTitle">What would you like to do?</h2>
@@ -711,6 +737,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     <button type="button" class="qopt" data-q="plan"><span class="qic" style="background:#c9b8e8;color:#2a1d4a"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 3.5v4M16 3.5v4M4 10h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>Plan a catch-up</b></span></button>
     <button type="button" class="qopt" data-q="trip"><span class="qic" style="background:#e5f2f1;color:#0e4a52"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span><b>Plan a trip</b></span></button>
     <button type="button" class="qopt" data-q="friend"><span class="qic" style="background:#9fd3d1;color:#0e4a52"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 20c.9-3.6 3.4-5.5 6.5-5.5s5.6 1.9 6.5 5.5M19 7v6M16 10h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>Add a friend</b></span></button>
+    <button type="button" class="qopt minor" data-q="jump"><span class="qic" style="background:var(--card);color:var(--ink)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="9" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 19c.6-2.8 2.3-4.2 4.5-4.2s3.9 1.4 4.5 4.2M11.5 19c.6-2.8 2.3-4.2 4.5-4.2s3.9 1.4 4.5 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><b style="font-size:16px">Add several friends</b></span></button>
     <button type="button" class="qopt minor" data-q="circle"><span class="qic" style="background:var(--card);color:var(--ink)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="4.5" r="2" fill="currentColor"/><circle cx="5.5" cy="15.8" r="2" fill="currentColor"/><circle cx="18.5" cy="15.8" r="2" fill="currentColor"/></svg></span><span><b style="font-size:16px">Start a circle</b></span></button>
     <div class="foot" style="margin-top:6px"><span></span><button type="button" class="btn" data-close="qveil">Cancel</button></div>
   </div>
@@ -1537,7 +1564,7 @@ function renderThink(){
   box.classList.remove('calm');
   if(!S.friends.length){
     sec.hidden=false;
-    box.innerHTML=RIDGE+'<div class="empty"><p class="k lbl">Welcome to Frend</p><h3>Start with one person</h3><p>Add a friend you would like to stay close to. Each week Frend will suggest one friend to make time for, and each day one to check in with.</p><button class="btn pri" data-act="add">Add a friend</button></div>';return;
+    box.innerHTML=RIDGE+'<div class="empty"><p class="k lbl">Welcome to Frend</p><h3>Who matters to you?</h3><p>Add the people you’d like to stay close to. A jump start takes a couple of minutes, and the details grow over time.</p><div class="row"><button class="btn pri" data-act="jump">Jump start</button><button class="btn" data-act="add">Add one friend</button></div></div>';return;
   }
   if(busyOn()){sec.hidden=false;renderBusy(box);return}
   const x=focusNow();if(!x){sec.hidden=true;return}
@@ -1601,6 +1628,154 @@ function busyStart(until){S.meta.busy={from:today(),until,k:0};persist();render(
 function busyEnd(){S.meta.busy=null;S.meta.focus=null;persist();render();if(!$('sveil').hidden)renderSettings();toast('Welcome back. Frend is back to your usual pace.')}
 
 $('busyDate').addEventListener('change',e=>{const v=e.target.value;if(v&&v>today())busyStart(v)});
+
+/* ---------- jump start ----------
+   Add the people who matter in a couple of minutes: import from a Contacts export, or answer three
+   quick questions. Closeness and how you know people can be set as you go. Nothing leaves the phone. */
+let J=null;
+const JTIERS=[['inner','Inner circle'],['close','Close friend'],['good','Good friend'],['wider','Wider circle']];
+const jKey=n=>gkey(n);
+const jExisting=n=>S.friends.find(f=>gkey(f.name)===jKey(n));
+function jumpOpen(){J={step:'start',src:'',contacts:[],picked:new Set(),people:[],q:'',groups:[],grp:{met:'',place:'',ids:new Set()}};jRender();openVeil('jveil')}
+/* A forgiving vCard reader: unfolds long lines, reads names, birthdays and the city from an address. */
+function parseVcf(text){
+  const lines=text.replace(/\r\n/g,'\n').replace(/\n[ \t]/g,'').split('\n'),out=[];let c=null;
+  const un=v=>v.replace(/\\n/gi,' ').replace(/\\([,;\\])/g,'$1').trim();
+  for(const raw of lines){
+    const i=raw.indexOf(':');if(i<0)continue;
+    const head=raw.slice(0,i),val=raw.slice(i+1),key=head.split(';')[0].replace(/^item\d+\./i,'').toUpperCase();
+    if(key==='BEGIN'&&/vcard/i.test(val)){c={fn:'',n:'',bday:'',place:'',org:false};continue}
+    if(!c)continue;
+    if(key==='END'){
+      const name=(c.fn||c.n).replace(/\s+/g,' ').trim();
+      if(name&&!c.org)out.push({k:'c'+out.length,name,bday:c.bday,place:c.place});c=null;continue;
+    }
+    if(key==='FN')c.fn=un(val);
+    else if(key==='N'&&!c.fn){const p=val.split(';').map(un);c.n=[p[3],p[1],p[0]].filter(Boolean).join(' ')}
+    else if(key==='X-ABSHOWAS'&&/company/i.test(val))c.org=true;
+    else if(key==='BDAY'){const m=val.replace(/-/g,'').match(/(\d{4})?(\d{2})(\d{2})\s*$/)||val.match(/--(\d{2})-?(\d{2})/);
+      if(m){const mm=m.length===4?m[2]:m[1],dd=m.length===4?m[3]:m[2];if(+mm>=1&&+mm<=12&&+dd>=1&&+dd<=31)c.bday=mm+'-'+dd}}
+    else if(key==='ADR'&&!c.place){const p=val.split(';').map(un);c.place=p[3]||p[4]||''}
+  }
+  const seen=new Set();return out.filter(x=>{const k=jKey(x.name);if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>a.name.localeCompare(b.name));
+}
+const jBday=b=>{if(!b)return '';const [m,d]=b.split('-').map(Number);return 'Birthday '+d+NB+MONTHS[m-1].slice(0,3)};
+function jAddName(name,tier){
+  name=name.replace(/\s+/g,' ').trim();if(!name)return null;name=nameCase(name);
+  let p=J.people.find(x=>jKey(x.name)===jKey(name));
+  if(!p){p={k:'t'+Date.now().toString(36)+J.people.length,name,bday:'',place:'',tier:null,met:''};J.people.push(p)}
+  if(tier)p.tier=tier;return p;
+}
+const JSTEPS={inner:['inner','Who would you call first?','If something big happened, good or bad. Usually about five people.'],
+  close:['close','Who do you want to stay close to?','Friends you’d like to keep genuinely close. Often around fifteen.']};
+function jRender(){
+  const b=$('jBody'),st=J.step;let h='',next='Next',back='Back',stepL='',title='Jump start';
+  if(st==='start'){
+    back='Cancel';next='';
+    h='<p class="since" style="margin:0 0 14px">Add the people who matter in a couple of minutes. The details can grow over time.</p>'+
+      '<button type="button" class="jopt" data-j="import"><span class="qic" style="background:#9fd3d1;color:#0e4a52"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="14" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="11" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 17c.6-2 2-3 4-3s3.4 1 4 3M20 7v4M20 14v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>Import from Contacts</b><small>Pick people from a contacts file. Birthdays come too.</small></span></button>'+
+      '<button type="button" class="jopt" data-j="type"><span class="qic" style="background:#ffc94a;color:#3a2a00"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4 9.5-9.5a2.1 2.1 0 0 1 3 3L9 18z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span><b>Type names</b><small>Answer three quick questions.</small></span></button>'+
+      '<details><summary>How to get a contacts file</summary><ol><li>Open Contacts and tap Lists.</li><li>Touch and hold All Contacts, or a list of your own.</li><li>Tap Export, then save it to Files.</li><li>Come back here, tap Import from Contacts and choose the file.</li></ol></details>';
+  }else if(st==='pick'){
+    stepL='Step 1 of 4';title='Pick your people';next=J.picked.size?'Next':'';
+    const q=jKey(J.q),list=J.contacts.filter(c=>!q||jKey(c.name).includes(q)),shown=list.slice(0,200);
+    h='<p class="since" style="margin:0 0 10px">Tick the people you’d like to keep close. You can always add more later.</p>'+
+      '<input type="search" class="search" id="jQ" placeholder="Search '+J.contacts.length+' contacts" value="'+esc(J.q)+'" aria-label="Search contacts">'+
+      '<p class="jcount">'+(J.picked.size?J.picked.size+' picked':'None picked yet')+'</p><ul class="jlist">'+shown.map(c=>{const ex=jExisting(c.name);
+        return '<li><label class="jrow"><input type="checkbox" data-jpick="'+c.k+'"'+(J.picked.has(c.k)?' checked':'')+(ex?' disabled':'')+'><span class="t"><span class="n">'+esc(c.name)+'</span><span class="s">'+esc(ex?'Already in Frend':[c.place,jBday(c.bday)].filter(Boolean).join(' · '))+'</span></span></label></li>'}).join('')+'</ul>'+
+      (list.length>shown.length?'<p class="jcount">Search to see the other '+(list.length-shown.length)+'.</p>':'')+(!list.length?'<p class="jcount">No contacts match.</p>':'');
+  }else if(JSTEPS[st]){
+    const [tier,tt,sub]=JSTEPS[st];title=tt;stepL='Step '+(J.src==='import'?(st==='inner'?2:3):(st==='inner'?1:2))+' of '+(J.src==='import'?4:3);
+    const pool=J.people.filter(p=>!p.tier||p.tier===tier);
+    h='<p class="since" style="margin:0 0 12px">'+esc(sub)+'</p>'+
+      '<div class="addrow"><input class="in-t" id="jName" placeholder="Type a name" aria-label="Name" autocomplete="off"><button type="button" class="btn" id="jAdd">Add</button></div>'+
+      (pool.length?'<div class="chips" id="jChips">'+pool.map(p=>'<button type="button" class="chip" data-jt="'+p.k+'" aria-pressed="'+(p.tier===tier)+'">'+esc(p.name)+'</button>').join('')+'</div>':'')+
+      '<p class="jcount">'+(J.people.filter(p=>p.tier===tier).length||'No one')+' chosen. '+(J.src==='import'&&J.people.some(p=>!p.tier)?'Tap names to choose them.':'')+'</p>';
+  }else if(st==='groups'){
+    stepL='Step '+(J.src==='import'?4:3)+' of '+(J.src==='import'?4:3);
+    const g=J.grp,pool=J.people.filter(p=>!p.met);
+    title='How do you know them?';
+    h='<p class="since" style="margin:0 0 12px">Group people by where you know them from, like church, work or uni. Frend makes circles from this. Optional.</p>'+
+      J.groups.map(x=>'<div class="jgrp"><b>'+esc(x.met)+'</b>'+(x.place?' · '+esc(x.place):'')+' · '+x.n+NB+(x.n===1?'person':'people')+'</div>').join('')+
+      '<label class="f"><span>How you know them</span><input class="in-t" id="jMet" placeholder="Church, work, uni, footy" value="'+esc(g.met)+'"></label>'+
+      '<label class="f"><span>Where they live, if it’s one place</span><input class="in-t" id="jPlace" placeholder="Brisbane" value="'+esc(g.place)+'"></label>'+
+      '<div class="addrow"><input class="in-t" id="jName" placeholder="Add someone else" aria-label="Name" autocomplete="off"><button type="button" class="btn" id="jAdd">Add</button></div>'+
+      (pool.length?'<div class="chips" id="jChips">'+pool.map(p=>'<button type="button" class="chip" data-jg="'+p.k+'" aria-pressed="'+g.ids.has(p.k)+'">'+esc(p.name)+'</button>').join('')+'</div>':'')+
+      '<div class="row" style="margin-top:6px"><button type="button" class="btn" id="jGrpSave"'+(g.met.trim()&&g.ids.size?'':' disabled')+'>Save this group</button></div>';
+  }else if(st==='review'){
+    stepL='Nearly done';title='Ready to add?';const n=J.people.length;next=n?'Add '+n+NB+(n===1?'friend':'friends'):'';
+    h='<p class="since" style="margin:0 0 6px">'+(n?'Check how close each person is. You can change anything later.':'No one added yet. Go back to add some names.')+'</p>'+
+      JTIERS.map(([k,l])=>{const ps=J.people.filter(p=>(p.tier||'good')===k);if(!ps.length)return '';
+        return '<h3 class="jtier">'+l+' <small class="muted" style="font-size:15px">'+ps.length+'</small></h3><ul class="jlist">'+ps.map(p=>{const ex=jExisting(p.name);
+          return '<li class="jrow"><span class="t"><span class="n">'+esc(p.name)+'</span><span class="s">'+esc([ex?'Already in Frend, details will be added':'',p.met,p.place,jBday(p.bday)].filter(Boolean).join(' · '))+'</span></span><select class="in-t" data-jtier="'+p.k+'" aria-label="How close is '+esc(p.name)+'">'+JTIERS.map(([v,lv])=>'<option value="'+v+'"'+((p.tier||'good')===v?' selected':'')+'>'+lv.split(' ')[0]+'</option>').join('')+'</select></li>'}).join('')+'</ul>'}).join('');
+  }
+  $('jStep').textContent=stepL?'Jump start · '+stepL:'';$('jStep').hidden=!stepL;$('jTitle').textContent=title;
+  b.innerHTML=h;$('jBack').textContent=back;$('jNext').textContent=next;$('jNext').hidden=!next;
+}
+function jGrpSave(){
+  const g=J.grp,met=g.met.trim();if(!met||!g.ids.size)return false;
+  J.people.forEach(p=>{if(g.ids.has(p.k)){p.met=cap1(met);if(g.place.trim())p.place=g.place.trim();if(!p.tier)p.tier='good'}});
+  J.groups.push({met:cap1(met),place:g.place.trim(),n:g.ids.size});J.grp={met:'',place:'',ids:new Set()};return true;
+}
+function jOrder(){return J.src==='import'?['start','pick','inner','close','groups','review']:['start','inner','close','groups','review']}
+function jGo(d){
+  if(J.step==='pick'&&d>0){
+    const keep=new Map(J.people.map(p=>[p.k,p]));
+    J.people=J.contacts.filter(c=>J.picked.has(c.k)).map(c=>keep.get(c.k)||{k:c.k,name:c.name,bday:c.bday,place:c.place,tier:null,met:''}).concat(J.people.filter(p=>p.k[0]==='t'));
+  }
+  if(J.step==='groups'&&d>0)jGrpSave();
+  const o=jOrder(),i=o.indexOf(J.step);
+  if(d<0&&i<=0){J=null;closeVeil('jveil');return}
+  J.step=o[Math.max(0,Math.min(o.length-1,i+d))];
+  if(J.step==='start'){J.people=[];J.picked=new Set();J.groups=[];J.src=''}
+  jRender();$('jveil').querySelector('.sheet').scrollTop=0;
+}
+function jFinish(){
+  if(!J||!J.people.length)return;let added=0,merged=0;
+  for(const p of J.people){
+    const ex=jExisting(p.name);
+    if(ex){if(!ex.birthday&&p.bday)ex.birthday=p.bday;if(!ex.place&&p.place)ex.place=p.place;if(!ex.met&&p.met)ex.met=p.met;merged++;continue}
+    S.friends.push(norm({friends:[{id:uid(),name:p.name,tier:p.tier||'good',birthday:p.bday||'',place:p.place||'',met:p.met||''}]}).friends[0]);added++;
+  }
+  S.meta.focus=null;S.meta.day=null;J=null;persist();closeVeil('jveil');render();geocodeAll();
+  toast((added?added+NB+(added===1?'friend':'friends')+' added. ':'')+(merged?merged+' already here, details added. ':'')+'Welcome to a fuller Frend.');
+}
+$('jveil').addEventListener('click',e=>{
+  if(!J)return;const t=e.target;
+  const o=t.closest('[data-j]');
+  if(o){if(o.dataset.j==='import'){$('jFile').value='';$('jFile').click()}else{J.src='type';J.step='inner';jRender()}return}
+  const ch=t.closest('[data-jt]');if(ch){const p=J.people.find(x=>x.k===ch.dataset.jt),tier=JSTEPS[J.step][0];if(p){p.tier=p.tier===tier?null:tier;jRender()}return}
+  const cg=t.closest('[data-jg]');if(cg){const g=J.grp;g.ids.has(cg.dataset.jg)?g.ids.delete(cg.dataset.jg):g.ids.add(cg.dataset.jg);jRender();return}
+  if(t.closest('#jAdd')){jAddTyped();return}
+  if(t.closest('#jGrpSave')){if(jGrpSave())jRender();return}
+});
+function jAddTyped(){
+  const inp=$('jName');if(!inp)return;const names=inp.value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean);if(!names.length)return;
+  if(J.step==='groups')names.forEach(n=>{const p=jAddName(n,null);if(p)J.grp.ids.add(p.k)});
+  else names.forEach(n=>jAddName(n,JSTEPS[J.step][0]));
+  jRender();const n2=$('jName');if(n2)n2.focus();
+}
+$('jveil').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='jName'){e.preventDefault();jAddTyped()}});
+$('jveil').addEventListener('change',e=>{
+  if(!J)return;const t=e.target;
+  if(t.dataset.jpick){t.checked?J.picked.add(t.dataset.jpick):J.picked.delete(t.dataset.jpick);$('jNext').hidden=!J.picked.size;$('jNext').textContent='Next';const c=$('jveil').querySelector('.jcount');if(c)c.textContent=J.picked.size?J.picked.size+' picked':'None picked yet'}
+  else if(t.dataset.jtier){const p=J.people.find(x=>x.k===t.dataset.jtier);if(p){p.tier=t.value;jRender()}}
+});
+$('jveil').addEventListener('input',e=>{
+  if(!J)return;const t=e.target;
+  if(t.id==='jQ'){J.q=t.value;const pos=t.selectionStart;jRender();const q=$('jQ');q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}
+  else if(t.id==='jMet'||t.id==='jPlace'){J.grp[t.id==='jMet'?'met':'place']=t.value;const sv=$('jGrpSave');if(sv)sv.disabled=!(J.grp.met.trim()&&J.grp.ids.size)}
+});
+$('jFile').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f||!J)return;
+  let text='';try{text=await f.text()}catch(_){}
+  const cs=parseVcf(text);
+  if(!cs.length){toast('That file didn’t have any contacts Frend could read. Try exporting it again from Contacts.');return}
+  J.src='import';J.contacts=cs;J.picked=new Set();J.step='pick';jRender();
+});
+$('jBack').onclick=()=>jGo(-1);
+$('jNext').onclick=()=>{if(J.step==='review')jFinish();else jGo(1)};
+
 /* ---------- regular catch-ups ---------- */
 function lastOccurrence(c){
   const s=c.sched;if(!s)return null;const t=parse(today());
@@ -2463,6 +2638,7 @@ function snapOf(v){
   if(v==='veil'&&draft){collectDraft();return JSON.stringify(draft)+['noteIn','ideaIn','thanksIn','dayText','intIn'].map(i=>$(i).value.trim()).join('|')+(document.querySelector('#sheet li.editing')?'E':'')}
   if(v==='cveil'&&cdraft){const c=Object.assign({},cdraft);delete c.pick;return JSON.stringify(c)+$('cName').value.trim()+$('cIdeaIn').value.trim()+(document.querySelector('#csheet li.editing')?'E':'')}
   if(v==='lveil'&&logCtx)return JSON.stringify([logCtx.ids,logCtx.date,logCtx.items,logCtx.type])+$('lWhat').value.trim()+$('lText').value.trim()+$('lTime').value;
+  if(v==='jveil'&&J)return String(J.people.length+J.picked.size);
   if(v==='eveil'&&ectx)return JSON.stringify(ectx.ids)+$('eText').value.trim()+$('eDate').value+$('eYearly').checked;
   return null;
 }
@@ -2471,11 +2647,11 @@ function tryClose(v){
   if(v==='veil'&&draft&&friendById(draft.id)){$('sheet').requestSubmit();return}
   if(v==='cveil'&&cdraft&&S.circles.some(c=>c.id===cdraft.id)){$('csheet').requestSubmit();return}
   const s=snapOf(v);
-  if(s!==null&&SNAP[v]!==undefined&&s!==SNAP[v]){const sh=$(v).querySelector('.sheet');if(sh){sh.classList.remove('nudge');void sh.offsetWidth;sh.classList.add('nudge')}toast('You have changes. Tap Save to keep them, or Cancel.');return}
+  if(s!==null&&SNAP[v]!==undefined&&s!==SNAP[v]){const sh=$(v).querySelector('.sheet');if(sh){sh.classList.remove('nudge');void sh.offsetWidth;sh.classList.add('nudge')}toast(''+(v==='jveil'?'You have people ready to add. Finish adding them, or go back to the start to cancel.':'You have changes. Tap Save to keep them, or Cancel.')+'');return}
   closeVeil(v);if(v==='veil')draft=null;
 }
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
-const ALLV=['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil','yveil','xveil','eveil','tveil'];
+const ALLV=['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil','yveil','xveil','eveil','tveil','jveil'];
 function stackUpdate(){
   const open=ALLV.filter(v=>!$(v).hidden).sort((a,b)=>(+$(a).style.zIndex||10)-(+$(b).style.zIndex||10));
   open.forEach((v,i)=>$(v).classList.toggle('under',i<open.length-1));
@@ -2493,10 +2669,10 @@ function ghostClose(v){
   setTimeout(()=>g.remove(),300);
 }
 function openVeil(id){SNAP[id]=undefined;setTimeout(()=>resnap(id),0);$(id).style.zIndex=String(++VZ);$(id).hidden=false;stackUpdate();document.body.style.overflow='hidden';const s=$(id).querySelector('.sheet');if(s)s.scrollTop=0}
-function closeVeil(id){if(!$(id).hidden)ghostClose($(id));$(id).hidden=true;$(id).classList.remove('under');setTimeout(stackUpdate,0);$(id).style.zIndex='';if(['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil','yveil','xveil','eveil','tveil'].every(v=>$(v).hidden))VZ=10;if(id==='veil'){$('veil').classList.remove('top');if(!$('cveil').hidden&&cdraft)renderCDraft()}if(['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil','yveil','xveil','eveil','tveil'].every(v=>$(v).hidden))document.body.style.overflow=''}
+function closeVeil(id){if(!$(id).hidden)ghostClose($(id));$(id).hidden=true;$(id).classList.remove('under');setTimeout(stackUpdate,0);$(id).style.zIndex='';if(['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil','yveil','xveil','eveil','tveil','jveil'].every(v=>$(v).hidden))VZ=10;if(id==='veil'){$('veil').classList.remove('top');if(!$('cveil').hidden&&cdraft)renderCDraft()}if(['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil','yveil','xveil','eveil','tveil','jveil'].every(v=>$(v).hidden))document.body.style.overflow=''}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c){closeVeil(c.dataset.close);if(c.dataset.close==='veil')draft=null}});
-['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil','yveil','xveil','eveil','tveil'].forEach(v=>$(v).addEventListener('click',e=>{if(e.target===$(v))tryClose(v)}));
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const open=['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil','yveil','xveil','eveil','tveil'].filter(v=>!$(v).hidden).sort((a,b)=>(+$(b).style.zIndex||10)-(+$(a).style.zIndex||10));if(open[0])tryClose(open[0])});
+['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil','yveil','xveil','eveil','tveil','jveil'].forEach(v=>$(v).addEventListener('click',e=>{if(e.target===$(v))tryClose(v)}));
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const open=['veil','cveil','mveil','aveil','dveil','iveil','sveil','qveil','lveil','yveil','xveil','eveil','tveil','jveil'].filter(v=>!$(v).hidden).sort((a,b)=>(+$(b).style.zIndex||10)-(+$(a).style.zIndex||10));if(open[0])tryClose(open[0])});
 
 function logTheirs(f,date){
   if(!f.lastTheirs||date>f.lastTheirs)f.lastTheirs=date;
@@ -3259,6 +3435,7 @@ document.addEventListener('click',e=>{
     let nx=fo.order.find(id=>!fo.picks.includes(id)&&!fo.gone.includes(id)&&catchWeight(friendById(id),x.P)>0.05);
     if(!nx){fo.gone=[cur];nx=fo.order.find(id=>!fo.picks.includes(id)&&id!==cur)}
     if(nx)fo.picks=fo.picks.map(id=>id===cur?nx:id);persist();render()}}
+  else if(a==='jump')jumpOpen();
   else if(a==='busyNext'){S.meta.busy.k=(S.meta.busy.k||0)+1;persist();renderThink()}
   else if(a==='busyEnd')busyEnd();
   else if(a==='busyOpen'){renderSettings();openVeil('sveil');setTimeout(()=>$('busyGrp').scrollIntoView({block:'start',behavior:RM.matches?'auto':'smooth'}),350)}
@@ -3297,7 +3474,7 @@ $('addBtn').onclick=()=>openVeil('qveil');
 $('qveil').addEventListener('click',e=>{
   const q=e.target.closest('[data-q]');if(!q)return;closeVeil('qveil');
   const k=q.dataset.q;
-  if(k==='friend')openSheet();else if(k==='circle')openCircle();
+  if(k==='friend')openSheet();else if(k==='circle')openCircle();else if(k==='jump')jumpOpen();
   else if(k==='trip'){openTravel();setTimeout(()=>{$('tpHead').scrollIntoView({block:'start'});$('tpPlace').focus()},300)}
   else if(k==='plan'&&S.friends.length){const x=focusNow();openLog('plan',x&&x.f&&!x.fo.skip?[x.f.id]:[])}
   else if(!S.friends.length){toast('Add a friend first.');openSheet()}
@@ -3466,7 +3643,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='42';
+const APP_VERSION='43';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
