@@ -421,6 +421,51 @@ label.jrow{cursor:pointer}
 #gapCard .row{flex-wrap:wrap}
 #gapCard .gapin{display:flex;gap:8px;margin:0 0 10px}#gapCard .gapin>*{flex:1;min-width:0}
 #gapCard .gwhy{display:block;color:var(--soft);font-size:14px;margin:-6px 0 10px}
+
+#intro{position:fixed;inset:0;z-index:200000;background:#0e4a52;color:#f3efe9;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#intro[hidden]{display:none}
+#intro.leaving{animation:introOut .45s var(--spring) forwards}
+@keyframes introOut{to{opacity:0;transform:scale(1.04)}}
+.iskip{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:14px;z-index:2;background:none;border:0;color:#9fd3d1;font:inherit;font-weight:700;font-size:16px;padding:10px 8px;cursor:pointer}
+.ipages{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.ipages::-webkit-scrollbar{display:none}
+.ipage{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:flex-end;padding:56px 26px 8px;box-sizing:border-box;min-height:0;overflow-y:auto}
+.iart{flex:1 0 auto;display:flex;align-items:center;justify-content:center;min-height:180px}
+.imark{width:150px;height:150px}
+.ipage.last .imark{width:96px;height:96px}
+.itext{max-width:520px}
+.itext h2{font-size:clamp(30px,8.5vw,40px);color:#f3efe9;margin:4px 0 12px}
+.itext p{font-size:17px;line-height:1.5;margin:0 0 6px;color:#d9e8e6}
+.ik{font-size:14px!important;font-weight:700;color:#ffc94a!important;letter-spacing:.02em;margin:0!important}
+.ifoot{display:flex;align-items:center;justify-content:space-between;padding:12px 26px 18px}
+.idots{display:flex;gap:8px}
+.idots button{width:8px;height:8px;border-radius:99px;border:0;padding:0;background:rgba(243,239,233,.3);transition:width .3s var(--spring),background .3s;cursor:pointer}
+.idots button[aria-current=true]{width:24px;background:#ffc94a}
+#introNext{min-width:110px}
+.ibtns{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.ibtns .btn{width:100%;min-height:52px;font-size:17px}
+.btn.ghost{background:transparent;border:2px solid rgba(243,239,233,.35);color:#f3efe9}
+.ilink{background:none;border:0;color:#9fd3d1;font:inherit;font-weight:700;padding:10px;cursor:pointer}
+.irings{position:relative;width:240px;height:240px}
+.irings span{position:absolute;border-radius:50%;inset:var(--i);border:2px solid rgba(159,211,209,.35)}
+.irings .r4{--i:0}.irings .r3{--i:16%;border-color:rgba(159,211,209,.5)}.irings .r2{--i:32%;border-color:rgba(255,201,74,.6)}.irings .r1{--i:44%;background:#ffc94a;border:0}
+.irings i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#ff6a3d;transform:rotate(var(--a)) translate(var(--r))}
+.irings i:nth-of-type(n+3){background:#9fd3d1}.irings i:nth-of-type(n+6){background:#f3efe9;opacity:.75}
+.icards{width:min(300px,78vw);display:flex;flex-direction:column;gap:10px}
+.icard{border-radius:20px;padding:14px 16px;text-align:start;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.icard small{display:block;font-size:12px;font-weight:700;opacity:.8}.icard b{display:block;font-family:Fraunces,Georgia,serif;font-size:24px;line-height:1.1;margin:2px 0}.icard span{font-size:14px}
+.icard.sea{background:#0a3a41;color:#f3efe9;border:1px solid rgba(159,211,209,.3)}.icard.sea small{color:#ff8f6b}
+.icard.sun{background:#ffc94a;color:#3a2a00;transform:translateX(14px) rotate(-1.5deg)}
+.icard.soft{background:#f3efe9;color:#191714;transform:translateX(-8px)}.icard.soft b{font-size:18px}
+.ibubbles{display:flex;flex-direction:column;gap:12px;width:min(310px,80vw)}
+.ibubbles span{border-radius:20px;padding:12px 16px;font-size:16px;line-height:1.35;max-width:85%}
+.ibubbles .b1{background:#f3efe9;color:#191714;align-self:flex-start;border-bottom-left-radius:6px}
+.ibubbles .b2{background:#ff6a3d;color:#2a0e04;align-self:flex-end;border-bottom-right-radius:6px;font-weight:600}
+.ipromise{list-style:none;margin:0;padding:0;width:min(320px,82vw);display:flex;flex-direction:column;gap:10px}
+.ipromise li{background:rgba(243,239,233,.08);border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.4;color:#d9e8e6}
+.ipromise b{color:#f3efe9}
+@media (max-height:700px){.irings{transform:scale(.8)}.icards,.ibubbles,.ipromise{zoom:.85}.ipage{padding-top:48px}.itext h2{font-size:28px}.iart{min-height:130px}.imark{width:110px;height:110px}.itext p{font-size:16px}}
+@media (prefers-reduced-motion:reduce){#intro.leaving{animation:none;opacity:0}.idots button{transition:none}}
 .pp{position:relative}
 .pp-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--bg);border:2px solid var(--line);border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.14);padding:4px;max-height:280px;overflow-y:auto}
 .pp-list[hidden]{display:none}
@@ -723,6 +768,41 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
   </div>
 </div>
 
+<div id="intro" hidden role="dialog" aria-modal="true" aria-label="Welcome to Frend">
+  <button type="button" class="iskip" id="introSkip">Skip</button>
+  <div class="ipages" id="introPages">
+    <section class="ipage">
+      <div class="iart"><svg class="imark" viewBox="0 0 64 64" aria-hidden="true"><path d="M0 50A22 22 0 0 1 41 50z" fill="#ff6a3d"/><path d="M23 50A22 22 0 0 1 64 50z" fill="#9fd3d1"/><path d="M23 50A22 22 0 0 1 32 39.25 22 22 0 0 1 41 50z" fill="#ffc94a"/><circle cx="32" cy="23" r="8.5" fill="#ffc94a"/></svg></div>
+      <div class="itext"><p class="ik">Welcome to Frend</p><h2>Be the friend you want to be.</h2><p>Most of us care deeply about our friends. Life just gets busy. Frend remembers the little things and brings people to mind, so caring turns into small, real actions.</p></div>
+    </section>
+    <section class="ipage">
+      <div class="iart"><div class="irings"><span class="r4"></span><span class="r3"></span><span class="r2"></span><span class="r1"></span><i style="--a:-40deg;--r:43px"></i><i style="--a:140deg;--r:43px"></i><i style="--a:30deg;--r:82px"></i><i style="--a:215deg;--r:82px"></i><i style="--a:100deg;--r:82px"></i><i style="--a:-80deg;--r:120px"></i><i style="--a:170deg;--r:120px"></i><i style="--a:60deg;--r:120px"></i></div></div>
+      <div class="itext"><p class="ik">The heart of it</p><h2>Different friends, different rhythms.</h2><p>Time together deepens a friendship, and small, regular contact keeps it warm. Your closest few might want a weekly hello, good friends a message every month or so. Frend keeps each rhythm for you.</p></div>
+    </section>
+    <section class="ipage">
+      <div class="iart"><div class="icards">
+        <div class="icard sea"><small>This week’s catch-up</small><b>Josh</b><span>A coffee or a walk this weekend?</span></div>
+        <div class="icard sun"><small>Today’s check-in</small><b>Ella</b><span>Ask how the new job is going.</span></div>
+        <div class="icard soft"><small>Coming up</small><b>Mia’s birthday on Saturday</b></div>
+      </div></div>
+      <div class="itext"><p class="ik">How it works</p><h2>A little each day.</h2><p>Each day, one friend to say hi to, with an idea to start. Each week, someone to make real time for. Birthdays and big days, right when they matter. Tap + to note a catch-up or plan the next one.</p></div>
+    </section>
+    <section class="ipage">
+      <div class="iart"><div class="ibubbles"><span class="b1">Ella: “Starting at the council next week!”</span><span class="b2">A week later, Frend asks: How’s the new job going?</span></div></div>
+      <div class="itext"><p class="ik">Remembering is caring</p><h2>The little things, remembered.</h2><p>After you talk, jot down their news, what they’re into and what’s coming up. Later, Frend helps you follow up, so they know you were listening.</p></div>
+    </section>
+    <section class="ipage">
+      <div class="iart"><ul class="ipromise"><li><b>No streaks, scores or guilt.</b> Ignore anything, any time.</li><li><b>Busy season?</b> Frend steps back and keeps things light.</li><li><b>Gentle nudges</b>, morning and evening, if you’d like them.</li><li><b>Private.</b> Your notes stay on your phone.</li></ul></div>
+      <div class="itext"><p class="ik">Never a chore</p><h2>Prompts, not pressure.</h2><p>Most visits take under a minute. Then Frend gets out of the way, so you can get back to the people themselves.</p></div>
+    </section>
+    <section class="ipage last">
+      <div class="iart"><svg class="imark" viewBox="0 0 64 64" aria-hidden="true"><path d="M0 50A22 22 0 0 1 41 50z" fill="#ff6a3d"/><path d="M23 50A22 22 0 0 1 64 50z" fill="#9fd3d1"/><path d="M23 50A22 22 0 0 1 32 39.25 22 22 0 0 1 41 50z" fill="#ffc94a"/><circle cx="32" cy="23" r="8.5" fill="#ffc94a"/></svg></div>
+      <div class="itext"><p class="ik">Let’s begin</p><h2>Who matters to you?</h2><p>Add the people you’d like to stay close to. A jump start takes a couple of minutes, and the details grow over time.</p>
+      <div class="ibtns"><button type="button" class="btn pri" data-intro="jump">Jump start</button><button type="button" class="btn ghost" data-intro="one">Add one friend</button><button type="button" class="ilink" data-intro="look">Look around first</button></div></div>
+    </section>
+  </div>
+  <div class="ifoot"><div class="idots" id="introDots"></div><button type="button" class="btn pri" id="introNext">Next</button></div>
+</div>
 <!-- Quick menu -->
 <div id="jveil" class="veil" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="jTitle">
@@ -899,6 +979,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
   <div class="sheet about" role="dialog" aria-modal="true" aria-labelledby="aTitle">
     <h2 id="aTitle">Why Frend?</h2>
     <p class="lead">Frend helps you be the friend you want to be.</p>
+    <p><button type="button" class="btn sm" data-act="tour">Take the tour</button></p>
     <p><b>Why.</b> Good friendships are one of the strongest foundations of a happy, healthy life. They rarely end with a falling out. More often they fade quietly, when life gets busy and we forget to show we care.</p>
     <p><b>How.</b> Frend remembers the little things for you, brings people to mind at the right moments, and turns care into small, real actions: a message, a plan, a thank you. Then it gets out of the way, so your time goes into your friendships, not the app.</p>
     <h3>How Frend paces things</h3>
@@ -1829,6 +1910,35 @@ function gapSave(){
   S.meta.gapDone=today();persist();render();if(g.k==='place')geocodeAll();
   toast(({birthday:'Saved. Frend will remind you.',place:'Saved.',interests:'Saved. Handy for ideas.',met:'Saved.'})[g.k]);
 }
+
+
+/* ---------- welcome tour ----------
+   Shown once, on first open, and any time from Why Frend. It ends by helping you add people. */
+function introOpen(){
+  const el=$('intro'),pg=$('introPages'),n=pg.children.length;
+  $('introDots').innerHTML=Array.from({length:n},(_,i)=>'<button type="button" aria-label="Page '+(i+1)+'" data-idot="'+i+'"></button>').join('');
+  el.hidden=false;el.classList.remove('leaving');pg.scrollLeft=0;introSync();document.body.style.overflow='hidden';
+}
+function introPage(){const pg=$('introPages');return Math.round(pg.scrollLeft/Math.max(1,pg.clientWidth))}
+function introSync(){
+  const i=introPage(),n=$('introPages').children.length;
+  $('introDots').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',String(j===i)));
+  $('introNext').hidden=i>=n-1;$('introSkip').hidden=i>=n-1;
+}
+function introGo(i){const pg=$('introPages');pg.scrollTo({left:i*pg.clientWidth,behavior:RM.matches?'auto':'smooth'})}
+function introClose(then){
+  S.meta.seenIntro=true;persist();
+  const el=$('intro');
+  const done=()=>{el.hidden=true;document.body.style.overflow='';if(then)then()};
+  if(RM.matches)done();else{el.classList.add('leaving');setTimeout(done,420)}
+}
+$('introPages').addEventListener('scroll',()=>requestAnimationFrame(introSync),{passive:true});
+$('introNext').onclick=()=>introGo(introPage()+1);
+$('introSkip').onclick=()=>introGo($('introPages').children.length-1);
+$('introDots').addEventListener('click',e=>{const d=e.target.closest('[data-idot]');if(d)introGo(Number(d.dataset.idot))});
+$('intro').addEventListener('click',e=>{const b=e.target.closest('[data-intro]');if(!b)return;const k=b.dataset.intro;
+  introClose(k==='jump'?jumpOpen:k==='one'?()=>openSheet():null)});
+$('intro').addEventListener('keydown',e=>{if(e.key==='ArrowRight')introGo(introPage()+1);else if(e.key==='ArrowLeft')introGo(Math.max(0,introPage()-1));else if(e.key==='Escape')introClose()});
 
 /* ---------- regular catch-ups ---------- */
 function lastOccurrence(c){
@@ -3490,6 +3600,7 @@ document.addEventListener('click',e=>{
     if(!nx){fo.gone=[cur];nx=fo.order.find(id=>!fo.picks.includes(id)&&id!==cur)}
     if(nx)fo.picks=fo.picks.map(id=>id===cur?nx:id);persist();render()}}
   else if(a==='jump')jumpOpen();
+  else if(a==='tour'){closeVeil('aveil');setTimeout(introOpen,200)}
   else if(a==='gapSave')gapSave();
   else if(a==='gapLater'){gapRest(14);persist();fold($('gapSec'),()=>render())}
   else if(a==='gapAsk'){const g=gapNow;if(g){gapRest(21);persist();openComposer('friend',g.f,'hi',null,GAPS[g.k].ask);setTimeout(render,400)}}
@@ -3700,7 +3811,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='44';
+const APP_VERSION='45';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
@@ -3718,6 +3829,7 @@ if(!inClaude){
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
   geocodeAll();checkHere();checkUpdate();
+  if(!S.meta.seenIntro&&!S.friends.length&&!inClaude)introOpen();
   if(/go=/.test(location.hash)){const h=location.hash;history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>nudgeGo(h),400)}
   setTimeout(()=>{if(nudgeState().on)nudgeSync(false)},2500);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkHere();checkUpdate();if(S.meta.day&&S.meta.day.date!==today())render();if(nudgeState().on)nudgeSoon()}});
