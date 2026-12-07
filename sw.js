@@ -1,5 +1,5 @@
 // Frend offline support: keeps the app working without a connection.
-const CACHE = 'frend-v47';
+const CACHE = 'frend-v48';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'favicon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -49,7 +49,9 @@ self.addEventListener('push', e => {
       const st = await nudgeStore(), slot = d.slot === 'e' ? 'e' : 'm';
       const day = st && st.plan && st.plan[d.date || localDay()];
       const it = day && day[slot];
-      if (it) n = st.priv && it.p ? it.p : it;
+      // Lock screen detail: names only (default), names and details, or private.
+      const level = st.level || (st.priv ? 'private' : 'names');
+      if (it) n = level === 'private' && it.p ? it.p : level !== 'details' && it.n ? Object.assign({}, it, it.n) : it;
     }
     if (!n) n = d.slot === 'e' ? { t: 'How did today go?', b: 'If you caught up with anyone, tap to note it.', u: '#go=ci' } : { t: 'Someone might be glad to hear from you', b: 'Tap to see today’s friend.', u: '#go=ci' };
     await self.registration.showNotification(n.t, { body: n.b, icon: 'icon-192.png', tag: 'frend-' + (d.slot || 'm'), data: { u: n.u || '' } });

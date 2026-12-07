@@ -32,10 +32,14 @@ export default {
       const bk = 'b:' + b.k;
       if (url.pathname === '/backup/put') {
         if (typeof b.data !== 'string' || !b.data.length || b.data.length > MAX_BACKUP_CHARS) return json({ error: 'bad backup' }, 400);
-        const had = await env.NUDGES.get(bk);
-        if (!had && (await count(env, 'b:')) >= MAX_BACKUPS) return json({ error: 'full' }, 403);
-        await env.NUDGES.put(bk, b.data, { metadata: { at: Date.now() } });
-        return json({ ok: true, at: Date.now() });
+        const had = await env.NUDGES.getWithMetadata(bk);
+        const exists = had && had.value != null, m = (had && had.metadata) || {};
+        if (!exists && (await count(env, 'b:')) >= MAX_BACKUPS) return json({ error: 'full' }, 403);
+        // Two devices sharing one backup: don't let an older copy quietly replace a newer one from another device.
+        if (exists && !b.force && m.dev && b.dev && m.dev !== b.dev && (m.at || 0) > (Number(b.base) || 0)) return json({ error: 'newer', at: m.at }, 409);
+        const at = Date.now();
+        await env.NUDGES.put(bk, b.data, { metadata: { at, dev: typeof b.dev === 'string' ? b.dev.slice(0, 32) : '' } });
+        return json({ ok: true, at });
       }
       if (url.pathname === '/backup/get') {
         const r = await env.NUDGES.getWithMetadata(bk);
