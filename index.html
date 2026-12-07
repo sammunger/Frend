@@ -813,13 +813,17 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
     <h2 id="setTitle">Settings</h2>
     <div class="sgrp">
-    <h3>Catch-ups</h3><small>One friend to make real time for.</small>
-    <div class="f"><span>Suggest one</span><div class="chips" id="setFocus" role="group" aria-label="Suggest a catch-up"></div></div>
+    <h3>Pace</h3><small id="paceWhy"></small>
+    <div class="f"><span>Catch-ups, time together</span><div class="chips" id="setFocus" role="group" aria-label="How often to suggest a catch-up"></div></div>
+    <div class="f"><span>Check-ins, a quick hello</span><div class="chips" id="setCi" role="group" aria-label="How often to suggest a check-in"></div></div>
     <div class="f"><span>Weeks start on</span><div class="chips" id="setWeek" role="group" aria-label="Weeks start on"></div></div>
     </div>
-    <div class="sgrp">
-    <h3>Check-ins</h3><small>A quick hello between catch-ups.</small>
-    <div class="f"><span>Suggest one</span><div class="chips" id="setCi" role="group" aria-label="Suggest a check-in"></div></div>
+    <div class="sgrp" id="busyGrp">
+    <h3>Busy season</h3><small>Going through a full patch? Frend pauses catch-up ideas, keeps quick hellos a few times a week, and offers small ways to stay connected.</small>
+    <p id="busyState" class="muted" style="margin:8px 0 10px;font-size:15px" hidden></p>
+    <div class="f" id="busyPick"><span>Take one for</span><div class="chips" id="busyChips" role="group" aria-label="Busy season length"><button type="button" class="chip" data-busy="7">A week</button><button type="button" class="chip" data-busy="14">Two weeks</button><button type="button" class="chip" data-busy="30">A month</button></div>
+    <label class="another">Or until<input type="date" id="busyDate" class="in-t"></label></div>
+    <div class="row"><button type="button" class="btn sm" id="busyEndBtn" hidden>End busy season</button></div>
     </div>
     <div class="sgrp" id="ntGrp">
     <h3>Notifications</h3><small>A gentle nudge in the morning. In the evening, only if something is still open.</small>
@@ -860,7 +864,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     <p><b>Why.</b> Good friendships are one of the strongest foundations of a happy, healthy life. They rarely end with a falling out. More often they fade quietly, when life gets busy and we forget to show we care.</p>
     <p><b>How.</b> Frend remembers the little things for you, brings people to mind at the right moments, and turns care into small, real actions: a message, a plan, a thank you. Then it gets out of the way, so your time goes into your friendships, not the app.</p>
     <h3>How Frend paces things</h3>
-    <p>Each week Frend suggests one friend to make real time for, and each day one friend to check in with. Small, regular contact keeps friendships warm, and time together is what deepens them. You can change the pace in Settings.</p>
+    <p>Frend suggests friends to make real time for, and friends to check in with, at a pace that fits how many friends you have. Everyone comes up in turn, longest gap first, so no one is missed and no one comes up again too soon. Small, regular contact keeps friendships warm, and time together is what deepens them. You can change the pace, or take a busy season, in Settings.</p>
     <h3>What Frend stands for</h3>
     <ol>
       <li><b>Prompts, not pressure.</b> No scores, streaks, rankings, overdue alerts or guilt.</li>
@@ -956,7 +960,34 @@ const contactOf=f=>[f.last,f.lastReach,f.lastTheirs].filter(Boolean).sort().pop(
 const contactAfter=(f,d)=>[f.last,f.lastReach,f.lastTheirs].some(x=>x&&x>d);
 const addDays=(d,n)=>{const t=parse(d);return ymd(new Date(t.getFullYear(),t.getMonth(),t.getDate()+n))};
 const toughOn=f=>!!(f.tough&&f.tough.until>=today());
-function settings(){return Object.assign({focus:'week',weekStart:1,checkin:'daily',nm:'mid',ne:'eve',np:'names'},S.meta.settings||{})}
+function settings(){return Object.assign({focus:'auto',weekStart:1,checkin:'auto',nm:'mid',ne:'eve',np:'names'},S.meta.settings||{})}
+/* ---------- pace ----------
+   Frend recommends how many check-ins and catch-ups to suggest, from the research rhythm for each
+   closeness level and how many friends you have. People you see at regular groups already count.
+   You can turn it up or down, or take a busy season. */
+const CI_N={mwf:3,weekdays:5,daily:7,twice:14,three:21};
+const FO_N={month:{unit:'month',n:1,wk:12/52},fortnight:{unit:'fortnight',n:1,wk:.5},week:{unit:'week',n:1,wk:1},week2:{unit:'week',n:2,wk:2},week3:{unit:'week',n:3,wk:3}};
+const CI_WORD={mwf:'three a week',weekdays:'weekdays',daily:'one a day',twice:'two a day',three:'three a day',off:'off'};
+const FO_WORD={month:'one a month',fortnight:'one a fortnight',week:'one a week',week2:'two a week',week3:'three a week',off:'off'};
+function regularIds(){const out=new Set();for(const c of S.circles)if(c.sched&&c.sched.every<=14)membersOf(c).forEach(id=>out.add(id));return out}
+function recPace(){
+  const live=S.friends.filter(f=>f.name),cov=regularIds();let needC=0,needK=0;
+  for(const f of live){if(cov.has(f.id))continue;const t=tierOf(f);needC+=7/t.catch;needK+=7/t.check}
+  /* Some time together happens without a prompt, so catch-ups aim for most of the rhythm, not all of it. */
+  const fo=live.length?(['month','fortnight','week','week2'].find(k=>FO_N[k].wk>=needC*0.6)||'week2'):'week';
+  const ci=['mwf','weekdays','daily','twice'].find(k=>CI_N[k]>=needK-FO_N[fo].wk)||'twice';
+  return {ci,fo,needC,needK,n:live.length,cov:live.filter(f=>cov.has(f.id)).length};
+}
+const busyOn=()=>{const b=S.meta.busy;return !!(b&&b.until&&b.until>=today())};
+function pace(){
+  const s=settings(),rec=recPace(),busy=busyOn();
+  let ci=s.checkin==='auto'?rec.ci:s.checkin,fo=s.focus==='auto'?rec.fo:s.focus;
+  if(!CI_N[ci]&&ci!=='off')ci='daily';if(!FO_N[fo]&&fo!=='off')fo='week';
+  /* A busy season keeps quick hellos a few times a week and pauses catch-up suggestions. */
+  if(busy){if(ci!=='off')ci='mwf';fo='off'}
+  return {ci,fo,rec,busy};
+}
+const ciTarget=()=>({twice:2,three:3})[pace().ci]||1;
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const SPARKS=[
 'A short message just to say you thought of them often means more than people expect.',
@@ -1312,16 +1343,19 @@ document.addEventListener('click',e=>{
   setInterval(()=>{if(cur&&!btn.hidden)place()},400);
 })();
 
-/* Daily check-in: a weighted shuffle, made once per day and remembered.
-   Weight grows with time since any contact (a check-in or a catch-up), measured
-   against how often you'd check in with someone that close. */
-function weight(f){
-  const c=contactOf(f),since=c?daysBetween(c,today()):null;
-  if(since===0)return 0.01;
-  const iv=toughOn(f)?Math.min(tierOf(f).check,4):tierOf(f).check;
-  const r=since==null?1:since/iv;
-  return 0.15+Math.pow(Math.min(r,4),1.5);
+/* Daily check-in: a fair rotation, made once per day and remembered.
+   Everyone is ranked by how long it has been since any contact, measured against how often you'd
+   check in with someone that close. The longest overdue come first, so no one is missed by chance.
+   Someone suggested recently rests for a while, so the same person doesn't come up again and again.
+   A little jitter keeps the order from feeling mechanical. */
+const ciIv=f=>toughOn(f)?Math.min(tierOf(f).check,4):tierOf(f).check;
+function ciRatio(f){
+  const c=contactOf(f),iv=ciIv(f);
+  const since=c?daysBetween(c,today()):f.newSince?daysBetween(f.newSince,today())+iv*0.6:iv;
+  return since/iv;
 }
+const ciRest=f=>Math.min(Math.max(Math.round(ciIv(f)*0.5),3),30);
+function shownMark(k,id,d){const m=S.meta[k]=S.meta[k]||{};if(m[id]===d)return false;m[id]=d;for(const x of Object.keys(m))if(daysBetween(m[x],today())>400)delete m[x];return true}
 /* "How did it go?": a big day that passed 1 to 4 days ago, with no contact since. */
 function followUp(f){
   let best=null;
@@ -1352,8 +1386,11 @@ function seeded(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=M
 function buildDay(){
   if(!S.meta.salt)S.meta.salt=uid();
   const rand=seeded(hash(today()+S.meta.salt));
-  const urg=S.friends.filter(urgent);
-  const rest=S.friends.filter(f=>!urg.includes(f)).map(f=>({f,k:Math.pow(Math.max(rand(),1e-9),1/weight(f))})).sort((a,b)=>b.k-a.k).map(x=>x.f);
+  const urg=S.friends.filter(urgent),shown=S.meta.ciShown||{};
+  const rest=S.friends.filter(f=>!urg.includes(f)).map(f=>{
+    const j=0.85+0.3*rand(),sh=shown[f.id],resting=sh&&daysBetween(sh,today())<ciRest(f);
+    return {f,k:ciRatio(f)*j-(resting?100:0)-(contactOf(f)===today()?200:0)};
+  }).sort((a,b)=>b.k-a.k).map(x=>x.f);
   S.meta.day={date:today(),order:urg.concat(rest).map(f=>f.id),i:0};
 }
 function dayOrder(){
@@ -1420,19 +1457,19 @@ let currentSpark=null;
 
 /* ---------- this week's catch-up ---------- */
 function periodInfo(){
-  const s=settings();if(s.focus==='off')return null;
+  const s=settings(),pc=pace();if(pc.fo==='off')return null;const fo=FO_N[pc.fo];
   const t=parse(today()),add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
   let start,end,label,unit;
-  if(s.focus==='month'){start=new Date(t.getFullYear(),t.getMonth(),1);end=new Date(t.getFullYear(),t.getMonth()+1,0);label='This month';unit='month'}
+  if(fo.unit==='month'){start=new Date(t.getFullYear(),t.getMonth(),1);end=new Date(t.getFullYear(),t.getMonth()+1,0);label='This month';unit='month'}
   else{
     start=add(t,-((t.getDay()-s.weekStart+7)%7));
-    if(s.focus==='fortnight'){
+    if(fo.unit==='fortnight'){
       const anchor=add(new Date(2024,0,1),(s.weekStart-1+7)%7);
       if(Math.floor(Math.round((start-anchor)/864e5)/7)%2)start=add(start,-7);
       end=add(start,13);label='This fortnight';unit='fortnight';
     }else{end=add(start,6);label='This week';unit='week'}
   }
-  return {key:s.focus+':'+ymd(start),start:ymd(start),end:ymd(end),label,unit};
+  return {key:pc.fo+':'+ymd(start),start:ymd(start),end:ymd(end),label,unit,n:fo.n};
 }
 /* A trip only counts for the catch-up if its dates overlap this period. */
 function periodVisit(f,P){
@@ -1450,17 +1487,24 @@ function catchWeight(f,P){
   if(since!=null&&since<10)return 0.02;
   const t=tierOf(f),r=since==null?1.2:since/t.catch;
   if(r<0.5)return 0.03;
-  let w=(0.1+Math.pow(Math.min(r,4),2))*t.boost;
+  let w=r*t.boost;
   if(periodVisit(f,P))w*=4;
   if(movingSoon()&&!awayInfo(f).away&&['inner','close'].includes(tierOf(f).k))w*=2;
   return w;
 }
+/* Catch-ups rotate the same fair way: longest overdue first, measured against the catch-up rhythm
+   for how close you are. Someone suggested recently, who you didn't get to, rests for a few weeks so
+   others get a turn, then comes back near the top. */
 function buildFocus(P){
   if(!S.meta.salt)S.meta.salt=uid();
-  const rand=seeded(hash(P.key+'|focus|'+S.meta.salt));
-  const order=S.friends.map(f=>({f,w:catchWeight(f,P)})).map(x=>({id:x.f.id,k:x.w>0?Math.pow(Math.max(rand(),1e-9),1/x.w):-1})).sort((a,b)=>b.k-a.k).map(x=>x.id);
-  const prev=S.meta.focus;
-  S.meta.focus={key:P.key,sig:periodTripSig(P),order,i:0,skip:!!(prev&&prev.key===P.key&&prev.skip)};
+  const rand=seeded(hash(P.key+'|focus|'+S.meta.salt)),shown=S.meta.foShown||{};
+  const order=S.friends.map(f=>{
+    const w=catchWeight(f,P),j=0.85+0.3*rand(),sh=shown[f.id];
+    const resting=sh&&sh<P.start&&daysBetween(sh,P.start)<Math.max(21,Math.round(tierOf(f).catch*0.3))&&!(f.last&&f.last>=sh);
+    return {id:f.id,k:w>0?w*j-(resting?100:0):-1000};
+  }).sort((a,b)=>b.k-a.k).map(x=>x.id);
+  const prev=S.meta.focus,same=prev&&prev.key===P.key;
+  S.meta.focus={key:P.key,sig:periodTripSig(P),order,picks:same?(prev.picks||[]).filter(id=>order.includes(id)):[],gone:same?prev.gone||[]:[],skip:!!(same&&prev.skip)};
 }
 function focusNow(){
   const P=periodInfo();if(!P||!S.friends.length)return null;
@@ -1468,10 +1512,19 @@ function focusNow(){
   if(!fo||fo.key!==P.key||fo.sig!==periodTripSig(P)){buildFocus(P);persist();fo=S.meta.focus}
   fo.order=fo.order.filter(id=>friendById(id));
   for(const f of S.friends)if(!fo.order.includes(f.id))fo.order.push(f.id);
-  fo.i=((fo.i||0)%fo.order.length+fo.order.length)%fo.order.length;
-  return {P,fo,f:friendById(fo.order[fo.i])};
+  if(!fo.picks){fo.picks=fo.order.length?[fo.order[((fo.i||0)%fo.order.length+fo.order.length)%fo.order.length]]:[]}
+  fo.picks=fo.picks.filter(id=>friendById(id));fo.gone=fo.gone||[];
+  const caught=id=>{const g=friendById(id);return !!(g&&g.last&&g.last>=P.start)};
+  if(fo.picks.length>P.n){const keep=fo.picks.filter(caught);fo.picks=keep.concat(fo.picks.filter(id=>!caught(id))).slice(0,Math.max(P.n,keep.length))}
+  while(fo.picks.length<Math.min(P.n,S.friends.length)){
+    const nx=fo.order.find(id=>!fo.picks.includes(id)&&!fo.gone.includes(id))||fo.order.find(id=>!fo.picks.includes(id));
+    if(!nx)break;fo.picks.push(nx);
+  }
+  const pend=fo.picks.filter(id=>!caught(id)),done=fo.picks.filter(caught);
+  return {P,fo,f:friendById(pend[0]||fo.picks[fo.picks.length-1]),pend,done};
 }
-function focusIdActive(){const x=focusNow();if(!x||x.fo.skip)return null;return x.f&&!(x.f.last&&x.f.last>=x.P.start)?x.f.id:null}
+function focusIdsActive(){const x=focusNow();if(!x||x.fo.skip)return [];return x.pend.slice()}
+function focusIdActive(){return focusIdsActive()[0]||null}
 function renderThink(){
   const box=$('think'),sec=$('thinkSec');
   box.classList.remove('calm');
@@ -1479,17 +1532,19 @@ function renderThink(){
     sec.hidden=false;
     box.innerHTML=RIDGE+'<div class="empty"><p class="k lbl">Welcome to Frend</p><h3>Start with one person</h3><p>Add a friend you would like to stay close to. Each week Frend will suggest one friend to make time for, and each day one to check in with.</p><button class="btn pri" data-act="add">Add a friend</button></div>';return;
   }
+  if(busyOn()){sec.hidden=false;renderBusy(box);return}
   const x=focusNow();if(!x){sec.hidden=true;return}
   sec.hidden=false;const {P,fo,f}=x,n=first(f.name),endDay=parse(P.end).toLocaleDateString('en-AU',P.unit==='month'?{day:'numeric',month:'long'}:{weekday:'long'});
-  const lbl=P.label+'’s catch-up';
+  const lbl=P.label+'’s catch-up'+(P.n>1?'s · '+Math.min(x.done.length+1,x.fo.picks.length)+' of '+x.fo.picks.length:'');
   if(fo.skip){
     box.classList.add('calm');
-    box.innerHTML=RIDGE+'<p class="k lbl">'+esc(lbl)+'</p><h3 style="font-size:34px">No catch-up planned</h3><p class="since">That’s fine. Quieter weeks matter too.</p><button class="btn pri" data-act="fpick">Pick someone</button>';return;
+    box.innerHTML=RIDGE+'<p class="k lbl">'+esc(P.label+'’s catch-up')+'</p><h3 style="font-size:34px">No catch-up planned</h3><p class="since">That’s fine. Quieter weeks matter too.</p><div class="row"><button class="btn pri" data-act="fpick">Pick someone</button><button class="btn" data-act="busyOpen">Busy patch?</button></div>';return;
   }
-  if(f.last&&f.last>=P.start){
+  if(!x.pend.length){
     box.classList.add('calm');
-    box.innerHTML=RIDGE+'<p class="k lbl">'+esc(lbl)+'</p><h3 style="font-size:34px">You caught up with '+esc(n)+'</h3><p class="since">Lovely. Time together is what turns friends into close friends.</p><button class="btn" data-act="open" data-id="'+esc(f.id)+'">Notes</button>';return;
+    box.innerHTML=RIDGE+'<p class="k lbl">'+esc(P.label+'’s catch-up'+(P.n>1?'s':''))+'</p><h3 style="font-size:34px">You caught up with '+esc(namesOf(x.done))+'</h3><p class="since">Lovely. Time together is what turns friends into close friends.</p><button class="btn" data-act="open" data-id="'+esc(f.id)+'">Notes</button>';return;
   }
+  if(!SIM&&shownMark('foShown',f.id,P.start))persist();
   const ai=awayInfo(f);
   const since=f.last?'You last caught up '+ago(f.last)+'.':'No catch-ups noted yet.';
   const pv=periodVisit(f,P),fd=s=>fmtDay(parse(s));
@@ -1502,6 +1557,43 @@ function renderThink(){
     '<div class="ctools">'+(fo.order.length>1?'<button type="button" class="icb" data-act="fnext" aria-label="Someone else" title="Someone else"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'')+'<button type="button" class="icb" data-act="fskip" aria-label="Not this '+P.unit+'" title="Not this '+P.unit+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
 }
 
+
+/* ---------- busy seasons ----------
+   Catch-up suggestions pause and check-ins drop to quick hellos a few times a week.
+   In their place, one small idea a day to stay connected and grounded, with the people closest to you. */
+const BUSY_IDEAS=[
+ {t:'Let {n} know life is full right now. Close friends like to be let in, and it makes catching up later easier.',s:'Hey {n}, life is pretty full at the moment, but I wanted you to know I’m thinking of you. Can we catch up once things calm down?'},
+ {t:'Invite {n} along to something you’re already doing: a walk, the shops, the gym or a coffee run.',s:'Hey {n}, I’m heading out for a walk later. Want to come along?'},
+ {t:'Send {n} a voice note on your way somewhere. It takes a minute and feels personal.'},
+ {t:'Ask {n} to check in on you at the end of the week. Being supported is part of friendship too.',s:'Hey {n}, it’s a big week for me. Would you check in on me on Friday?'},
+ {t:'Share one good thing from today with {n}. It helps you notice it too.',s:'Hey {n}, one good thing from today: '},
+ {t:'Pencil in something with {n} for when things calm down, so there’s something to look forward to.',plan:true},
+ {t:'Eat with someone this week, even if it’s quick. {n} might be up for it.',s:'Hey {n}, keen for a quick lunch or dinner this week?'}
+];
+function busyFriend(k){
+  const pool=S.friends.filter(f=>f.name&&['inner','close'].includes(tierOf(f).k));
+  const list=(pool.length?pool:S.friends.filter(f=>f.name)).slice().sort((a,b)=>ciRatio(b)-ciRatio(a));
+  return list.length?list[k%list.length]:null;
+}
+function busyIdea(){
+  const b=S.meta.busy,k=hash(today()+(S.meta.salt||''))+(b.k||0),f=busyFriend((b.k||0)+(hash(today())%3));
+  const regs=S.circles.filter(c=>c.sched&&membersOf(c).some(id=>friendById(id)));
+  if(regs.length&&k%5===4){const c=regs[k%regs.length];return {t:'Your regular '+placeWord(c.name)+' still counts. Saying hi to one person there is enough.',f:null}}
+  if(!f)return {t:'Be kind to yourself. Friendships can coast for a little while.',f:null};
+  const i=BUSY_IDEAS[k%BUSY_IDEAS.length],n=first(f.name);
+  return {t:i.t.split('{n}').join(n),s:i.s?i.s.split('{n}').join(n):'',plan:!!i.plan,f};
+}
+function renderBusy(box){
+  box.classList.add('calm');const b=S.meta.busy,it=busyIdea(),until=fmtDay(parse(b.until));
+  if(it.f)currentSpark={id:it.f.id,text:it.t,occ:'hi',starter:it.s||undefined};
+  box.innerHTML=RIDGE+'<p class="k lbl">Busy season · until '+esc(until)+'</p><h3 style="font-size:30px">Stay connected, lightly</h3><p class="ftip">'+esc(it.t)+'</p>'+
+    '<div class="row fill">'+(it.f?(it.plan?'<button class="btn pri" data-act="busyPlan" data-id="'+esc(it.f.id)+'">Plan for later</button>':'<button class="btn pri" data-act="say" data-id="'+esc(it.f.id)+'">Message '+esc(first(it.f.name))+'</button>'):'')+'<button class="btn" data-act="busyNext">Another idea</button></div>'+
+    '<div class="ctools"><button type="button" class="icb" data-act="busyEnd" aria-label="End busy season" title="End busy season"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
+}
+function busyStart(until){S.meta.busy={from:today(),until,k:0};persist();render();renderSettings();toast('Busy season until '+fmtDay(parse(until))+'. Frend will keep things light.')}
+function busyEnd(){S.meta.busy=null;S.meta.focus=null;persist();render();if(!$('sveil').hidden)renderSettings();toast('Welcome back. Frend is back to your usual pace.')}
+
+$('busyDate').addEventListener('change',e=>{const v=e.target.value;if(v&&v>today())busyStart(v)});
 /* ---------- regular catch-ups ---------- */
 function lastOccurrence(c){
   const s=c.sched;if(!s)return null;const t=parse(today());
@@ -1974,8 +2066,15 @@ $('tlList').addEventListener('click',e=>{const b=e.target.closest('[data-tle]');
 $('fTlList').addEventListener('click',e=>{const b=e.target.closest('[data-tle]');if(b){const x=TLREG.f[Number(b.dataset.tle)];if(x)openEntry(x)}});
 
 /* ---------- today's check-in ---------- */
-function isCheckinDay(){const s=settings(),dow=parse(today()).getDay();return s.checkin==='daily'||(s.checkin==='weekdays'&&dow>=1&&dow<=5)||(s.checkin==='mwf'&&[1,3,5].includes(dow))}
-function ciList(){const d=dayOrder(),fid=focusIdActive(),busy=new Set(dueRegulars().flatMap(x=>x.mode==='ask'?x.ms:x.left));let list=d.order.filter(id=>id!==fid&&!busy.has(id));if(!list.length)list=d.order;return {d,list}}
+function isCheckinDay(){const c=pace().ci,dow=parse(today()).getDay();return ['daily','twice','three'].includes(c)||(c==='weekdays'&&dow>=1&&dow<=5)||(c==='mwf'&&[1,3,5].includes(dow))}
+function ciList(){const d=dayOrder(),fids=focusIdsActive(),busy=new Set(dueRegulars().flatMap(x=>x.mode==='ask'?x.ms:x.left));let list=d.order.filter(id=>!fids.includes(id)&&!busy.has(id));if(!list.length)list=d.order;return {d,list}}
+const ciToday=()=>{const L=S.meta.ciLog;return L&&L.date===today()?L.ids:[]};
+function ciMark(id){
+  const t=today();if(!S.meta.ciLog||S.meta.ciLog.date!==t)S.meta.ciLog={date:t,ids:[]};
+  if(!S.meta.ciLog.ids.includes(id))S.meta.ciLog.ids.push(id);
+  S.meta.ciWho=id;if(S.meta.ciLog.ids.length>=ciTarget())S.meta.ciDone=t;else advanceCheckin(true);
+  return S.meta.ciDone!==t;
+}
 function ciCurrent(){const {d,list}=ciList();if(!list.length)return null;d.i=((d.i||0)%list.length+list.length)%list.length;return friendById(list[d.i])}
 function advanceCheckin(skipDone){
   const {d,list}=ciList();if(!list.length)return;
@@ -1986,33 +2085,42 @@ function renderCheckin(){
   const sec=$('ciSec'),box=$('ci');box.classList.remove('calm');
   if(!S.friends.length||!isCheckinDay()||S.friends.length<2&&focusIdActive()){sec.hidden=true;return}
   sec.hidden=false;
+  const tgt=ciTarget(),doneIds=ciToday().filter(id=>friendById(id));
   if(S.meta.ciDone===today()){
-    const w=friendById(S.meta.ciWho);box.classList.add('calm');
-    box.innerHTML='<p class="k lbl">Today’s check-in</p><p><b>'+(w?'You checked in with '+esc(first(w.name))+'.':'Checked in for today.')+'</b> Small, regular contact keeps friendships warm.</p><button class="btn" data-act="ciMore">Check in with someone else</button>';return;
+    const ws=(doneIds.length?doneIds:[S.meta.ciWho]).filter(id=>friendById(id));box.classList.add('calm');
+    box.innerHTML='<p class="k lbl">Today’s check-in'+(tgt>1?'s':'')+'</p><p><b>'+(ws.length?'You checked in with '+esc(namesOf(ws))+'.':'Checked in for today.')+'</b> Small, regular contact keeps friendships warm.</p><button class="btn" data-act="ciMore">Check in with someone else</button>';return;
   }
   if(S.meta.snooze===today()){
     box.classList.add('calm');
     box.innerHTML='<p class="k lbl">Today’s check-in</p><p>No check-in today. Enjoy your day.</p><button class="btn" data-act="unsnooze">Show someone anyway</button>';return;
   }
   const f=ciCurrent();if(!f){sec.hidden=true;return}
+  if(!SIM&&shownMark('ciShown',f.id,today()))persist();
   const c=contactOf(f),since=c?'Last in touch '+ago(c)+'.':'No check-ins noted yet.';
   const sp=sparkFor(f);currentSpark={id:f.id,...sp};
   const {list}=ciList();
-  box.innerHTML='<p class="k lbl">Today’s check-in'+(toughOn(f)?' · go gently':f.met?' · '+esc(f.met):'')+'</p><h3'+(f.name.length>15?' class="long"':'')+'><button type="button" class="hname" data-act="open" data-id="'+esc(f.id)+'" aria-label="'+esc(f.name)+', open notes">'+esc(f.name)+'<svg class="nchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3><p class="since">'+esc(since)+'</p><p class="spark">'+esc(sp.text)+'</p>'+
+  box.innerHTML='<p class="k lbl">Today’s check-in'+(tgt>1?'s · '+Math.min(doneIds.length+1,tgt)+' of '+tgt:'')+(toughOn(f)?' · go gently':f.met?' · '+esc(f.met):'')+'</p><h3'+(f.name.length>15?' class="long"':'')+'><button type="button" class="hname" data-act="open" data-id="'+esc(f.id)+'" aria-label="'+esc(f.name)+', open notes">'+esc(f.name)+'<svg class="nchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3><p class="since">'+esc(since)+'</p><p class="spark">'+esc(sp.text)+'</p>'+
     '<div class="row fill"><button class="btn pri" data-act="say" data-id="'+esc(f.id)+'">Message</button><button class="btn" data-act="reached" data-id="'+esc(f.id)+'">Checked in</button></div>'+
     '<div class="ctools">'+(list.length>1?'<button type="button" class="icb" data-act="next" aria-label="Someone else" title="Someone else"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'')+'<button type="button" class="icb" data-act="snooze" aria-label="Not today" title="Not today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
 }
 
 /* ---------- settings ---------- */
-const SET_OPTS={nm:[['early','6:30 to 8:30'],['mid','7:30 to 9:30'],['late','9 to 11']],ne:[['early','4 to 6'],['eve','5:30 to 8'],['late','7:30 to 9:30']],np:[['names','Names and details'],['private','Keep it private']],focus:[['week','Every week'],['fortnight','Every two weeks'],['month','Every month'],['off','Off']],weekStart:[[1,'Monday'],[0,'Sunday'],[6,'Saturday']],checkin:[['daily','Every day'],['weekdays','Weekdays'],['mwf','Mon, Wed and Fri'],['off','Off']]};
+const SET_OPTS={nm:[['early','6:30 to 8:30'],['mid','7:30 to 9:30'],['late','9 to 11']],ne:[['early','4 to 6'],['eve','5:30 to 8'],['late','7:30 to 9:30']],np:[['names','Names and details'],['private','Keep it private']],focus:[['auto',''],['month','One a month'],['fortnight','One a fortnight'],['week','One a week'],['week2','Two a week'],['week3','Three a week'],['off','Off']],weekStart:[[1,'Monday'],[0,'Sunday'],[6,'Saturday']],checkin:[['auto',''],['mwf','Three a week'],['weekdays','Weekdays'],['daily','One a day'],['twice','Two a day'],['three','Three a day'],['off','Off']]};
 function renderSettings(){
-  const s=settings(),chips=(k,id)=>{$(id).innerHTML=SET_OPTS[k].map(([v,l])=>'<button type="button" class="chip" data-setk="'+k+'" data-setv="'+v+'" aria-pressed="'+(String(s[k])===String(v))+'">'+l+'</button>').join('')};
+  const s=settings(),pc=pace(),rec=pc.rec,cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+  const autoL={focus:'Recommended: '+FO_WORD[rec.fo],checkin:'Recommended: '+CI_WORD[rec.ci]};
+  const chips=(k,id)=>{$(id).innerHTML=SET_OPTS[k].map(([v,l])=>'<button type="button" class="chip" data-setk="'+k+'" data-setv="'+v+'" aria-pressed="'+(String(s[k])===String(v))+'">'+(v==='auto'?autoL[k]:l)+'</button>').join('')};
+  $('paceWhy').textContent=rec.n?'Recommended for your '+rec.n+' friend'+(rec.n===1?'':'s')+(rec.cov?' ('+rec.cov+' you see at regular groups count already)':'')+'. Turn it up or down to suit. Everyone comes up in turn.':'Frend recommends a pace once you add friends.';
+  const bOn=busyOn();$('busyState').hidden=!bOn;$('busyState').textContent=bOn?'On until '+fmtDay(parse(S.meta.busy.until))+'.':'';$('busyEndBtn').hidden=!bOn;
+  $('busyDate').min=addDays(today(),1);$('busyDate').value=bOn?S.meta.busy.until:'';
   chips('focus','setFocus');chips('weekStart','setWeek');chips('checkin','setCi');chips('nm','setNm');chips('ne','setNe');chips('np','setNp');nudgeUi();
-  $('setWeek').closest('.f').hidden=s.focus==='month'||s.focus==='off';
+  $('setWeek').closest('.f').hidden=pc.fo!=='off'&&FO_N[pc.fo]&&FO_N[pc.fo].unit==='month'||(s.focus==='off');
   const mv=S.meta.move;if(document.activeElement!==$('mvCity'))ppSet('mvCity',mv?mv.city:'',mv?mv.geo:null);$('mvDate').value=mv?mv.date:'';$('mvDate').min=addDays(today(),-90);$('mvClear').hidden=!mv;$('mvBox').hidden=!mv&&!$('mvBox').dataset.open;$('mvOpen').hidden=!$('mvBox').hidden;
   const tv=S.meta.travel||{};$('setHome').textContent=tv.home?'Home is '+tv.home+'.':'Not set yet.';
 }
 $('sveil').addEventListener('click',e=>{
+  const bz=e.target.closest('[data-busy]');if(bz){busyStart(addDays(today(),Number(bz.dataset.busy)));return}
+  if(e.target.closest('#busyEndBtn')){busyEnd();return}
   const c=e.target.closest('[data-setk]');if(!c)return;
   const k=c.dataset.setk,v=k==='weekStart'?Number(c.dataset.setv):c.dataset.setv;
   S.meta.settings=Object.assign({},settings(),{[k]:v});if(!['checkin','nm','ne','np'].includes(k))S.meta.focus=null;
@@ -2020,7 +2128,7 @@ $('sveil').addEventListener('click',e=>{
 });
 function reached(id,date){
   const f=friendById(id);if(!f)return;logReach(f,date);
-  S.meta.ciDone=today();S.meta.ciWho=id;persist();render();toast('Nice one. Small check-ins keep friendships warm.');
+  const more=ciMark(id);persist();render();toast(more?'Nice one. One more today, if you have a moment.':'Nice one. Small check-ins keep friendships warm.');
 }
 
 function avatar(f){return '<span class="av" style="background:'+AVC[hash(f.id)%AVC.length]+'">'+esc((f.name||'?').trim().charAt(0).toUpperCase())+'</span>'}
@@ -3019,6 +3127,7 @@ function nudgeDay(off,prev,assumed,recent){
     /* Evening, only if something is still open. */
     if(ci)out.e={t:'Did you say hi to '+first(ci.name)+'?',b:'If you already did, tap to note it. If not, no worries.',u:'#go=ci',p:{t:'Did you check in today?',b:'If you already did, tap to note it. If not, no worries.',u:'#go=ci'}};
     else if(dow===0&&S.meta.reflected!==d&&live.length)out.e={t:'A moment to reflect',b:reflectionToday()[0],u:'#go=reflect'};
+    if(busyOn())out.e=null;
     out.said=[ci&&ci.id,...bd.map(f=>f.id)].filter(Boolean);
     return out;
   },assumed);
@@ -3134,7 +3243,14 @@ document.addEventListener('click',e=>{
   else if(a==='unsnooze'){S.meta.snooze='';persist();renderCheckin()}
   else if(a==='reached')openLog('reach',[b.dataset.id]);
   else if(a==='ciMore'){S.meta.ciDone='';advanceCheckin(true);persist();renderCheckin()}
-  else if(a==='fnext'){const x=focusNow();if(x){const o=x.fo.order;for(let s=1;s<=o.length;s++){const j=(x.fo.i+s)%o.length,g=friendById(o[j]);if(g&&catchWeight(g,x.P)>0.05||s===o.length){x.fo.i=j;break}}persist();render()}}
+  else if(a==='fnext'){const x=focusNow();if(x&&x.pend.length){const cur=x.pend[0],fo=x.fo;fo.gone=[...new Set(fo.gone.concat(cur))];
+    let nx=fo.order.find(id=>!fo.picks.includes(id)&&!fo.gone.includes(id)&&catchWeight(friendById(id),x.P)>0.05);
+    if(!nx){fo.gone=[cur];nx=fo.order.find(id=>!fo.picks.includes(id)&&id!==cur)}
+    if(nx)fo.picks=fo.picks.map(id=>id===cur?nx:id);persist();render()}}
+  else if(a==='busyNext'){S.meta.busy.k=(S.meta.busy.k||0)+1;persist();renderThink()}
+  else if(a==='busyEnd')busyEnd();
+  else if(a==='busyOpen'){renderSettings();openVeil('sveil');setTimeout(()=>$('busyGrp').scrollIntoView({block:'start',behavior:RM.matches?'auto':'smooth'}),350)}
+  else if(a==='busyPlan'){if(friendById(b.dataset.id))openLog('plan',[b.dataset.id],addDays(S.meta.busy.until,1))}
   else if(a==='fskip'){const x=focusNow();if(x){x.fo.skip=true;persist();render()}}
   else if(a==='fpick'){const x=focusNow();if(x){x.fo.skip=false;persist();render()}}
   else if(a==='plan'){const f=friendById(b.dataset.id),x=focusNow();if(!f)return;const pv=x?periodVisit(f,x.P):null;
@@ -3264,7 +3380,7 @@ $('lSave').onclick=()=>{
   if(what)c.ids.forEach(id=>{const f=friendById(id);const i=f&&f.ideas.find(x=>!x.done&&x.text.trim().toLowerCase()===what.toLowerCase());if(i)i.done=c.date});
   if(c.planId)S.plans=S.plans.filter(x=>x.id!==c.planId);
   if(c.reg&&c.type==='catch'){const [,occ]=c.reg.split('|');if(c.date===occ)regRecord(c.reg,c.ids)}
-  if(c.date===today()&&ciNow&&c.ids.includes(ciNow.id)){S.meta.ciDone=today();S.meta.ciWho=ciNow.id}
+  if(c.date===today()&&ciNow&&c.ids.includes(ciNow.id))ciMark(ciNow.id);
   const names=c.ids.map(id=>first((friendById(id)||{}).name||'')).filter(Boolean);
   const who=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
   persist();closeVeil('lveil');logCtx=null;render();
@@ -3337,7 +3453,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='40';
+const APP_VERSION='41';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
