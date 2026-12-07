@@ -424,6 +424,10 @@ label.jrow{cursor:pointer}
 #gapCard .gapin{display:flex;gap:8px;margin:0 0 10px}#gapCard .gapin>*{flex:1;min-width:0}
 #gapCard .gwhy{display:block;color:var(--soft);font-size:14px;margin:-6px 0 10px}
 
+#safari{position:fixed;inset:0;z-index:200001;background:#0e4a52;color:#f3efe9;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow-y:auto}
+#safari[hidden]{display:none}
+.isteps{margin:6px 0 4px;padding-left:22px;line-height:1.55;font-size:17px;color:#f3efe9}
+.isteps svg{width:20px;height:20px;vertical-align:-4px;color:#9fd3d1}
 #intro{position:fixed;inset:0;z-index:200000;background:#0e4a52;color:#f3efe9;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #intro[hidden]{display:none}
 #intro.leaving{animation:introOut .45s var(--spring) forwards}
@@ -755,7 +759,8 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     <label class="f"><span>What it’s for</span><select id="mChips" class="in-t"></select></label>
     <div id="mOpts"></div>
     <label class="f"><span>Your message</span><textarea id="mText" class="in-t" style="min-height:150px"></textarea>
-      <small>Make it your own, then copy it.</small></label>
+      <small>Make it your own, then copy it or open Messages.</small></label>
+    <div class="row" id="mAlt" style="margin:-6px 0 10px"><button type="button" class="btn sm" id="mSms">Open in Messages</button></div>
     <div id="mCal" class="lsec" hidden><b style="display:block;margin-bottom:8px">Got a date?</b><div class="dates"><input type="date" id="calDate" class="in-t" aria-label="Date"><input type="time" id="calTime" class="in-t" aria-label="Time (optional)"></div><label class="check" id="calBox" style="margin-top:6px"><input type="checkbox" id="calIcs" checked> Add to my calendar, with a reminder</label><button type="button" class="btn sm" id="calAdd" style="margin-top:6px">Save plan</button></div>
     <div class="foot" style="margin-top:8px"><button type="button" class="btn" data-close="mveil">Close</button><button type="button" class="btn pri" id="mCopy">Copy message</button></div>
   </div>
@@ -802,10 +807,21 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     <section class="ipage last">
       <div class="iart"><svg class="imark" viewBox="0 0 64 64" aria-hidden="true"><path d="M0 50A22 22 0 0 1 41 50z" fill="#ff6a3d"/><path d="M23 50A22 22 0 0 1 64 50z" fill="#9fd3d1"/><path d="M23 50A22 22 0 0 1 32 39.25 22 22 0 0 1 41 50z" fill="#ffc94a"/><circle cx="32" cy="23" r="8.5" fill="#ffc94a"/></svg></div>
       <div class="itext"><p class="ik">Let’s begin</p><h2>Who matters to you?</h2><p>Add the people you’d like to stay close to. A jump start takes a couple of minutes, and the details grow over time.</p>
-      <div class="ibtns"><button type="button" class="btn pri" data-intro="jump">Jump start</button><button type="button" class="btn ghost" data-intro="one">Add one friend</button><button type="button" class="ilink" data-intro="look">Look around first</button><button type="button" class="ilink" data-intro="restore" style="padding-top:0">New phone? Restore your backup</button></div></div>
+      <div class="ibtns"><button type="button" class="btn pri" data-intro="jump">Jump start</button><button type="button" class="btn ghost" data-intro="one">Add one friend</button><button type="button" class="ilink" data-intro="look">Look around first</button><button type="button" class="ilink" data-intro="restore" style="padding-top:0">Restore a backup</button></div></div>
     </section>
   </div>
   <div class="ifoot"><div class="idots" id="introDots"></div><button type="button" class="btn pri" id="introNext">Next</button></div>
+</div>
+<div id="safari" hidden role="dialog" aria-modal="true" aria-label="Add Frend to your Home Screen">
+  <section class="ipage" style="flex:1">
+    <div class="iart"><svg class="imark" viewBox="0 0 64 64" aria-hidden="true"><path d="M0 50A22 22 0 0 1 41 50z" fill="#ff6a3d"/><path d="M23 50A22 22 0 0 1 64 50z" fill="#9fd3d1"/><path d="M23 50A22 22 0 0 1 32 39.25 22 22 0 0 1 41 50z" fill="#ffc94a"/><circle cx="32" cy="23" r="8.5" fill="#ffc94a"/></svg></div>
+    <div class="itext"><p class="ik">Before you start</p><h2>Add Frend to your Home Screen.</h2>
+      <p>Frend keeps everything on your phone, like an app. On iPhone, Safari and the Home Screen keep separate copies, so open Frend from its icon and everything stays in one place.</p>
+      <ol class="isteps"><li>Tap <b>Share</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> at the bottom of Safari.</li><li>Tap <b>Add to Home Screen</b>. You may need to scroll.</li><li>Open Frend from its new icon.</li></ol>
+      <div id="safMove" hidden><p>You’ve already added people here. To bring them across, copy everything now, then in the Home Screen app tap <b>Restore a backup</b> and paste it.</p></div>
+      <div class="ibtns"><button type="button" class="btn pri" id="safCopy" hidden>Copy everything</button><button type="button" class="ilink" id="safGo">Continue in Safari</button></div>
+    </div>
+  </section>
 </div>
 <!-- Quick menu -->
 <div id="jveil" class="veil" hidden>
@@ -1941,6 +1957,8 @@ function gapSave(){
 }
 
 
+$('safGo').onclick=()=>{try{localStorage.setItem('frend-safari-ok','1')}catch(e){}$('safari').hidden=true;document.body.style.overflow='';if(!S.meta.seenIntro&&!S.friends.length)introOpen()};
+$('safCopy').onclick=async()=>{try{await navigator.clipboard.writeText(backup());toast('Copied. Now add Frend to your Home Screen, open it and choose Restore a backup.')}catch(e){toast('Couldn’t copy. Use Your data, Copy backup instead.')}};
 /* ---------- welcome tour ----------
    Shown once, on first open, and any time from Why Frend. It ends by helping you add people. */
 function introOpen(){
@@ -1966,7 +1984,7 @@ $('introNext').onclick=()=>introGo(introPage()+1);
 $('introSkip').onclick=()=>introGo($('introPages').children.length-1);
 $('introDots').addEventListener('click',e=>{const d=e.target.closest('[data-idot]');if(d)introGo(Number(d.dataset.idot))});
 $('intro').addEventListener('click',e=>{const b=e.target.closest('[data-intro]');if(!b)return;const k=b.dataset.intro;
-  introClose(k==='jump'?jumpOpen:k==='one'?()=>openSheet():k==='restore'?()=>{openData();clMode('restore')}:null)});
+  introClose(k==='jump'?jumpOpen:k==='one'?()=>openSheet():k==='restore'?()=>openData():null)});
 $('intro').addEventListener('keydown',e=>{if(e.key==='ArrowRight')introGo(introPage()+1);else if(e.key==='ArrowLeft')introGo(Math.max(0,introPage()-1));else if(e.key==='Escape')introClose()});
 
 /* ---------- regular catch-ups ---------- */
@@ -2048,8 +2066,8 @@ $('regs').addEventListener('click',e=>{
   else if(b=g('data-rmissone'))regSave(b.dataset.rmissone,[],false);
   else if(b=g('data-rnote')){const k=b.dataset.rnote,[,occ]=k.split('|');openLog('catch',(regPick[k]||[]).slice(),occ,{reg:k})}
   else if(b=g('data-rskip')){const [cid,occ]=b.dataset.rskip.split('|'),c=S.circles.find(x=>x.id===cid);if(c){c.sessions=c.sessions||{};c.sessions[occ]={skipped:true}}persist();render();toast('No worries.')}
-  else if(b=g('data-rmsg')){const [cid,occ,id]=b.dataset.rmsg.split('|'),c=S.circles.find(x=>x.id===cid),f=friendById(id);if(c&&f)openComposer('friend',f,'hi',null,'Hey {n}! Missed you at '+placeWord(c.name)+' '+whenWord(occ)+'. Hope all’s well?')}
-  else if(b=g('data-rdone')){const [cid,occ,id]=b.dataset.rdone.split('|'),c=S.circles.find(x=>x.id===cid),f=friendById(id);if(c&&f){const s=c.sessions[occ];s.followed=(s.followed||[]).concat(id);logReach(f,today());persist();render();toast('Nice one. Checked in with '+first(f.name)+'.')}}
+  else if(b=g('data-rmsg')){const [cid,occ,id]=b.dataset.rmsg.split('|'),c=S.circles.find(x=>x.id===cid),f=friendById(id);if(c&&f){openComposer('friend',f,'hi',null,'Hey {n}! Missed you at '+placeWord(c.name)+' '+whenWord(occ)+'. Hope all’s well?');comp.onSent=()=>{const s2=c.sessions[occ];if(s2)s2.followed=[...new Set((s2.followed||[]).concat(id))]}}}
+  else if(b=g('data-rdone')){const [cid,occ,id]=b.dataset.rdone.split('|'),c=S.circles.find(x=>x.id===cid),f=friendById(id);if(c&&f){const before=snapS(),s=c.sessions[occ];s.followed=(s.followed||[]).concat(id);logReach(f,today());ciSync();persist();render();toastUndo(notedMsg('reach',[id],today()),before)}}
   else if(b=g('data-rclear')){const [cid,occ]=b.dataset.rclear.split('|'),c=S.circles.find(x=>x.id===cid);if(c){const s=c.sessions[occ];s.followed=(s.missed||[]).slice()}persist();render()}
 });
 
@@ -2460,7 +2478,21 @@ $('fTlList').addEventListener('click',e=>{const b=e.target.closest('[data-tle]')
 function isCheckinDay(){const c=pace().ci,dow=parse(today()).getDay();return ['daily','twice','three'].includes(c)||(c==='weekdays'&&dow>=1&&dow<=5)||(c==='mwf'&&[1,3,5].includes(dow))}
 function ciList(){const d=dayOrder(),fids=focusIdsActive(),busy=new Set(dueRegulars().flatMap(x=>x.mode==='ask'?x.ms:x.left));let list=d.order.filter(id=>!fids.includes(id)&&!busy.has(id));if(!list.length)list=d.order;return {d,list}}
 const ciToday=()=>{const L=S.meta.ciLog;return L&&L.date===today()?L.ids:[]};
+/* One voice for every confirmation. */
+function notedMsg(type,ids,date){
+  const who=namesOf(ids.filter(id=>friendById(id))),on=date&&date!==today()?' on '+fmtDay(parse(date)):'';
+  return type==='catch'?'Caught up with '+who+on+'.':type==='them'?who+' got in touch'+on+'.':'Checked in with '+who+on+'.';
+}
+const ciMoreNote=()=>isCheckinDay()&&ciTarget()>1&&S.meta.ciDone!==today()&&ciToday().length?' One more today, if you have a moment.':'';
 /* Contact logged anywhere (a profile, the + menu, the timeline) with today's check-in friend counts. */
+/* If a check-in is removed or moved to another day, today's card opens again. */
+function ciRecheck(){
+  const t=today(),L=S.meta.ciLog;let ch=false;
+  if(L&&L.date===t){const keep=L.ids.filter(id=>{const f=friendById(id);return f&&contactOf(f)===t});if(keep.length!==L.ids.length){const gone=L.ids.find(id=>!keep.includes(id));L.ids=keep;ch=true;if(S.meta.day&&gone&&friendById(gone))S.meta.day.cur=gone}}
+  else if(S.meta.ciDone===t&&S.meta.ciWho){const f=friendById(S.meta.ciWho);if(!f||contactOf(f)!==t){S.meta.ciDone='';if(f&&S.meta.day)S.meta.day.cur=f.id;ch=true}}
+  if(S.meta.ciDone===t&&L&&L.date===t&&L.ids.length<ciTarget()){S.meta.ciDone='';ch=true}
+  return ch;
+}
 function ciSync(){
   if(!isCheckinDay())return false;let ch=false;
   for(let k=0;k<3;k++){if(S.meta.ciDone===today())break;const f=ciCurrent();if(!f||contactOf(f)!==today()||ciToday().includes(f.id))break;ciMark(f.id);ch=true}
@@ -2472,15 +2504,25 @@ function ciMark(id){
   S.meta.ciWho=id;if(S.meta.ciLog.ids.length>=ciTarget())S.meta.ciDone=t;else advanceCheckin(true);
   return S.meta.ciDone!==t;
 }
-function ciCurrent(){const {d,list}=ciList();if(!list.length)return null;d.i=((d.i||0)%list.length+list.length)%list.length;return friendById(list[d.i])}
+/* Today's check-in is remembered by who it is, so answering another card can't quietly swap them.
+   Anyone you've been in touch with in the last couple of days is passed over. */
+const ciRecent=f=>{const c=contactOf(f);return !!(c&&daysBetween(c,today())<=2)};
+function ciCurrent(){
+  const {d,list}=ciList();if(!list.length)return null;
+  if(d.cur&&list.includes(d.cur))return friendById(d.cur);
+  const st=((d.i||0)%list.length+list.length)%list.length;let pick=null;
+  for(let k=0;k<list.length;k++){const id=list[(st+k)%list.length],f=friendById(id);if(f&&!ciRecent(f)){pick=id;break}}
+  d.cur=pick||list[st];d.i=list.indexOf(d.cur);return friendById(d.cur);
+}
 function advanceCheckin(skipDone){
   const {d,list}=ciList();if(!list.length)return;
-  for(let step=1;step<=list.length;step++){const j=((d.i||0)+step)%list.length,f=friendById(list[j]);if(!skipDone||!f||contactOf(f)!==today()){d.i=j;break}}
+  let i=d.cur?list.indexOf(d.cur):-1;if(i<0)i=((d.i||0)%list.length+list.length)%list.length;
+  for(let step=1;step<=list.length;step++){const j=(i+step)%list.length,f=friendById(list[j]);if(!skipDone||!f||!ciRecent(f)){d.i=j;d.cur=list[j];break}}
   persist();
 }
 function renderCheckin(){
   const sec=$('ciSec'),box=$('ci');box.classList.remove('calm');
-  if(!SIM&&S.friends.length&&ciSync())persist();
+  if(!SIM&&S.friends.length&&(ciRecheck()|ciSync()))persist();
   if(!S.friends.length||!isCheckinDay()||S.friends.length<2&&focusIdActive()){sec.hidden=true;return}
   sec.hidden=false;
   const tgt=ciTarget(),doneIds=ciToday().filter(id=>friendById(id));
@@ -2531,7 +2573,7 @@ function setSetting(k,v){
 }
 function reached(id,date){
   const f=friendById(id);if(!f)return;logReach(f,date);
-  const more=ciMark(id);persist();render();toast(more?'Nice one. One more today, if you have a moment.':'Nice one. Small check-ins keep friendships warm.');
+  const before=snapS();ciMark(id);persist();render();toastUndo(notedMsg('reach',[id],date||today())+ciMoreNote(),before);
 }
 
 function avatar(f){return '<span class="av" style="background:'+AVC[hash(f.id)%AVC.length]+'">'+esc((f.name||'?').trim().charAt(0).toUpperCase())+'</span>'}
@@ -3091,11 +3133,10 @@ function caughtForUi(){
   el.hidden=false;
 }
 function caughtLog(kind){
-  const d=caughtDay(),past=d!==today();
+  const before=snapS(),d=caughtDay();
   if(kind==='catch')logCatch(draft,d);else logReach(draft,d);
   $('caughtDate').value='';caughtForUi();renderDraft();refreshFriendTl();
-  const when=past?' for '+fmtDay(parse(d)):'';
-  toast(kind==='catch'?(friendById(draft.id)?'Noted'+when+'. Lovely!':'Noted'+when+'.'):'Noted'+when+'.');
+  toastUndo(notedMsg(kind,[draft.id],d),before);
 }
 $('caughtToday').onclick=()=>caughtLog('catch');
 $('reachToday').onclick=()=>caughtLog('reach');
@@ -3185,7 +3226,7 @@ function groupCaught(){
   const t=today();cdraft.last=t;
   membersOf(cdraft).forEach(id=>{const f=friendById(id);if(f)logCatch(f,t)});
 }
-$('cCaughtBtn').onclick=()=>{groupCaught();const c=S.circles.find(x=>x.id===cdraft.id);if(c)c.last=cdraft.last;persist();renderCDraft();toast('Lovely! Noted for everyone.')};
+$('cCaughtBtn').onclick=()=>{const ids=membersOf(cdraft).filter(id=>friendById(id));if(!ids.length){toast('Add people to this circle first.');return}openLog('catch',ids,today(),{circle:S.circles.some(x=>x.id===cdraft.id)?cdraft.id:null})};
 $('cMsgBtn').onclick=()=>{cdraft.name=$('cName').value.trim()||cdraft.name;openComposer('circle',cdraft)};
 $('csheet').addEventListener('input',()=>{clearTimeout(cSaveT);cSaveT=setTimeout(autosaveCircle,500)});
 $('csheet').addEventListener('change',()=>{clearTimeout(cSaveT);autosaveCircle()});
@@ -3409,6 +3450,7 @@ function openComposer(kind,t,occ,refId,starter,trip){
   $('mTitle').innerHTML='A message for '+(kind==='circle'?esc(t.name||'the group'):'<button type="button" class="nlink" data-act="open" data-id="'+esc(t.id)+'">'+esc(first(t.name))+'</button>');
   $('calDate').value='';
   comp.starter=starter||null;comp.starterOcc=comp.occ;if((starter||trip)&&comp.occ!=='thanks')comp.thanks=[];
+  comp.copied=false;comp.onSent=null;$('mCopy').textContent='Copy message';$('mAlt').hidden=!/iphone|ipad|ipod|android/i.test(navigator.userAgent);
   renderComposer();openVeil('mveil');
 }
 function buildMsg(){
@@ -3451,9 +3493,20 @@ $('mOpts').addEventListener('change',e=>{
   if(el.dataset.thx){const id=el.dataset.thx;comp.thanks=el.checked?comp.thanks.concat(id):comp.thanks.filter(x=>x!==id)}
   $('mText').value=buildMsg();
 });
+/* Once the message is on its way, one tap notes it as a check-in. */
+function compSent(){
+  const before=snapS(),ids=(comp.kind==='friend'?[comp.t.id]:membersOf(comp.t)).filter(id=>friendById(id));if(!ids.length)return;
+  ids.forEach(id=>logReach(friendById(id),today()));
+  S.events.push({id:uid(),type:'reach',ids:ids.slice(),date:today(),what:''});
+  if(comp.onSent)comp.onSent();
+  ciSync();persist();closeVeil('mveil');render();toastUndo(notedMsg('reach',ids,today())+ciMoreNote(),before);
+}
+function compReady(){comp.copied=true;$('mCopy').textContent='I sent it'}
+$('mSms').onclick=()=>{const v=$('mText').value,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);compReady();location.href='sms:'+(ios?'&':'?')+'body='+encodeURIComponent(v)};
 $('mCopy').onclick=async()=>{
+  if(comp.copied){compSent();return}
   const v=$('mText').value;
-  try{await navigator.clipboard.writeText(v);toast('Copied. Paste it wherever you chat.');
+  try{await navigator.clipboard.writeText(v);compReady();toast('Copied. Paste it wherever you chat, then tap I sent it.');
     if(comp.occ==='visit'&&comp.trip&&comp.trip.id){const tr=S.trips.find(x=>x.id===comp.trip.id);if(tr){const ids=comp.kind==='friend'?[comp.t.id]:comp.t.members;tr.told=[...new Set(tr.told.concat(ids))];persist();renderTravel()}}}
   catch(e){$('mText').focus();$('mText').select();toast('Select the text and copy it from here.')}
 };
@@ -3527,8 +3580,9 @@ function nudgeDay(off,prev,assumed,recent){
         const nm=fs.length>3?fs.slice(0,2).map(f=>first(f.name)).join(', ')+' and '+(fs.length-2)+' others':namesOf(fs.map(f=>f.id));
         out.m={t:'Off to '+t.place.trim()+(k===6?' next week':' soon'),b:'Want to let '+nm+' know you’re coming?',u:'#go=trips',p:{t:'A trip coming up',b:'Want to let friends there know you’re coming?',u:'#go=trips'}};break}
     }
-    ciSync();
-    const ci=isCheckinDay()&&S.meta.ciDone!==d?ciCurrent():null;
+    ciRecheck();ciSync();
+    /* "Not today" means no check-in nudges today, morning or evening. */
+    const ci=isCheckinDay()&&S.meta.ciDone!==d&&S.meta.snooze!==d?ciCurrent():null;
     if(!out.m&&ci)out.m=ciNudge(ci,d,recent);
     /* Evening, only if something is still open. */
     if(ci)out.e={t:'Did you say hi to '+first(ci.name)+'?',b:'If you already did, tap to note it. If not, no worries.',u:'#go=ci',p:{t:'Did you check in today?',b:'If you already did, tap to note it. If not, no worries.',u:'#go=ci'}};
@@ -3622,12 +3676,18 @@ $('ntTest').onclick=async()=>{
   try{const r=await fetch(NUDGE_URL.replace(/\/$/,'')+'/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:st.id})});const j=await r.json();toast(j.ok?'Sent. It should arrive in a moment.':'The test didn’t go through. Try turning notifications off and on again.')}catch(e){toast('Frend couldn’t reach its server. Check your connection.')}
   $('ntTest').textContent='Send a test';
 };
+function restoreInto(d){
+  const mine=S.meta.nudge;S=norm(d);const inc=S.meta.nudge;
+  S.meta.nudge=mine&&mine.on?mine:(inc&&inc.on?{lost:true,why:'restore'}:{});
+  if(!(mine&&mine.on)){try{localStorage.removeItem('frend-nudge-sig')}catch(e){}}
+}
 function renderNtLost(){
   const sec=$('ntLostSec'),st=nudgeState();
   if(!st.lost||inClaude){sec.hidden=true;return}
   const denied=pushOk()&&Notification.permission==='denied';
-  $('ntLostCard').innerHTML='<p class="k" style="color:var(--soft)">Notifications stopped</p><p>'+(denied?'They’re switched off for Frend in your phone’s settings. You can turn them back on under Settings, Notifications, Frend.':'Your phone switched off Frend’s notifications. Would you like them back?')+'</p>'+
-    (denied?'':'<div class="row"><button class="btn sm pri" data-act="ntBack">Turn back on</button></div>')+
+  const rs=st.why==='restore';
+  $('ntLostCard').innerHTML='<p class="k" style="color:var(--soft)">'+(rs?'Notifications':'Notifications stopped')+'</p><p>'+(rs&&!denied?'Notifications aren’t on for this phone yet. Would you like them?':denied?'They’re switched off for Frend in your phone’s settings. You can turn them back on under Settings, Notifications, Frend.':'Your phone switched off Frend’s notifications. Would you like them back?')+'</p>'+
+    (denied?'':'<div class="row"><button class="btn sm pri" data-act="ntBack">'+(rs?'Turn on':'Turn back on')+'</button></div>')+
     '<div class="ctools"><button type="button" class="icb" data-act="ntLostX" aria-label="Not now" title="Not now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
   sec.hidden=false;
 }
@@ -3722,7 +3782,7 @@ const LKINDS=[['note','Something to remember','Started a new job'],['news','Good
 let logCtx=null;
 function openLog(type,ids,date,x){
   x=x||{};
-  logCtx={type,ids:ids.slice(),date:date||(type==='plan'?nextFree():today()),items:[],kind:'note',forId:ids[0]||null,planId:x.planId||null,edit:!!x.edit,reg:x.reg||null};
+  logCtx={type,ids:ids.slice(),date:date||(type==='plan'?nextFree():today()),items:[],kind:'note',forId:ids[0]||null,planId:x.planId||null,edit:!!x.edit,reg:x.reg||null,circle:x.circle||null};
   pickerClear('lWho');$('lText').value='';$('lDayDate').value='';$('lYearly').checked=false;$('lWhat').value=x.what||'';$('lTime').value=x.time||'';$('lCal').checked=!x.edit;
   renderLog();openVeil('lveil');
 }
@@ -3789,7 +3849,7 @@ $('lSave').onclick=()=>{
   if(c.type==='plan'){savePlan();return}
   if(!c.ids.length){toast(c.type==='catch'?'Pick who you caught up with.':c.type==='them'?'Pick who reached out.':'Pick who you checked in with.');return}
   if(!logAddItem())return;
-  const ciNow=isCheckinDay()?ciCurrent():null;
+  const before=snapS(),ciNow=isCheckinDay()?ciCurrent():null;
   for(const id of c.ids){const f=friendById(id);if(!f)continue;if(c.type==='catch')logCatch(f,c.date);else if(c.type==='them'){logTheirs(f,c.date);S.meta.usesTheirs=true}else logReach(f,c.date)}
   for(const it of c.items){
     const f=friendById(it.fid);if(!f)continue;
@@ -3806,11 +3866,10 @@ $('lSave').onclick=()=>{
   if(what)c.ids.forEach(id=>{const f=friendById(id);const i=f&&f.ideas.find(x=>!x.done&&x.text.trim().toLowerCase()===what.toLowerCase());if(i)i.done=c.date});
   if(c.planId)S.plans=S.plans.filter(x=>x.id!==c.planId);
   if(c.reg&&c.type==='catch'){const [,occ]=c.reg.split('|');if(c.date===occ)regRecord(c.reg,c.ids)}
+  if(c.circle){const cc=S.circles.find(x=>x.id===c.circle);if(cc&&(!cc.last||c.date>cc.last))cc.last=c.date;if(cc&&cdraft&&cdraft.id===cc.id&&!$('cveil').hidden){cLoading=true;cdraft.last=cc.last;renderCDraft();cLoading=false}}
   if(c.date===today()&&ciNow&&c.ids.includes(ciNow.id))ciMark(ciNow.id);
-  const names=c.ids.map(id=>first((friendById(id)||{}).name||'')).filter(Boolean);
-  const who=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
   persist();closeVeil('lveil');logCtx=null;render();
-  toast((c.type==='catch'?'Lovely! Caught up with '+who+'.':c.type==='them'?'Lovely that '+who+' reached out.':'Nice one. Checked in with '+who+'.')+(c.items.length?' Saved what you learned.':''));
+  toastUndo(notedMsg(c.type,c.ids,c.date)+(c.items.length?' Saved what you learned.':'')+(c.type!=='catch'?ciMoreNote():''),before);
 };
 $('q').addEventListener('input',renderFriends);
 $('q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=$('flist').querySelector('.qadd');const q=$('q').value.trim().toLowerCase();if(b&&!S.friends.some(f=>f.name.toLowerCase().includes(q))){e.preventDefault();$('q').blur();b.click()}});
@@ -3819,7 +3878,7 @@ $('reflectPick').onclick=()=>{
   pickerClear('reflectChips');pickerRender('reflectChips');
   $('reflectPeople').hidden=false;$('reflectPick').hidden=true;
 };
-pickerInit('reflectChips',{tokens:false,onAdd:fid=>reflectWith(fid),suggest:()=>S.friends.slice().sort((a,b)=>weight(b)-weight(a)||a.name.localeCompare(b.name)).map(f=>f.id),placeholder:'Find them'});
+pickerInit('reflectChips',{tokens:false,onAdd:fid=>reflectWith(fid),suggest:()=>S.friends.slice().sort((a,b)=>ciRatio(b)-ciRatio(a)||a.name.localeCompare(b.name)).map(f=>f.id),placeholder:'Find them'});
 function reflectWith(fid){
   const f=friendById(fid);if(!f)return;
   let [,occ,starter]=reflectionToday();
@@ -3932,7 +3991,7 @@ $('clNow').onclick=async()=>{$('clNow').textContent='Saving…';const ok=await c
 $('clOff').onclick=async()=>{const cfg=cloudCfg();if(!cfg)return;cloudSet(null);try{await cloudPost('/backup/del',{k:cfg.k})}catch(e){}clUi();toast('Automatic backup is off, and the saved copy was deleted.')};
 $('clGo').onclick=async()=>{
   const name=$('clName').value.trim(),pass=$('clPass').value;
-  if(clArm){S=norm(clArm.d);persist();cloudSet(clArm.cfg);$('clPass').value='';clMode('');closeVeil('dveil');render();toast('Welcome back. Restored '+S.friends.length+NB+(S.friends.length===1?'friend':'friends')+'.');return}
+  if(clArm){restoreInto(clArm.d);persist();cloudSet(clArm.cfg);$('clPass').value='';clMode('');closeVeil('dveil');render();toast('Welcome back. Restored '+S.friends.length+NB+(S.friends.length===1?'friend':'friends')+'.');return}
   if(!name){$('clName').focus();toast('Add your name or email, so your backup can be found again.');return}
   if(pass.length<8){$('clPass').focus();toast('Use a passphrase of at least 8 characters.');return}
   if(clM==='setup'&&pass!==$('clPass2').value){$('clPass2').focus();toast('The two passphrases don’t match.');return}
@@ -3955,14 +4014,14 @@ $('rsBtn').onclick=()=>{
   const d=o&&o.data?o.data:o;
   if(!d||!Array.isArray(d.friends)){toast('That does not look like a Frend backup.');return}
   if(S.friends.length&&!rsArm){rsArm=true;$('rsBtn').textContent='Tap again to replace';return}
-  S=norm(d);persist();if(ref)flush();closeVeil('dveil');render();toast('Restored '+S.friends.length+NB+(S.friends.length===1?'friend':'friends')+'.');
+  restoreInto(d);persist();if(ref)flush();closeVeil('dveil');render();toast('Restored '+S.friends.length+NB+(S.friends.length===1?'friend':'friends')+'.');
 };
 
 syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='46';
+const APP_VERSION='47';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
@@ -3980,7 +4039,12 @@ if(!inClaude){
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
   geocodeAll();checkHere();checkUpdate();
-  if(!S.meta.seenIntro&&!S.friends.length&&!inClaude)introOpen();
+  const iOSDev=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  let safOk=false;try{safOk=!!localStorage.getItem('frend-safari-ok')}catch(e){}
+  if(iOSDev&&!standalone()&&!inClaude&&!safOk){
+    $('safari').hidden=false;document.body.style.overflow='hidden';
+    const has=S.friends.length>0;$('safMove').hidden=!has;$('safCopy').hidden=!has;
+  }else if(!S.meta.seenIntro&&!S.friends.length&&!inClaude)introOpen();
   if(/go=/.test(location.hash)){const h=location.hash;history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>nudgeGo(h),400)}
   setTimeout(()=>{const st=nudgeState();if(st.on&&pushOk()&&Notification.permission==='denied'){S.meta.nudge=Object.assign({},st,{on:false,lost:true});persist();render()}else if(st.on)nudgeSync(false)},2500);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkHere();checkUpdate();if(S.meta.day&&S.meta.day.date!==today())render();if(nudgeState().on)nudgeSoon()}});
