@@ -262,6 +262,7 @@ section{margin-top:28px}
   <section id="xmasSec" hidden><div id="xmasCard" class="sug"></div></section>
   <section id="sugSec" hidden><div id="sug" class="sug"></div></section>
   <section id="yearSec" hidden><div id="yearCard" class="sug"></div></section>
+  <section id="gapSec" hidden><div id="gapCard" class="sug"></div></section>
   <button type="button" class="btn quiet sm" id="alsoMore" hidden></button>
   </div>
 
@@ -417,6 +418,9 @@ label.jrow{cursor:pointer}
 .jgrp{background:var(--card);border-radius:16px;padding:10px 14px;margin:0 0 8px;font-size:15px}
 #jChips{margin-top:10px}
 .jtier{font-family:var(--serif,inherit);font-size:20px;margin:18px 0 0}
+#gapCard .row{flex-wrap:wrap}
+#gapCard .gapin{display:flex;gap:8px;margin:0 0 10px}#gapCard .gapin>*{flex:1;min-width:0}
+#gapCard .gwhy{display:block;color:var(--soft);font-size:14px;margin:-6px 0 10px}
 .pp{position:relative}
 .pp-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--bg);border:2px solid var(--line);border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.14);padding:4px;max-height:280px;overflow-y:auto}
 .pp-list[hidden]{display:none}
@@ -1457,6 +1461,8 @@ function sparkFor(f){
   if(b&&b.days<=14)return {text:b.days===0?'It is their birthday today!':'Their birthday is '+inDays(b.days)+'.',occ:'birthday'};
   const opts=[];
   if(f.notes.length)opts.push({text:'You noted: “'+f.notes[f.notes.length-1].text+'” Ask how it is going.',occ:'hi'});
+  if(!f.birthday)opts.push({text:'You don’t have their birthday yet. Asking is a lovely excuse to say hi.',occ:'hi',starter:'Hey {n}! Random question: when’s your birthday? I’d love to make sure I don’t miss it.'});
+  if(!f.interests.length)opts.push({text:'Ask what they’ve been into lately. Their answer is worth noting.',occ:'hi',starter:'Hey {n}! What have you been into lately? Anything good?'});
   if(f.thanks.length){const t=f.thanks[hash(today()+f.id)%f.thanks.length];opts.push({text:'Something you appreciate: “'+t.text+'” Maybe tell them?',occ:'thanks',ref:t.id})}
   // A pool of prompts, some shaped by how long it has been and who they are.
   const c0=contactOf(f),since=c0?daysBetween(c0,today()):null,rh=tierOf(f).check;
@@ -1775,6 +1781,54 @@ $('jFile').addEventListener('change',async e=>{
 });
 $('jBack').onclick=()=>jGo(-1);
 $('jNext').onclick=()=>{if(J.step==='review')jFinish();else jGo(1)};
+
+
+/* ---------- a little detail ----------
+   Now and then, one missing detail about someone close: a birthday, where they live, what they're into,
+   or how you know them. One at a time, at most once a day, closest friends first. "Not now" rests it a fortnight. */
+const GAPS={
+  birthday:{q:n=>'When’s '+n+'’s birthday?',why:'So Frend can remind you in time.',ask:'Hey {n}! Random question: when’s your birthday? I’d love to make sure I don’t miss it.'},
+  place:{q:n=>'Where does '+n+' live?',why:'Helps with visits, trips and circles.',ask:'Hey {n}! Where are you living these days?'},
+  interests:{q:n=>'What’s '+n+' into?',why:'Helps with catch-up ideas and messages.',ask:'Hey {n}! What have you been into lately? Anything good?'},
+  met:{q:n=>'How do you know '+n+'?',why:'Helps Frend group your circles.'}
+};
+const GAP_ORDER=['birthday','place','interests','met'];
+const gapsOf=f=>GAP_ORDER.filter(k=>k==='interests'?!f.interests.length:!f[k]);
+function gapPick(){
+  const t=today(),sn=S.meta.gapSnooze||{},tiers=['inner','close','good','wider'];
+  if(S.meta.gapDone===t||S.friends.length<2)return null;
+  const c=[];
+  for(const f of S.friends)if(f.name)for(const k of gapsOf(f)){
+    if(sn[f.id+':'+k]&&sn[f.id+':'+k]>t)continue;
+    c.push({f,k,s:tiers.indexOf(tierOf(f).k)*10+GAP_ORDER.indexOf(k)*2+(hash(f.id+t)%10)/10});
+  }
+  c.sort((a,b)=>a.s-b.s);return c[0]||null;
+}
+let gapNow=null;
+function renderGap(){
+  const sec=$('gapSec'),g=gapPick();gapNow=g;
+  if(!g){sec.hidden=true;return}
+  const n=first(g.f.name),G=GAPS[g.k];let inp='';
+  if(g.k==='birthday')inp='<div class="gapin"><select class="in-t" id="gapD" aria-label="Day"><option value="">Day</option>'+Array.from({length:31},(_,i)=>'<option>'+(i+1)+'</option>').join('')+'</select><select class="in-t" id="gapM" aria-label="Month"><option value="">Month</option>'+MONTHS.map((m,i)=>'<option value="'+(i+1)+'">'+m+'</option>').join('')+'</select></div>';
+  else inp='<div class="gapin"><div class="pp"><input class="in-t" id="gapIn" autocomplete="off" placeholder="'+({place:'Brisbane',interests:'Coffee, hiking, footy',met:'Church, work, uni'})[g.k]+'" aria-label="'+esc(G.q(n))+'"><div class="pp-list" id="gapQ" hidden></div></div></div>';
+  $('gapCard').innerHTML='<p class="k" style="color:var(--soft)">A little detail</p><p><b>'+esc(G.q(n))+'</b></p><span class="gwhy">'+esc(G.why)+'</span>'+inp+
+    '<div class="row"><button class="btn sm pri" data-act="gapSave">Save</button>'+(G.ask?'<button class="btn sm" data-act="gapAsk">Ask '+esc(n)+'</button>':'')+'</div>'+
+    '<div class="ctools"><button type="button" class="icb" data-act="gapLater" aria-label="Not now" title="Not now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
+  sec.hidden=false;
+  if(g.k==='place'||g.k==='met')quickPicks('gapIn','gapQ',()=>byUse(S.friends.map(f=>f[g.k])),v=>{$('gapIn').value=v},g.k==='place'?'Places you’ve used':'Ways you know people');
+  else if(g.k==='interests')quickPicks('gapIn','gapQ',()=>byUse(S.friends.flatMap(f=>f.interests).concat(INTERESTS.map(x=>x.label))),v=>{const i=$('gapIn'),cur=i.value.split(',').map(x=>x.trim()).filter(Boolean);cur.pop();i.value=cur.concat(v).join(', ')+', ';i.focus()},'Ideas');
+}
+function gapRest(days){const g=gapNow;if(!g)return;S.meta.gapSnooze=S.meta.gapSnooze||{};S.meta.gapSnooze[g.f.id+':'+g.k]=addDays(today(),days);S.meta.gapDone=today()}
+function gapSave(){
+  const g=gapNow;if(!g)return;const f=friendById(g.f.id);if(!f)return;
+  if(g.k==='birthday'){const d=$('gapD').value,m=$('gapM').value;if(!d||!m){toast('Pick a day and a month.');return}f.birthday=String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+  else{const v=$('gapIn').value.trim();if(!v){$('gapIn').focus();return}
+    if(g.k==='interests')f.interests=[...new Set(f.interests.concat(v.split(/[,\n]/).map(x=>x.trim()).filter(Boolean).map(cap1)))];
+    else if(g.k==='place'){f.place=v;f.geo=null}
+    else f.met=cap1(v);}
+  S.meta.gapDone=today();persist();render();if(g.k==='place')geocodeAll();
+  toast(({birthday:'Saved. Frend will remind you.',place:'Saved.',interests:'Saved. Handy for ideas.',met:'Saved.'})[g.k]);
+}
 
 /* ---------- regular catch-ups ---------- */
 function lastOccurrence(c){
@@ -2610,7 +2664,7 @@ function render(){
   $('date').textContent=now.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
   $('greet').textContent=h<12?'Good morning!':h<17?'Good afternoon!':'Good evening!';
   $('greetSub').textContent=view==='home'?'Who\u2019s on your mind today?':'All the good people in your life.';
-  if(view==='home'){setTimeout(limitAlso,0);applyMove();renderThink();renderTravel();renderMove();renderRegulars();renderCheckin();renderXmasCard();renderPlanCheck();renderSuggest();renderReflect();renderYearCard();renderBdays();renderBackupCard();$('sync').textContent=syncMsg}
+  if(view==='home'){setTimeout(limitAlso,0);applyMove();renderThink();renderTravel();renderMove();renderRegulars();renderCheckin();renderXmasCard();renderPlanCheck();renderSuggest();renderReflect();renderYearCard();renderGap();renderBdays();renderBackupCard();$('sync').textContent=syncMsg}
   else if(view==='timeline'){renderTimelineView();sizeTl()}
   else renderFriends();
 }
@@ -3436,6 +3490,9 @@ document.addEventListener('click',e=>{
     if(!nx){fo.gone=[cur];nx=fo.order.find(id=>!fo.picks.includes(id)&&id!==cur)}
     if(nx)fo.picks=fo.picks.map(id=>id===cur?nx:id);persist();render()}}
   else if(a==='jump')jumpOpen();
+  else if(a==='gapSave')gapSave();
+  else if(a==='gapLater'){gapRest(14);persist();fold($('gapSec'),()=>render())}
+  else if(a==='gapAsk'){const g=gapNow;if(g){gapRest(21);persist();openComposer('friend',g.f,'hi',null,GAPS[g.k].ask);setTimeout(render,400)}}
   else if(a==='busyNext'){S.meta.busy.k=(S.meta.busy.k||0)+1;persist();renderThink()}
   else if(a==='busyEnd')busyEnd();
   else if(a==='busyOpen'){renderSettings();openVeil('sveil');setTimeout(()=>$('busyGrp').scrollIntoView({block:'start',behavior:RM.matches?'auto':'smooth'}),350)}
@@ -3643,7 +3700,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='43';
+const APP_VERSION='44';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
