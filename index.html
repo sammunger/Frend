@@ -393,6 +393,13 @@ textarea.in-t{min-height:80px;resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .chip{min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-weight:800;font-size:15px}
 .chip[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#f3efe9}
+
+.chips.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;background:var(--card);border-radius:999px;padding:4px;margin-bottom:12px}
+.sgrp .chips.seg,.sheet .caught .chips.seg{background:var(--bg)}
+.chips.seg .chip{border:0;background:none;color:var(--soft);min-height:40px;padding:6px 8px;font-size:15px;white-space:nowrap;transition:background .2s,color .2s}
+.chips.seg .chip[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.sgrp .chips.seg .chip[aria-pressed=true]{background:var(--sea);color:#f3efe9;box-shadow:none}
+.chips.seg.days .chip{padding:6px 0;font-size:14px}
 .pp{position:relative}
 .pp-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--bg);border:2px solid var(--line);border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.14);padding:4px;max-height:280px;overflow-y:auto}
 .pp-list[hidden]{display:none}
@@ -599,7 +606,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     <div class="f"><label class="check"><input type="checkbox" id="fNew"> We have only just met</label><small>More catch-ups for the first two months.</small></div>
     <div class="f">
       <label class="check"><input type="checkbox" id="fTough"> Going through a tough time</label>
-      <div id="toughBox" hidden><div id="toughLen" class="chips" role="group" aria-label="For how long" style="margin:4px 0 8px"></div>
+      <div id="toughBox" hidden><div id="toughLen" class="chips seg" role="group" aria-label="For how long" style="margin:4px 0 4px"></div><p id="toughUntil" class="muted" style="margin:0 0 8px;font-size:14px"></p>
       <input id="toughNote" class="in-t" maxlength="120" placeholder="What is happening (just for you)" aria-label="What is happening"></div>
       <small>Gentler check-ins for a few weeks.</small></div>
     </div>
@@ -654,9 +661,9 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     <ul id="cPeople" class="list cpeople"></ul>
     <div id="cAdd" style="margin-top:10px"></div>
     <h3>Meets regularly?</h3><small>Frend will ask who came.</small>
-    <div id="cEvery" class="chips" role="group" aria-label="How often"></div>
+    <select id="cEvery" class="in-t" aria-label="How often" style="margin-bottom:12px"></select>
     <div id="cSched">
-      <div id="cDay" class="chips" role="group" aria-label="Which day"></div>
+      <div id="cDay" class="chips seg days" role="group" aria-label="Which day"></div>
       <label class="f" id="cNextBox"><span>Next one</span><input type="date" id="cNext" class="in-t"></label>
     </div>
     <h3>Things to do together</h3>
@@ -675,7 +682,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
 <div id="mveil" class="veil top" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
     <h2 id="mTitle">A message</h2>
-    <div id="mChips" class="chips" role="group" aria-label="What's it for"></div>
+    <label class="f"><span>What it’s for</span><select id="mChips" class="in-t"></select></label>
     <div id="mOpts"></div>
     <label class="f"><span>Your message</span><textarea id="mText" class="in-t" style="min-height:150px"></textarea>
       <small>Make it your own, then copy it.</small></label>
@@ -718,7 +725,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
       <div id="lWho"></div>
       <small id="lWhoHint"></small></div>
     <div class="f"><span>When?</span>
-      <div class="row" style="align-items:center"><div id="lWhen" class="chips" style="margin:0"></div><input type="date" id="lDate" class="in-t" style="width:auto;flex:1;min-width:150px" aria-label="Date"></div></div>
+      <div id="lWhen" class="chips seg" style="margin:0 0 8px"></div><input type="date" id="lDate" class="in-t" aria-label="Or pick a date"></div>
     <div class="f" id="lTimeBox" hidden><span>Time <em class="muted" style="font-style:normal;font-weight:600">(optional)</em></span><input type="time" id="lTime" class="in-t" style="width:auto;min-width:150px" aria-label="Time"></div>
     <div class="f" id="lWhatBox"><span id="lWhatLbl">What did you do?</span><input id="lWhat" class="in-t" maxlength="120" aria-label="What you did">
       <div id="lWhatIdeas" class="chips" style="margin:8px 0 0"></div><small id="lWhatHint">Optional. It shows on your timeline.</small></div>
@@ -727,7 +734,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     <h3>Anything new?</h3><small>Optional.</small>
     <div class="lsec">
       <label class="f" id="lForBox" hidden style="margin-bottom:10px"><span>About</span><select id="lFor" class="in-t"></select></label>
-      <div id="lKind" class="chips" role="group" aria-label="What kind of detail" style="margin-bottom:10px"></div>
+      <label class="f" style="margin-bottom:10px"><span>What kind</span><select id="lKind" class="in-t"></select></label>
       <div class="addrow"><input id="lText" class="in-t" maxlength="200" aria-label="Detail"><button type="button" class="btn" id="lAdd">Add</button></div>
       <div id="lDayRow" class="dayrow" hidden><input type="date" id="lDayDate" class="in-t" aria-label="Date of the big day"><label class="check"><input type="checkbox" id="lYearly"> Every year</label></div>
       <ul id="lItems" class="litems"></ul>
@@ -814,15 +821,15 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     <h2 id="setTitle">Settings</h2>
     <div class="sgrp">
     <h3>Pace</h3><small id="paceWhy"></small>
-    <div class="f"><span>Catch-ups, time together</span><div class="chips" id="setFocus" role="group" aria-label="How often to suggest a catch-up"></div></div>
-    <div class="f"><span>Check-ins, a quick hello</span><div class="chips" id="setCi" role="group" aria-label="How often to suggest a check-in"></div></div>
-    <div class="f"><span>Weeks start on</span><div class="chips" id="setWeek" role="group" aria-label="Weeks start on"></div></div>
+    <label class="f"><span>Catch-ups, time together</span><select class="in-t" id="setFocus" data-setk="focus"></select></label>
+    <label class="f"><span>Check-ins, a quick hello</span><select class="in-t" id="setCi" data-setk="checkin"></select></label>
+    <div class="f"><span>Weeks start on</span><div class="chips seg" id="setWeek" role="group" aria-label="Weeks start on"></div></div>
     </div>
     <div class="sgrp" id="busyGrp">
     <h3>Busy season</h3><small>Going through a full patch? Frend pauses catch-up ideas, keeps quick hellos a few times a week, and offers small ways to stay connected.</small>
     <p id="busyState" class="muted" style="margin:8px 0 10px;font-size:15px" hidden></p>
-    <div class="f" id="busyPick"><span>Take one for</span><div class="chips" id="busyChips" role="group" aria-label="Busy season length"><button type="button" class="chip" data-busy="7">A week</button><button type="button" class="chip" data-busy="14">Two weeks</button><button type="button" class="chip" data-busy="30">A month</button></div>
-    <label class="another">Or until<input type="date" id="busyDate" class="in-t"></label></div>
+    <div class="f" id="busyPick"><span>Take one for</span><div class="chips seg" id="busyChips" role="group" aria-label="Busy season length"><button type="button" class="chip" data-busy="7">A week</button><button type="button" class="chip" data-busy="14">Two weeks</button><button type="button" class="chip" data-busy="30">A month</button></div>
+    <label class="another" style="margin-top:4px">Or until<input type="date" id="busyDate" class="in-t"></label></div>
     <div class="row"><button type="button" class="btn sm" id="busyEndBtn" hidden>End busy season</button></div>
     </div>
     <div class="sgrp" id="ntGrp">
@@ -830,9 +837,9 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     <p id="ntState" class="muted" style="margin:8px 0 10px;font-size:15px"></p>
     <div class="row" id="ntBtns"><button type="button" class="btn sm pri" id="ntOn">Turn on</button><button type="button" class="btn sm" id="ntTest">Send a test</button><button type="button" class="btn sm" id="ntPause">Pause for a week</button></div>
     <div id="ntOpts">
-    <div class="f"><span>Mornings, around</span><div class="chips" id="setNm" role="group" aria-label="Morning time"></div></div>
-    <div class="f"><span>Evenings, around</span><div class="chips" id="setNe" role="group" aria-label="Evening time"></div></div>
-    <div class="f"><span>On the lock screen</span><div class="chips" id="setNp" role="group" aria-label="On the lock screen"></div></div>
+    <label class="f"><span>Mornings, around</span><select class="in-t" id="setNm" data-setk="nm"></select></label>
+    <label class="f"><span>Evenings, around</span><select class="in-t" id="setNe" data-setk="ne"></select></label>
+    <div class="f"><span>On the lock screen</span><div class="chips seg" id="setNp" role="group" aria-label="On the lock screen"></div></div>
     </div>
     <div class="row"><button type="button" class="btn sm quiet" id="ntOff">Turn off notifications</button></div>
     </div>
@@ -2105,15 +2112,16 @@ function renderCheckin(){
 }
 
 /* ---------- settings ---------- */
-const SET_OPTS={nm:[['early','6:30 to 8:30'],['mid','7:30 to 9:30'],['late','9 to 11']],ne:[['early','4 to 6'],['eve','5:30 to 8'],['late','7:30 to 9:30']],np:[['names','Names and details'],['private','Keep it private']],focus:[['auto',''],['month','One a month'],['fortnight','One a fortnight'],['week','One a week'],['week2','Two a week'],['week3','Three a week'],['off','Off']],weekStart:[[1,'Monday'],[0,'Sunday'],[6,'Saturday']],checkin:[['auto',''],['mwf','Three a week'],['weekdays','Weekdays'],['daily','One a day'],['twice','Two a day'],['three','Three a day'],['off','Off']]};
+const SET_OPTS={nm:[['early','6:30 to 8:30 am'],['mid','7:30 to 9:30 am'],['late','9 to 11 am']],ne:[['early','4 to 6 pm'],['eve','5:30 to 8 pm'],['late','7:30 to 9:30 pm']],np:[['names','Show names'],['private','Keep it private']],focus:[['auto',''],['month','One a month'],['fortnight','One a fortnight'],['week','One a week'],['week2','Two a week'],['week3','Three a week'],['off','Off']],weekStart:[[1,'Monday'],[0,'Sunday'],[6,'Saturday']],checkin:[['auto',''],['mwf','Three a week'],['weekdays','Weekdays'],['daily','One a day'],['twice','Two a day'],['three','Three a day'],['off','Off']]};
 function renderSettings(){
   const s=settings(),pc=pace(),rec=pc.rec,cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
-  const autoL={focus:'Recommended: '+FO_WORD[rec.fo],checkin:'Recommended: '+CI_WORD[rec.ci]};
+  const autoL={focus:'Recommended ('+FO_WORD[rec.fo]+')',checkin:'Recommended ('+CI_WORD[rec.ci]+')'};
+  const menu=(k,id)=>{$(id).innerHTML=SET_OPTS[k].map(([v,l])=>'<option value="'+v+'"'+(String(s[k])===String(v)?' selected':'')+'>'+(v==='auto'?autoL[k]:l)+'</option>').join('')};
   const chips=(k,id)=>{$(id).innerHTML=SET_OPTS[k].map(([v,l])=>'<button type="button" class="chip" data-setk="'+k+'" data-setv="'+v+'" aria-pressed="'+(String(s[k])===String(v))+'">'+(v==='auto'?autoL[k]:l)+'</button>').join('')};
   $('paceWhy').textContent=rec.n?'Recommended for your '+rec.n+' friend'+(rec.n===1?'':'s')+(rec.cov?' ('+rec.cov+' you see at regular groups count already)':'')+'. Turn it up or down to suit. Everyone comes up in turn.':'Frend recommends a pace once you add friends.';
   const bOn=busyOn();$('busyState').hidden=!bOn;$('busyState').textContent=bOn?'On until '+fmtDay(parse(S.meta.busy.until))+'.':'';$('busyEndBtn').hidden=!bOn;
   $('busyDate').min=addDays(today(),1);$('busyDate').value=bOn?S.meta.busy.until:'';
-  chips('focus','setFocus');chips('weekStart','setWeek');chips('checkin','setCi');chips('nm','setNm');chips('ne','setNe');chips('np','setNp');nudgeUi();
+  menu('focus','setFocus');chips('weekStart','setWeek');menu('checkin','setCi');menu('nm','setNm');menu('ne','setNe');chips('np','setNp');nudgeUi();
   $('setWeek').closest('.f').hidden=pc.fo!=='off'&&FO_N[pc.fo]&&FO_N[pc.fo].unit==='month'||(s.focus==='off');
   const mv=S.meta.move;if(document.activeElement!==$('mvCity'))ppSet('mvCity',mv?mv.city:'',mv?mv.geo:null);$('mvDate').value=mv?mv.date:'';$('mvDate').min=addDays(today(),-90);$('mvClear').hidden=!mv;$('mvBox').hidden=!mv&&!$('mvBox').dataset.open;$('mvOpen').hidden=!$('mvBox').hidden;
   const tv=S.meta.travel||{};$('setHome').textContent=tv.home?'Home is '+tv.home+'.':'Not set yet.';
@@ -2121,11 +2129,15 @@ function renderSettings(){
 $('sveil').addEventListener('click',e=>{
   const bz=e.target.closest('[data-busy]');if(bz){busyStart(addDays(today(),Number(bz.dataset.busy)));return}
   if(e.target.closest('#busyEndBtn')){busyEnd();return}
-  const c=e.target.closest('[data-setk]');if(!c)return;
-  const k=c.dataset.setk,v=k==='weekStart'?Number(c.dataset.setv):c.dataset.setv;
+  const c=e.target.closest('button[data-setk]');if(!c)return;
+  setSetting(c.dataset.setk,c.dataset.setv);
+});
+$('sveil').addEventListener('change',e=>{const c=e.target.closest('select[data-setk]');if(c)setSetting(c.dataset.setk,c.value)});
+function setSetting(k,v){
+  if(k==='weekStart')v=Number(v);
   S.meta.settings=Object.assign({},settings(),{[k]:v});if(!['checkin','nm','ne','np'].includes(k))S.meta.focus=null;
   persist();renderSettings();render();
-});
+}
 function reached(id,date){
   const f=friendById(id);if(!f)return;logReach(f,date);
   const more=ciMark(id);persist();render();toast(more?'Nice one. One more today, if you have a moment.':'Nice one. Small check-ins keep friendships warm.');
@@ -2615,7 +2627,7 @@ function renderDraft(){
   $('sideNote').hidden=!(S.meta.usesTheirs&&mine>=4&&theirs===0);
   $('sideNote').textContent='Lately it has mostly been you reaching out. That is okay, life gets busy. Just something to notice.';
   $('fTough').checked=toughOn(draft);$('toughBox').hidden=!toughOn(draft);
-  if(toughOn(draft)){const wk=Math.round(daysBetween(draft.tough.since,draft.tough.until)/7);$('toughLen').innerHTML=[2,4,8].map(w=>'<button type="button" class="chip" data-tw="'+w+'" aria-pressed="'+(w===wk)+'">'+w+NB+'weeks</button>').join('')+'<span class="muted" style="align-self:center;font-size:14px">until '+esc(fmtDay(parse(draft.tough.until)))+'</span>';if(document.activeElement!==$('toughNote'))$('toughNote').value=draft.tough.note||''}
+  if(toughOn(draft)){const wk=Math.round(daysBetween(draft.tough.since,draft.tough.until)/7);$('toughLen').innerHTML=[2,4,8].map(w=>'<button type="button" class="chip" data-tw="'+w+'" aria-pressed="'+(w===wk)+'">'+w+NB+'weeks</button>').join('');$('toughUntil').textContent='Until '+fmtDay(parse(draft.tough.until))+'.';if(document.activeElement!==$('toughNote'))$('toughNote').value=draft.tough.note||''}
   $('noteList').innerHTML=draft.notes.map((n,i)=>'<li><span'+edAttr('notes',i)+'>'+esc(n.text)+'<em>'+esc(fmtDate(n.date))+'</em></span><button type="button" class="ibtn" data-plan="'+i+'" aria-label="Make it an idea for a catch-up" title="Make it an idea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+delBtn('notes',i)+'</li>').join('');
   const open=draft.ideas.map((x,i)=>({x,i})).filter(o=>!o.x.done),done=draft.ideas.map((x,i)=>({x,i})).filter(o=>o.x.done).slice(-5).reverse();
   $('ideaList').innerHTML=open.map(({x,i})=>'<li><span'+edAttr('ideas',i)+'>'+esc(x.text)+'</span><button type="button" class="btn sm" data-done="'+i+'">Did it</button>'+delBtn('ideas',i)+'</li>').join('');
@@ -2727,12 +2739,12 @@ function schedText(s){return (s.every===7?'Every ':s.every===14?'Every second ':
 function nextOn(day,from){const t=parse(from||today());return ymd(new Date(t.getFullYear(),t.getMonth(),t.getDate()+((day-t.getDay()+7)%7)))}
 function renderSched(){
   const s=cdraft.sched;
-  $('cEvery').innerHTML=EVERY.map(([v,l])=>'<button type="button" class="chip" data-cev="'+v+'" aria-pressed="'+((s?s.every:0)===v)+'">'+l+'</button>').join('');
+  $('cEvery').innerHTML=EVERY.map(([v,l])=>'<option value="'+v+'"'+((s?s.every:0)===v?' selected':'')+'>'+l+'</option>').join('');
   $('cSched').hidden=!s;if(!s)return;
   $('cDay').innerHTML=[1,2,3,4,5,6,0].map(d=>'<button type="button" class="chip" data-cday="'+d+'" aria-pressed="'+(s.day===d)+'">'+DAYS[d].slice(0,3)+'</button>').join('');
   $('cNextBox').hidden=s.every===7;$('cNext').value=s.anchor;
 }
-$('cEvery').addEventListener('click',e=>{const b=e.target.closest('[data-cev]');if(!b)return;const v=Number(b.dataset.cev);
+$('cEvery').addEventListener('change',e=>{const v=Number(e.target.value);
   if(!v)cdraft.sched=null;else{const d=cdraft.sched?cdraft.sched.day:0;cdraft.sched={every:v,day:d,anchor:cdraft.sched?cdraft.sched.anchor:nextOn(d)}}renderSched()});
 $('cDay').addEventListener('click',e=>{const b=e.target.closest('[data-cday]');if(!b)return;const d=Number(b.dataset.cday);cdraft.sched.day=d;cdraft.sched.anchor=nextOn(d);renderSched()});
 $('cNext').addEventListener('change',e=>{const v=e.target.value;if(!v)return;cdraft.sched.anchor=v;cdraft.sched.day=parse(v).getDay();renderSched()});
@@ -3026,7 +3038,7 @@ function buildMsg(){
 }
 function renderComposer(){
   const {kind,t,occ}=comp;
-  $('mChips').innerHTML=occasions(kind,t,comp.trip).map(([k,l])=>'<button type="button" class="chip" data-occ="'+k+'" aria-pressed="'+(k===occ)+'">'+l+'</button>').join('');
+  $('mChips').innerHTML=occasions(kind,t,comp.trip).map(([k,l])=>'<option value="'+k+'"'+(k===occ?' selected':'')+'>'+l+'</option>').join('');
   let h='';
   const ideas=t.ideas.filter(i=>!i.done);
   if(occ==='plan'&&ideas.length)h+='<label class="f"><span>Which idea?</span><select class="in-t" data-opt="idea">'+ideas.map(i=>'<option value="'+esc(i.id)+'"'+(i.id===comp.idea?' selected':'')+'>'+esc(i.text)+'</option>').join('')+'</select></label>';
@@ -3039,7 +3051,7 @@ function renderComposer(){
   $('mOpts').innerHTML=h;$('mText').value=buildMsg();
   $('mCal').hidden=!['plan','visit'].includes(occ);$('calBox').hidden=!canSave();if(!$('mCal').hidden&&!$('calDate').value){$('calDate').value=comp.trip&&comp.trip.start&&comp.trip.start>today()?comp.trip.start:addDays(today(),2)}
 }
-$('mveil').addEventListener('click',e=>{const c=e.target.closest('[data-occ]');if(c){comp.occ=c.dataset.occ;renderComposer()}});
+$('mChips').addEventListener('change',e=>{comp.occ=e.target.value;renderComposer()});
 $('mOpts').addEventListener('change',e=>{
   const el=e.target;
   if(el.dataset.opt)comp[el.dataset.opt]=el.value;
@@ -3327,7 +3339,7 @@ function renderLog(){
   const y=ymd(new Date(Date.now()-864e5));
   $('lWhen').innerHTML=(pl?planDays():[[today(),'Today'],[y,'Yesterday']]).map(([d,l])=>'<button type="button" class="chip" data-lwhen="'+d+'" aria-pressed="'+(c.date===d)+'">'+l+'</button>').join('');
   $('lDate').value=c.date;
-  $('lKind').innerHTML=LKINDS.map(([k,l])=>'<button type="button" class="chip" data-lkind="'+k+'" aria-pressed="'+(c.kind===k)+'">'+l+'</button>').join('');
+  $('lKind').innerHTML=LKINDS.map(([k,l])=>'<option value="'+k+'"'+(c.kind===k?' selected':'')+'>'+l+'</option>').join('');
   const kd=LKINDS.find(x=>x[0]===c.kind);$('lText').placeholder=kd[2];$('lDayRow').hidden=c.kind!=='day';
   $('lItems').innerHTML=c.items.map((it,i)=>{const f=friendById(it.fid),kl=LKINDS.find(x=>x[0]===it.kind)[1];
     return '<li><span class="ed" role="button" tabindex="0" data-led="'+i+'">'+esc(it.text)+'<em>'+esc((c.ids.length>1&&f?first(f.name)+' · ':'')+kl+(it.kind==='day'?' · '+fmtDay(parse(it.date))+(it.yearly?', every year':''):''))+'</em></span><button type="button" class="x" data-lrm="'+i+'" aria-label="Remove">×</button></li>'}).join('');
@@ -3351,6 +3363,7 @@ $('lveil').addEventListener('click',e=>{
 });
 pickerInit('lWho',{tokens:true,get:()=>logCtx?logCtx.ids:[],set:ids=>{logCtx.ids=ids;logCtx.items=logCtx.items.filter(it=>ids.includes(it.fid));renderLog()},suggest:()=>logOrder().map(f=>f.id),placeholder:'Add a friend',onChange:logWhoChanged});
 $('lFor').addEventListener('change',e=>{logCtx.forId=e.target.value});
+$('lKind').addEventListener('change',e=>{logCtx.kind=e.target.value;renderLog();$('lText').focus()});
 $('lDate').addEventListener('change',e=>{const v=e.target.value,pl=logCtx.type==='plan';if(v&&(pl?v>=today():v<=today())){logCtx.date=v;renderLog()}});
 $('lWhatIdeas').addEventListener('click',e=>{const b=e.target.closest('[data-lidea]');if(b){$('lWhat').value=b.dataset.lidea;renderWhatIdeas()}});
 $('lWhat').addEventListener('input',()=>renderWhatIdeas());
@@ -3453,7 +3466,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='41';
+const APP_VERSION='42';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
