@@ -1228,82 +1228,81 @@ function pace(){
 const ciTarget=()=>({twice:2,three:3})[pace().ci]||1;
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const SPARKS=[
-'A short message just to say you thought of them often means more than people expect.',
-'Send a message that needs no reply. Just let them know they came to mind.',
+'A short message to say they came to mind often means more than people expect.',
+'Send a message that needs no reply. Just let them know you thought of them.',
 'A voice message feels more personal than a text, and takes less than a minute.',
 'Send a photo of something that reminded you of them.',
-'Seen anything lately they would enjoy? A song, a podcast or a link is an easy way in.',
+'Seen anything lately they’d enjoy? A song, a podcast or a link is an easy way in.',
 'A simple “how was your week?” is often all it takes.',
 'Reaching out first is a gift. Most people are glad someone did.',
 'Ask how something in their life is going, then really listen.',
-'Ask what has been on their mind lately, and follow up on what they say.',
-'Ask what they are looking forward to at the moment.',
+'Ask what’s been on their mind lately, and follow up on what they say.',
+'Ask what they’re looking forward to at the moment.',
 'Ask what the best part of their week has been.',
 'Ask about something they love doing, and let them tell you all about it.',
-'Ask a question you have never asked them before.',
-'When they share news, ask a follow-up question before sharing your own.',
+'Ask a question you’ve never asked them before.',
 'If they share good news, celebrate it properly. Ask how it felt.',
-'Ask if there is anything you could help with at the moment.',
+'Ask if there’s anything you could help with at the moment.',
 'Tell them one thing you appreciate about them. The more specific, the better.',
 'Is there something they did that you never thanked them for?',
-'Let them know about a way they have made a difference to you.',
-'Encourage them in something they are working on.',
+'Let them know about a way they’ve made a difference to you.',
+'Encourage them in something they’re working on.',
 'Remind them of a time they did something brave or kind.',
 'Share a memory of something you did together that still makes you smile.',
 'Send them a joke or a meme only they would get.',
 'Bring up an old inside joke.',
-'Share something real that is going on for you. Openness invites openness.',
+'Share something real that’s going on for you. Openness invites openness.',
 'Ask for their advice on something. People like being asked.',
-'Tell them about something you are excited about.',
+'Tell them about something you’re excited about.',
 'Send a little encouragement their way today.',
-'When they reply, ask a follow-up question. It shows you are really listening.',
+'When they reply, ask a follow-up question. It shows you’re really listening.',
 'Notice what lights them up when they talk, and ask more about it.',
-'Let them know you are thinking of them today. That is all it takes.'
+'Let them know you’re thinking of them today. That’s all it takes.'
 ];
-const SPARKS_LOCAL=['You could suggest a walk, a coffee or a quick call this week.','Invite them along to something you are already doing.','Suggest a regular thing, like a monthly breakfast. A routine makes catching up easy.','Plan something you have never done together before.','Cook a meal together, or drop by with something you have baked.','Suggest a bit of adventure: a hike, a swim or a sunset somewhere new.','Keep it simple. Even fifteen minutes together counts.'];
-const SPARKS_REMOTE=['Send a voice message instead of a text. Hearing your voice means more.','Post them a card or a letter. Real mail is a rare treat.','Send a photo from your week and ask for one back.','Send something small from your town that they would enjoy.','Give them a quick call on your way somewhere. Five minutes is plenty.'];
-const SPARKS_REMOTE_INT=['Send {n} something about {i}: a photo, an article or a recommendation.','Ask {n} what their latest {i} adventure has been.','Tell {n} about something {i}-related you saw and thought of them.'];
-const SPARKS_CHECK=['Try a quick call instead of a text. Hearing a voice builds more closeness than typing, and it is rarely as awkward as we expect.','Send them a sincere compliment. It costs nothing and stays with people.','Share something that made you laugh, just for them.','A short message to say they came to mind is enough. People appreciate it more than we expect.','Ask them one good question, and follow up on the answer.'];
-const SPARKS_GAP=['It has been a while. A simple “I have been thinking of you” is a great way back in.','Don’t worry about the gap. Most people are just happy to hear from you.','Start light: share something that reminded you of them, no catch-up needed.','Skip the apology for the silence. Just say hi and ask how they are.'];
+const SPARKS_LOCAL=['You could suggest a walk, a coffee or a quick call this week.','Invite them along to something you’re already doing.','Suggest a regular thing, like a monthly breakfast. A routine makes catching up easy.','Plan something you’ve never done together before.','Cook a meal together, or drop by with something you’ve baked.','Suggest a bit of adventure: a hike, a swim or a sunset somewhere new.','Keep it simple. Even fifteen minutes together counts.'];
+const SPARKS_REMOTE=['Send a voice message instead of a text. Hearing your voice means more.','Post them a card or a letter. Real mail is a rare treat.','Send a photo from your week and ask for one back.','Send them something small from where you are that they’d enjoy.','Give them a call on your way somewhere. Five minutes is plenty.'];
+const SPARKS_REMOTE_INT=['Seen anything about {i} lately? Send it {n}’s way.','Ask {n} about {i}: what’s been good lately?'];
+const SPARKS_CHECK=['Try a quick call instead of a text. It’s rarely as awkward as we expect.','Send them a sincere compliment. It costs nothing and stays with people.','Share something that made you laugh, just for them.','Ask them one good question, and follow up on the answer.'];
+const SPARKS_GAP=['A simple “I’ve been thinking of you” is a lovely way back in.','Don’t worry about how long it’s been. Most people are just happy to hear from you.','Start light: share something that reminded you of them, no catch-up needed.','Skip the apology. Just say hi and ask how they are.'];
 const SPARKS_RECENT=['Follow up on something you talked about last time.','Send a quick thanks for your last catch-up.','Was there something from your last chat you could check back in on?'];
-const SPARKS_NEW=['Ask what is new with them at the moment.','Ask what has been keeping them busy lately.'];
-const SPARKS_MET=['Share a memory from {met} that still makes you laugh.','Ask if they have heard from anyone else from {met} lately.'];
-const SPARKS_PLACE=['Ask what has been happening in {place} lately.','Ask if there is a new spot in {place} they love.'];
+const SPARKS_NEW=['Ask what’s new with them at the moment.','Ask what’s been keeping them busy lately.'];
+const SPARKS_MET=['Share a favourite memory from when you first met.','Ask if they’ve heard from anyone else from {met} lately.'];
+const SPARKS_PLACE=['Ask what’s been happening in their part of the world lately.','Ask if they’ve found any new favourite spots lately.'];
 const REFLECT=[
 ['Who has made your life a little better lately?','thanks','Hey {n}, random one, but I was just thinking how much better life is with you in it. Thanks for being you.'],
 ['Who was there for you when it really counted?','thanks','Hey {n}, I was thinking today about how you were there for me when I needed it. I don’t think I ever properly said thanks, so thank you.'],
 ['Which friend always makes you laugh?','hi','Hey {n}! Something reminded me of you today and it gave me a good laugh. How are you going?'],
-['Who taught you something that has stuck with you?','thanks','Hey {n}, something you taught me came to mind today. Still using it! Thanks for that.'],
+['Who taught you something that’s stuck with you?','thanks','Hey {n}, something you taught me came to mind today. Still using it! Thanks for that.'],
 ['Who do you feel most like yourself around?','thanks','Hey {n}, just wanted to say I really value our friendship. I always feel like I can be myself around you.'],
 ['Whose kindness have you noticed recently?','thanks','Hey {n}, I’ve been thinking about how kind you are. It doesn’t go unnoticed, and it means a lot.'],
 ['Who has been a steady presence in your life for years?','thanks','Hey {n}, I was thinking about how long we’ve been friends. I’m really grateful for you.'],
 ['Who believed in you before you believed in yourself?','thanks','Hey {n}, I was thinking about how you’ve always backed me. It’s meant more than you know.'],
-['What is one of your favourite memories with a friend? Who was it with?','hi','Hey {n}! I was just remembering one of our old adventures and it made me smile. Keen to make some new memories soon?'],
+['What’s one of your favourite memories with a friend? Who was it with?','hi','Hey {n}! I was just remembering one of our old adventures and it made me smile. Keen to make some new memories soon?'],
 ['Think of a trip or adventure you shared. Who was there?','plan','Hey {n}! I was just thinking about our trip together. We need another adventure soon. Keen?'],
-['Which friend do you have the best inside jokes with?','hi','Hey {n}! Something happened today that you would have found hilarious. How’s things?'],
+['Which friend do you have the best inside jokes with?','hi','Hey {n}! Was just thinking about one of our old jokes and laughed out loud. How’s things?'],
 ['Who have you lost touch with but still think of fondly?','hi','Hey {n}! It’s been way too long. I was thinking of you today and wanted to say hi. How have you been?'],
 ['Who was a good friend to you at a different stage of life?','hi','Hey {n}! I was thinking back to the old days and you came to mind. How’s life treating you?'],
 ['Which friend would you like to know more deeply?','plan','Hey {n}! Would love to catch up properly soon, just the two of us. Coffee or a walk sometime?'],
-['Who is going through something big right now?','hi','Hey {n}, I know there’s a lot going on for you at the moment. Just wanted you to know I’m thinking of you. Here if you want to chat.'],
+['Who’s going through something big right now?','hi','Hey {n}, I know there’s a lot going on for you at the moment. Just wanted you to know I’m thinking of you. Here if you want to chat.'],
 ['Who has something exciting coming up?','hi','Hey {n}! I’ve been thinking about your exciting news. How are you feeling about it all?'],
 ['Who might be feeling a bit lonely at the moment?','hi','Hey {n}! Just checking in. How are you really going?'],
 ['Who has recently started something new, like a job, a home or a course?','hi','Hey {n}! How’s the new chapter going? Would love to hear all about it.'],
-['Who has a passion you would love to hear more about?','hi','Hey {n}! I’d love to hear what you’ve been into lately. What’s got you excited at the moment?'],
+['Who has a passion you’d love to hear more about?','hi','Hey {n}! I’d love to hear what you’ve been into lately. What’s got you excited at the moment?'],
 ['Whose advice would you value on something right now?','hi','Hey {n}, could I pick your brain about something sometime? You always have good perspective.'],
-['Who has not heard from you in a while?','hi','Hey {n}! Just realised it’s been a while. How are things with you?'],
-['Who is working hard on something and could use some encouragement?','hi','Hey {n}, just wanted to say I’m really proud of how hard you’re working. You’ve got this.'],
-['Who deserves to hear that they are doing a great job?','thanks','Hey {n}, just a reminder that you’re doing a great job. I hope you know that.'],
-['Who has grown a lot since you first met?','thanks','Hey {n}, I was thinking about how much you’ve grown since we met. It’s really cool to see.'],
+['Who would love to hear from you this week?','hi','Hey {n}! You came to mind today. How are things with you?'],
+['Who’s working hard on something and could use some encouragement?','hi','Hey {n}, just wanted to say I’m really proud of how hard you’re working. You’ve got this.'],
+['Who deserves to hear that they’re doing a great job?','thanks','Hey {n}, just a reminder that you’re doing a great job. I hope you know that.'],
+['Who has come a long way since you first met?','thanks','Hey {n}, I was thinking about how far you’ve come since we met. It’s really cool to see.'],
 ['Whose quiet strength do you admire?','thanks','Hey {n}, I don’t say it enough, but I really admire the way you handle things.'],
 ['Who would you love to share a meal with this week?','plan','Hey {n}! Keen to grab a meal together sometime this week?'],
 ['Who would enjoy an outdoor adventure with you?','plan','Hey {n}! Keen for a hike or a swim sometime soon?'],
 ['Which two of your friends would really get along?','plan','Hey {n}! I’ve got a friend I reckon you’d really get along with. Keen to catch up with both of us sometime?'],
 ['Who do you keep saying “we should catch up” to, but never do?','plan','Hey {n}! Let’s actually make that catch-up happen. When are you free?'],
-['Who could you invite to something you are already doing this week?','plan','Hey {n}! I’ve got something on this week. Want to come along?'],
+['Who could you invite to something you’re already doing this week?','plan','Hey {n}! I’ve got something on this week. Want to come along?'],
 ['Think of a friend’s laugh. Whose comes to mind first?','hi','Hey {n}! You popped into my head today and it made me smile. How are you?'],
 ['Who makes ordinary days better?','thanks','Hey {n}, you make ordinary days better. Just wanted you to know.'],
 ['Whose good news made you happy recently?','hi','Hey {n}! Still so happy about your news. How’s it all going?'],
-['Who gave you advice you are glad you took?','thanks','Hey {n}, remember that advice you gave me? I’m really glad I listened. Thank you!'],
+['Who gave you advice you’re glad you took?','thanks','Hey {n}, remember that advice you gave me? I’m really glad I listened. Thank you!'],
 ['Who shows up for other people in a way that inspires you?','thanks','Hey {n}, I’ve noticed how you show up for people. It’s inspiring. Thanks for being that kind of friend.'],
 ['Which friend do you feel calm and at ease with?','hi','Hey {n}! I could really do with one of our chats. Free for a call this week?'],
 ['Who would love a photo, a song or a link from you today?','hi','Hey {n}! This made me think of you.'],
@@ -1311,7 +1310,7 @@ const REFLECT=[
 ['Who made you feel welcome when you were new somewhere?','thanks','Hey {n}, I was thinking about how welcoming you were when I was new. It made such a difference. Thank you.'],
 ['Who brings out the best in you?','thanks','Hey {n}, I reckon you bring out the best in me. Thanks for that.'],
 ['Who might need a laugh today?','hi','Hey {n}! Thought you might need a laugh today.'],
-['Whose birthday or big day slipped past you? It is not too late.','hi','Hey {n}! A bit belated, but I didn’t want it to slip by. I hope it was a great day!'],
+['Did someone’s birthday or big day slip by? It’s not too late to say something.','hi','Hey {n}! A bit belated, but I didn’t want it to slip by. I hope it was a great day!'],
 ['Who has been generous to you with their time, help or a listening ear?','thanks','Hey {n}, thanks for always being so generous with your time. It means a lot.'],
 ['Who do you miss?','hi','Hey {n}! I miss you. Can we catch up soon?'],
 ['Who would you want to call first with great news?','thanks','Hey {n}, you’re one of the first people I’d want to tell good news to. That says a lot. Grateful for you.']
@@ -1760,32 +1759,36 @@ function advanceDay(skipCaught){
   }
   persist();
 }
-const SPARKS_TOUGH=['No need to fix anything. Just let them know you are there.','Ask how they are really going, and make it easy to say \u201cnot great\u201d.','Send a message with no pressure to reply.','Let them know you are thinking of them today.','Offer one specific bit of help, rather than \u201clet me know if you need anything\u201d.','Remember the hard dates. A message on a tough day means a lot.'];
+const SPARKS_TOUGH=['No need to fix anything. Just let them know you’re there.','Ask how they’re really going, and make it easy to say “not great”.','Send a message with no pressure to reply.','Let them know you’re thinking of them today.','Offer one specific bit of help, rather than “let me know if you need anything”.','Remember the hard dates. A message on a tough day means a lot.'];
+/* A quoted note reads as the person wrote it, without a doubled full stop. */
+const qt=t=>String(t||'').trim().replace(/[.\s]+$/,'');
+/* "Work", "Uni" and "Church" read better in a sentence as "work", "uni" and "church". */
+const metWord=m=>{m=String(m||'').trim();return /^(work|uni|university|school|church|college|tafe|the gym|gym|footy|soccer|netball|playgroup|youth group|choir|band)$/i.test(m)?m.toLowerCase():m};
 function sparkFor(f){
   const fu=followUp(f);
   if(fu)return {text:fu.d.text+' was '+(fu.n===1?'yesterday':fu.n+NB+'days ago')+'. Ask how it went.',occ:'hi',starter:'Hey {n}! How did it all go'+(fu.n===1?' yesterday':'')+'? I\u2019ve been thinking of you.'};
   const nf=newsFollow(f);
-  if(nf)return nf.stage==='celebrate'?{text:'Good news: \u201c'+nf.it.text+'\u201d Celebrate it properly, and ask how it feels.',occ:'hi',starter:'Hey {n}! Still so happy about your news. How does it feel?'}
-    :{text:'Their news a little while ago: \u201c'+nf.it.text+'\u201d Ask how it is all going now.',occ:'hi',starter:'Hey {n}! How\u2019s everything going since your big news?'};
+  if(nf)return nf.stage==='celebrate'?{text:'Good news: \u201c'+qt(nf.it.text)+'\u201d. Celebrate it properly, and ask how it feels.',occ:'hi',starter:'Hey {n}! Still so happy about your news. How does it feel?'}
+    :{text:'Their news a little while ago: \u201c'+qt(nf.it.text)+'\u201d. Ask how it\u2019s all going now.',occ:'hi',starter:'Hey {n}! How\u2019s everything going since your big news?'};
   if(toughOn(f)&&!f.days.some(d=>{const n=nextDay(d);return n&&n.days<=3})){const s=SPARKS_TOUGH[hash(f.id+today())%SPARKS_TOUGH.length];return {text:s,occ:'hi',starter:'Hey {n}, just thinking of you. No need to reply, I just wanted you to know I\u2019m here.'}}
   const big=f.days.map(d=>({d,n:nextDay(d)})).filter(x=>x.n&&x.n.days<=3).sort((a,b)=>a.n.days-b.n.days)[0];
-  if(big)return {text:big.d.text+' is '+inDays(big.n.days)+'. A quick good-luck message would mean a lot.',occ:'bigday',ref:big.d.id};
+  if(big)return {text:qt(big.d.text)+' is '+inDays(big.n.days)+'. '+(big.n.days?'A message beforehand':'A message today')+' shows you remembered.',occ:'bigday',ref:big.d.id};
   const b=nextBday(f.birthday,f.leap);
-  if(b&&b.days<=14)return {text:b.days===0?'It is their birthday today!':'Their birthday is '+inDays(b.days)+'.',occ:'birthday'};
+  if(b&&b.days<=14)return {text:b.days===0?'It’s their birthday today!':'Their birthday is '+inDays(b.days)+'.',occ:'birthday'};
   const opts=[];
-  if(f.notes.length)opts.push({text:'You noted: “'+f.notes[f.notes.length-1].text+'” Ask how it is going.',occ:'hi'});
+  {const nt=f.notes[f.notes.length-1];if(nt&&daysBetween(nt.date,today())<=45)opts.push({text:'Something you noted recently: “'+qt(nt.text)+'”. A good thing to ask about?',occ:'hi'})}
   if(!f.birthday)opts.push({text:'You don’t have their birthday yet. Asking is a lovely excuse to say hi.',occ:'hi',starter:'Hey {n}! Random question: when’s your birthday? I’d love to make sure I don’t miss it.'});
   if(!f.interests.length)opts.push({text:'Ask what they’ve been into lately. Their answer is worth noting.',occ:'hi',starter:'Hey {n}! What have you been into lately? Anything good?'});
-  if(f.thanks.length){const t=f.thanks[hash(today()+f.id)%f.thanks.length];opts.push({text:'Something you appreciate: “'+t.text+'” Maybe tell them?',occ:'thanks',ref:t.id})}
+  if(f.thanks.length){const t=f.thanks[hash(today()+f.id)%f.thanks.length];opts.push({text:'Something you appreciate: “'+qt(t.text)+'”. Maybe tell them?',occ:'thanks',ref:t.id})}
   // A pool of prompts, some shaped by how long it has been and who they are.
   const c0=contactOf(f),since=c0?daysBetween(c0,today()):null,rh=tierOf(f).check;
   let pool=SPARKS.slice();
   if(since!=null&&since>=Math.max(60,rh*2))pool=pool.concat(SPARKS_GAP,SPARKS_GAP);
   if(since!=null&&since>=1&&since<=10)pool=pool.concat(SPARKS_RECENT);
   if(!f.notes.length&&!f.ideas.length)pool=pool.concat(SPARKS_NEW);
-  if(f.met)pool=pool.concat(SPARKS_MET.map(s=>s.replace('{met}',f.met.trim())));
-  if(f.place)pool=pool.concat(SPARKS_PLACE.map(s=>s.replace('{place}',f.place.trim())));
-  pool=pool.concat(SPARKS_REMOTE.filter(s=>awayInfo(f).away||!/part of the world/.test(s)),SPARKS_CHECK);
+  if(f.met)pool=pool.concat(SPARKS_MET.map(s=>s.replace('{met}',metWord(f.met))));
+  if(f.place)pool=pool.concat(SPARKS_PLACE);
+  pool=pool.concat(SPARKS_CHECK);
   if(!awayInfo(f).inPerson)pool=pool.concat(SPARKS_REMOTE);
   f.interests.slice(0,4).forEach(i=>{pool=pool.concat(SPARKS_REMOTE_INT.map(s=>s.split('{n}').join(first(f.name)).split('{i}').join(i.toLowerCase())))});
   const seed=hash(f.id+'|'+today());
@@ -1904,9 +1907,10 @@ function renderThink(){
   const since=f.last?'You last caught up '+ago(f.last)+'.':'No catch-ups noted yet.';
   const pv=periodVisit(f,P),fd=s=>fmtDay(parse(s));
   const pl=planFor(f.id,P.end);
-  const tip=pl?'Planned for '+planWhen(pl)+(pl.what?': '+pl.what:'')+'. Looking forward to it.':pv?(pv.phase==='here'?'You\u2019re in '+pv.place+' right now. Perfect timing to catch up in person.':pv.phase==='active'?'You\u2019re in '+pv.place+(pv.end>today()?' until '+fd(pv.end):' today')+'. Perfect timing to catch up in person.':'You\u2019ll be in '+pv.place+(pv.start===pv.end?' on '+fd(pv.start):' from '+fd(pv.start)+' to '+fd(pv.end))+'. Perfect timing to catch up in person.')
-    :ai.away?n+' lives in '+(f.place||'another city').trim()+', so a video call is a great way to catch up.'
-    :'Make time before '+endDay+'. A coffee, a walk or a meal is plenty.';
+  const tv=hash(f.id+'|'+P.start);
+  const tip=pl?'Planned for '+planWhen(pl)+(pl.what?': '+pl.what:'')+'. Looking forward to it.':pv?(pv.phase==='here'?'You\u2019re nearby right now. A lovely chance to catch up in person.':pv.phase==='active'?'You\u2019re nearby'+(pv.end>today()?' until '+fd(pv.end):' today')+'. A lovely chance to catch up in person.':'Your trip is '+(pv.start===pv.end?'on '+fd(pv.start):fd(pv.start)+' to '+fd(pv.end))+'. A lovely chance to catch up in person.')
+    :ai.away?['A video call or a long phone chat counts as time together.','Find a time for a proper call before '+endDay+'. Even twenty minutes counts.','A long call, or a slow back-and-forth of voice messages, is time together too.'][tv%3]
+    :['Make time before '+endDay+'. A coffee, a walk or a meal is plenty.','Anything works before '+endDay+': a coffee, a walk or a meal at one of your places.','Keep it simple. An hour together before '+endDay+' is plenty.'][tv%3];
   box.innerHTML=ridge()+'<p class="k lbl">'+esc(lbl)+'</p><h3'+(f.name.length>15?' class="long"':'')+'><button type="button" class="hname" data-act="open" data-id="'+esc(f.id)+'" aria-label="'+esc(f.name)+', open notes">'+esc(f.name)+'<svg class="nchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3><p class="since">'+esc(since)+'</p><p class="ftip">'+esc(tip)+'</p>'+briefFor(f)+
     (x.pend.length>1?'<p class="alsowk">Also this week: '+x.pend.slice(1).map(id=>'<button type="button" data-act="fswap" data-id="'+esc(id)+'">'+esc(first(friendById(id).name))+'</button>').join(' and ')+'</p>':'')+
     '<div class="row fill"><button class="btn pri" data-act="caught" data-id="'+esc(f.id)+'">Caught up</button></div><div class="row fill" style="margin-top:8px">'+(pl?'<button class="btn" data-act="planOpen" data-pid="'+esc(pl.id)+'">See plan</button>':'<button class="btn" data-act="plan" data-id="'+esc(f.id)+'">Plan it</button>')+'<button class="btn" data-act="ideas" data-id="'+esc(f.id)+'">Catch-up ideas</button></div>'+
@@ -2375,7 +2379,7 @@ function briefFor(f){
   if(f.interests.length)add('Loves',f.interests.join(', '));
   const open=f.ideas.filter(i=>!i.done).slice(0,2);if(open.length)add('Ideas',open.map(i=>i.text).join('; '));
   if(f.thanks.length)add('You appreciate',f.thanks[f.thanks.length-1].text);
-  return '<details class="brief"><summary>Before you catch up</summary><ul>'+(li.length?li.join(''):'<li>Nothing noted yet. Ask what is new, then note it with the + button afterwards.</li>')+'</ul></details>';
+  return '<details class="brief"><summary>Before you catch up</summary><ul>'+(li.length?li.join(''):'<li>Nothing noted yet. Ask what’s new, then note it afterwards with the + button.</li>')+'</ul></details>';
 }
 
 /* ---------- moving to a new city ---------- */
@@ -3594,7 +3598,7 @@ const INTERESTS=[
  {key:'beer',label:'Craft beer',w:['beer','brew','pub'],q:['craft=brewery','microbrewery=yes'],r:15,kind:'Brewery',t:['Try a tasting paddle at {v}','Grab a drink at {v}'],g:['Find a local brewery to try']},
  {key:'wine',label:'Wine',w:['wine','vino'],q:['craft=winery'],r:90,kind:'Winery',t:['Spend an afternoon at {v}','Do a tasting at {v}'],g:['Share a bottle of wine and a long chat']},
  {key:'movies',label:'Movies',w:['movie','film','cinema'],q:['amenity=cinema'],r:12,kind:'Cinema',t:['Catch a film at {v}'],g:['Have a movie night in']},
- {key:'music',label:'Live music',w:['music','gig','concert','band','guitar','sing'],q:['amenity=music_venue','amenity=theatre'],r:12,kind:'Venue',t:['See a gig at {v}','Check what is on at {v} and go together'],g:['Go to a gig together']},
+ {key:'music',label:'Live music',w:['music','gig','concert','band','guitar','sing'],q:['amenity=music_venue','amenity=theatre'],r:12,kind:'Venue',t:['See a gig at {v}','Check what’s on at {v} and go together'],g:['Go to a gig together']},
  {key:'art',label:'Art',w:['art','gallery','galleries','museum','history','design'],q:['tourism=gallery','tourism=museum'],r:15,kind:'Gallery or museum',t:['Wander through {v} together'],g:['Visit a gallery or museum together']},
  {key:'books',label:'Books',w:['book','read','library'],q:['shop=books','amenity=library'],r:8,kind:'Bookshop or library',t:['Browse the shelves at {v}, then swap recommendations'],g:['Swap favourite books over a coffee']},
  {key:'games',label:'Board games',w:['board game','games','gaming','cards','puzzle'],q:['shop=games','shop=video_games'],r:12,kind:'Game shop',t:['Pick up a new game at {v} and play it together'],g:['Have a board game night']},
@@ -3614,7 +3618,7 @@ const INTERESTS=[
  {key:'photography',label:'Photography',w:['photo','camera','sunset','sunrise'],q:['tourism=viewpoint'],r:40,kind:'Lookout',t:['Head to {v} for golden hour photos'],g:['Go out for golden hour photos']},
  {key:'dessert',label:'Ice cream',w:['ice cream','gelato','dessert','sweet'],q:['amenity=ice_cream'],r:6,kind:'Dessert',t:['Get a gelato at {v} and go for a walk'],g:['Go for dessert and a walk']},
  {key:'bowling',label:'Bowling',w:['bowling','tenpin','arcade','mini golf'],q:['leisure=bowling_alley','leisure=miniature_golf'],r:15,kind:'Bowling or mini golf',t:['Have a game at {v}'],g:['Go bowling or play mini golf']},
- {key:'faith',label:'Church',w:['church','faith','bible','prayer'],q:[],r:0,kind:'',t:[],g:['Go to a service together, then lunch','Grab a coffee and share what has been encouraging you lately']}
+ {key:'faith',label:'Church',w:['church','faith','bible','prayer'],q:[],r:0,kind:'',t:[],g:['Go to a service together, then lunch','Grab a coffee and share what’s been encouraging you lately']}
 ];
 const UNIVERSAL=['Go for a long walk and a proper catch-up','Cook dinner together at one of your places','Find a spot with a view and bring snacks','Grab breakfast somewhere new'];
 function matchInterest(s){const k=gkey(s);return INTERESTS.find(x=>x.w.some(w=>k===w||new RegExp('(^|\\s)'+w).test(k)))||null}
@@ -3641,8 +3645,8 @@ async function venuesFor(spec,g){
 }
 const REMOTE={
  coffee:[['Have a virtual coffee: both make a cup and video call','Hey {n}! Keen for a virtual coffee this week? Grab a cup and I’ll call you.'],['Post {n} some beans from your favourite local roaster',null]],
- mtb:[['Swap photos or routes from your latest rides','Hey {n}! Been on any good rides lately? Send me some photos!'],['Plan a ride together for when you are next in the same place','Hey {n}! Next time we’re in the same place, we have to go for a ride. Keen?']],
- cycling:[['Swap photos or routes from your latest rides','Hey {n}! Been on any good rides lately? Send me some photos!'],['Plan a ride together for when you are next in the same place','Hey {n}! Next time we’re in the same place, let’s go for a ride. Keen?']],
+ mtb:[['Swap photos or routes from your latest rides','Hey {n}! Been on any good rides lately? Send me some photos!'],['Plan a ride together for when you’re next in the same place','Hey {n}! Next time we’re in the same place, we have to go for a ride. Keen?']],
+ cycling:[['Swap photos or routes from your latest rides','Hey {n}! Been on any good rides lately? Send me some photos!'],['Plan a ride together for when you’re next in the same place','Hey {n}! Next time we’re in the same place, let’s go for a ride. Keen?']],
  camping:[['Share photos from your last trip and ask about theirs','Hey {n}! Been camping anywhere good lately? I’d love to see some photos.'],['Start planning a camping trip together for the next holidays','Hey {n}! We should plan a camping trip together next holidays. Keen?']],
  hiking:[['Swap photos from your latest walks','Hey {n}! Done any good walks lately? Send me a photo from the top!'],['Plan a big walk together for when you next visit each other','Hey {n}! Next time we’re in the same place, let’s do a big walk together. Keen?']],
  beach:[['Send a photo from your next swim and ask about their local spot','Hey {n}! Just had a swim and thought of you. Where’s your favourite beach at the moment?']],
@@ -3653,8 +3657,8 @@ const REMOTE={
  wine:[['Share a glass together over a video call','Hey {n}! Keen for a virtual wine night this week? Pour a glass and I’ll call you.']],
  movies:[['Watch the same film on the same night and message along','Hey {n}! Want to watch a movie together from afar this week? Pick one and we can message along.']],
  music:[['Make each other a playlist','Hey {n}! Let’s swap playlists. Send me what you’ve been listening to and I’ll send you mine.']],
- art:[['Share an artist or exhibition you have discovered','Hey {n}! Seen any good art lately? I came across something you’d love.']],
- books:[['Read the same book and talk about it on a call','Hey {n}! Want to read the same book and chat about it? I’ve got a few ideas.'],['Post {n} a book you think they would love',null]],
+ art:[['Share an artist or exhibition you’ve discovered','Hey {n}! Seen any good art lately? I came across something you’d love.']],
+ books:[['Read the same book and talk about it on a call','Hey {n}! Want to read the same book and chat about it? I’ve got a few ideas.'],['Post {n} a book you think they’d love',null]],
  games:[['Play an online game together','Hey {n}! Keen for an online game night sometime this week?']],
  climbing:[['Do the same workout this week and compare notes','Hey {n}! Let’s keep each other going. Same session this week and compare notes?']],
  gym:[['Do the same workout this week and compare notes','Hey {n}! Let’s keep each other going. Same workout this week and compare notes?']],
@@ -3665,15 +3669,15 @@ const REMOTE={
  golf:[['Message each other through a big tournament','Hey {n}! Watching the golf this weekend? Let’s message along.']],
  sport:[['Watch the same game and message during it','Hey {n}! Watching the game this weekend? Let’s message along.']],
  picnics:[['Ask about their favourite green spot nearby','Hey {n}! Found any nice parks or picnic spots lately? I need some ideas for when I visit.']],
- gardening:[['Swap photos of what is growing in your gardens','Hey {n}! My garden is doing its thing. How’s yours going? Photos please!']],
+ gardening:[['Swap photos of what’s growing in your gardens','Hey {n}! My garden is doing its thing. How’s yours going? Photos please!']],
  markets:[['Send something small from your local market',null]],
  dogs:[['Swap dog photos. Everyone wins','Hey {n}! I need a dog photo update, please.']],
  paddling:[['Share photos from your latest paddle','Hey {n}! Been out on the water lately? Send me a photo!']],
  photography:[['Swap a photo a week from where you each live','Hey {n}! Fun idea: let’s swap a photo a week from where we each live. Keen?']],
  dessert:[['Post them a sweet treat from your town',null]],
  bowling:[['Play an online game together','Hey {n}! Keen for an online game night sometime this week?']],
- faith:[['Pray for them, and let them know you are','Hey {n}, just wanted you to know I’ve been praying for you. How are you going?'],['Share something that has encouraged you lately','Hey {n}! Something encouraged me this week and I thought of you. How are things?']],
- _:[['Ask {n} what is new in their world of {i}','Hey {n}! How’s the {i} going? Would love to hear what you’ve been up to.']]
+ faith:[['Pray for them, and let them know you are','Hey {n}, just wanted you to know I’ve been praying for you. How are you going?'],['Share something that’s encouraged you lately','Hey {n}! Something encouraged me this week and I thought of you. How are things?']],
+ _:[['Ask {n} what’s new in their world of {i}','Hey {n}! How’s the {i} going? Would love to hear what you’ve been up to.']]
 };
 const REMOTE_UNIVERSAL=[['Set up a video call this week. Even twenty minutes counts','Hey {n}! Keen for a video call this week? Would love to properly catch up.'],['Send a voice message instead of a text',null],['Post them a card or a letter. Real mail is a rare treat',null],['Suggest a regular call, like once a month','Hey {n}! I’d love to stay in better touch. Keen to do a regular call, maybe once a month?'],['Ask when they might next be in your part of the world','Hey {n}! Any plans to head my way soon? Would love to see you.'],['Swap a photo from your week','Hey {n}! Here’s a snapshot of my week. What’s yours been like?']];
 const REMOTE_PLAN=['Hey {n}! I miss our catch-ups. Keen for a video call this week?','Hey {n}! When are you next free for a proper phone catch-up? I’d love to hear how you’re going.','Hey {n}! Any chance you’re heading my way soon? If not, let’s plan a call.'];
@@ -3716,21 +3720,21 @@ function renderIdeas(){
   if(!ideaCtx)return;const f=ideaCtx.f,n=first(f.name),ai=ideaCtx.ai=awayInfo(f),town=(f.place||'').trim();
   $('iTitle').textContent=ai.inPerson?'Ideas for you and '+n:'Ways to stay close to '+n;
   if(!f.interests.length){
-    $('iSub').textContent='What does '+n+' enjoy? Tap a few, and Frend will suggest '+(ai.inPerson?'things to do together'+(town?' near '+town:''):'ways to stay close while you are apart')+'.';
+    $('iSub').textContent='What does '+n+' enjoy? Tap a few, and Frend will suggest '+(ai.inPerson?'things to do together'+(town?' near '+town:''):'ways to stay close while you’re apart')+'.';
     $('iBody').innerHTML='<div class="chips">'+INTERESTS.map(s=>'<button type="button" class="chip" data-addint="'+esc(s.label)+'">'+esc(s.label)+'</button>').join('')+'</div>';
     $('iMore').hidden=true;return;
   }
   const g=f.geo||gOf(f.place||'');
   const likes=f.interests.join(', ');
   $('iSub').textContent=ai.visit?'For your '+(ai.visit.phase==='here'?'time in ':'trip to ')+ai.visit.place+', based on what '+n+' enjoys: '+likes+'.'
-    :ai.inPerson?'Based on what '+n+' enjoys: '+likes+'.'+(g?'':' Add where '+n+' lives for ideas at real places nearby.')+(ai.homeKnown||!town?'':' Tip: add where you live under Friends, then Travel, so Frend knows who is nearby.')
-    :n+' lives in '+town+', so here are ways to stay close from afar, based on what '+n+' enjoys: '+likes+'.';
+    :ai.inPerson?'Based on what '+n+' enjoys: '+likes+'.'+(g?'':' Add where '+n+' lives for ideas at real places nearby.')+(ai.homeKnown||!town?'':' Tip: add where you live in Settings, under Home and trips, so Frend knows who’s nearby.')
+    :'Ways to stay close while you’re apart, based on what '+n+' enjoys: '+likes+'.';
   const list=ideaCtx.list=ideaList();
   const saved=t=>f.ideas.some(x=>gkey(x.text)===gkey(t));
   $('iBody').innerHTML=(ideaCtx.loading?'<p class="muted" style="margin:0 0 10px;font-size:15px">Looking for places near '+esc(f.place||'')+'…</p>':'')+
     '<ul class="list ideas">'+list.map((o,i)=>'<li style="border:0"><div class="idea"><b>'+esc(o.text)+'</b><small>'+esc(o.meta||'')+'</small><div class="row">'+(ai.inPerson||o.msg?'<button type="button" class="btn sm pri" data-suggest="'+i+'">Suggest it</button>':'')+'<button type="button" class="btn sm" data-saveidea="'+i+'"'+(saved(o.text)?' disabled>Saved':'>Save idea')+'</button>'+
       (o.map?'<a class="btn sm" href="https://maps.apple.com/?q='+encodeURIComponent(o.map.n)+'&amp;ll='+o.map.lat.toFixed(5)+','+o.map.lon.toFixed(5)+'" target="_blank" rel="noopener">Map</a>':'')+'</div></div></li>').join('')+'</ul>'+
-    (!ai.inPerson&&town&&!ideaCtx.fromDraft?'<div class="idea" style="background:light-dark(#e5f2f1,#15343a)"><b>Heading to '+esc(town)+' sometime?</b><small>Add a trip, and Frend will suggest things to do together while you are there.</small><button type="button" class="btn sm" data-gotravel="1">Plan a trip</button></div>':'');
+    (!ai.inPerson&&town&&!ideaCtx.fromDraft?'<div class="idea" style="background:light-dark(#e5f2f1,#15343a)"><b>Heading to '+esc(town)+' sometime?</b><small>Add a trip, and Frend will suggest things to do together while you’re there.</small><button type="button" class="btn sm" data-gotravel="1">Plan a trip</button></div>':'');
   $('iMore').hidden=false;
 }
 async function loadVenues(){
@@ -3795,7 +3799,7 @@ function buildMsg(){
   const ideas=t.ideas.filter(i=>!i.done),idea=ideas.find(i=>i.id===comp.idea);
   if(occ==='visit'&&comp.trip)return kind==='circle'?'Hey team! '+visitLine(comp.trip,true):'Hey '+first(t.name)+'! '+visitLine(comp.trip,false);
   if(kind==='circle'){
-    if(occ==='plan')return idea?'Hey team! I had an idea for our next get-together: '+sent(idea.text)+' Who’s keen?':'Hey team! It’s been too long. Keen to get together soon? Who’s free?';
+    if(occ==='plan')return idea?'Hey team! I had an idea for our next get-together: '+sent(idea.text)+' Who’s keen?':'Hey team! Keen to get together soon? Who’s free?';
     return 'Hey team! Just thinking of you all. How’s everyone going? Would love to catch up soon.';
   }
   const n=first(t.name);
@@ -3803,9 +3807,9 @@ function buildMsg(){
   const add=s=>s?' '+s:'';
   if(comp.starter&&occ===comp.starterOcc)return comp.starter.split('{n}').join(n)+add(tx);
   if(occ==='birthday')return 'Happy birthday, '+n+'! I hope you have a wonderful day.'+add(tx)+' Let’s celebrate soon.';
-  if(occ==='bigday'){const d=t.days.find(x=>x.id===comp.day);return 'Hey '+n+'! Just wanted to say good luck for '+(d?lc1(d.text).replace(/[.!?]$/,''):'the big day')+'. You’ve got this, and I’m thinking of you.'}
+  if(occ==='bigday'){const d=t.days.find(x=>x.id===comp.day),k=d&&nextDay(d);const x=d?lc1(d.text).replace(/[.!?]$/,''):'big day',art=/^(my|your|his|her|their|our|the|a|an)\b/i.test(x)||/^\S+['’]s\b/.test(x)?'':'your ';return 'Hey '+n+'! Thinking of you with '+art+x+(k&&k.days===0?' today':' coming up')+'. Let me know how it goes.'}
   if(occ==='thanks')return 'Hey '+n+', no particular reason, I just wanted to say I really appreciate you.'+add(tx);
-  if(occ==='plan')return idea?'Hey '+n+'! I had an idea for our next catch-up: '+sent(idea.text)+' Keen? Let me know what suits.':'Hey '+n+'! It’s been a while. Keen to catch up soon? Let me know what suits.';
+  if(occ==='plan')return idea?'Hey '+n+'! I had an idea for our next catch-up: '+sent(idea.text)+' Keen? Let me know what suits.':'Hey '+n+'! Keen to catch up soon? Let me know what suits.';
   return 'Hey '+n+'! Was just thinking of you. How’s everything going?'+add(tx);
 }
 function renderComposer(){
@@ -3873,11 +3877,11 @@ function ciNudge(f,d,recent){
   const big=f.days.map(x=>({x,k:nextDay(x)})).filter(y=>y.k&&y.k.days>=1&&y.k.days<=3).sort((a,b)=>a.k.days-b.k.days)[0];
   if(big)return {t:n+' has a big day coming',b:'“'+big.x.text+'” is '+inDays(big.k.days)+'. A quick message could mean a lot.',n:{t:n+' has a big day coming',b:'It’s '+inDays(big.k.days)+'. A quick message could mean a lot.'},u:'#go=ci',p:P};
   const c0=contactOf(f),since=c0?daysBetween(c0,today()):null,ai=awayInfo(f),opts=[];
-  if(f.notes.length){const t=f.notes[f.notes.length-1].text.replace(/[.!\s]+$/,'');if(t.length<=70)opts.push({t:'Thinking of '+n,b:'You noted “'+t+'”. How’s that going?',n:{t:'Thinking of '+n,b:'Ask how things have been since you last talked.'}})}
+  if(f.notes.length&&daysBetween(f.notes[f.notes.length-1].date,today())<=45){const t=f.notes[f.notes.length-1].text.replace(/[.!\s]+$/,'');if(t.length<=70)opts.push({t:'Thinking of '+n,b:'You noted “'+t+'” recently. Worth asking about?',n:{t:'Thinking of '+n,b:'Ask how things have been since you last talked.'}})}
   if(since!=null&&since>=Math.max(60,tierOf(f).check*2))opts.push({t:n+' came to mind',b:'It’s been a little while. A quick hello could make their day.'});
   if(f.interests.length){const i=pick(f.interests,seed>>3).toLowerCase();opts.push({t:n+' came to mind',b:'Seen anything about '+i+' lately? It might be worth sending their way.'})}
-  if(ai.visit)opts.push({t:n+' is close by',b:(ai.visit.phase==='soon'?'You’ll be in ':'You’re in ')+ai.visit.place+(ai.visit.phase==='soon'?' soon':'')+'. Could you catch up while you’re there?'});
-  else if(ai.away&&f.place)opts.push({t:'Thinking of '+n+' in '+f.place.trim(),b:'A quick message can make the distance feel a little smaller.'});
+  if(ai.visit)opts.push({t:n+' is close by',b:(ai.visit.phase==='soon'?'Your trip is coming up.':'You’re nearby at the moment.')+' Could you catch up while you’re there?'});
+  else if(ai.away)opts.push({t:'Thinking of '+n,b:'A quick message can make the distance feel a little smaller.'});
   if(f.thanks.length)opts.push({t:n+' came to mind',b:'You appreciate them: “'+pick(f.thanks,seed>>5).text.replace(/[.!\s]+$/,'')+'”. Maybe tell them?',n:{t:n+' came to mind',b:'Is there something you appreciate about them? Maybe tell them.'}});
   const gen=['Even a short message says you’re thinking of them.','A voice message takes less than a minute and feels personal.','Send a photo of something that made you think of them.','No agenda needed. Just say hi.','Ask how their week is going. Simple and kind.'];
   /* Vary the words, so a friend who comes up again doesn't get the same nudge twice in a row. */
@@ -4084,7 +4088,7 @@ document.addEventListener('click',e=>{
   else if(a==='fskip'){const x=focusNow();if(x){x.fo.skip=true;S.meta.skips=(S.meta.skips||[]).concat(today()).slice(-6);persist();render()}}
   else if(a==='fpick'){const x=focusNow();if(x){x.fo.skip=false;persist();render()}}
   else if(a==='plan'){const f=friendById(b.dataset.id),x=focusNow();if(!f)return;const pv=x?periodVisit(f,x.P):null;
-    const d=pv&&pv.start&&pv.start>today()?pv.start:null;openLog('plan',[f.id],d,{what:pv?'Catch-up in '+pv.place:awayInfo(f).away?'Video call':''})}
+    const d=pv&&pv.start&&pv.start>today()?pv.start:null;openLog('plan',[f.id],d,{what:pv?'Catch-up in '+pv.place:''})}
   else if(a==='settings'){renderSettings();openVeil('sveil')}
   else if(a==='newPlan'){if(!S.friends.length){toast('Add a friend first.');openSheet();return}const x=focusNow();openLog('plan',x&&x.f&&!x.fo.skip&&!planFor(x.f.id,x.P.end)?[x.f.id]:[])}
   else if(a==='planOpen'){openPlan(b.dataset.pid)}
@@ -4383,7 +4387,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='51';
+const APP_VERSION='52';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
