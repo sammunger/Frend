@@ -67,9 +67,9 @@ async function seed(page, book, extra = {}) {
   }, [BOOK, book === null ? null : JSON.stringify(book), extra]);
 }
 
-/** A minimal saved book with the welcome tour already seen. */
+/** A minimal saved book with the welcome tour and first setup already seen. */
 function book(friends = [], more = {}) {
-  return { friends, circles: [], meta: { seenIntro: true }, plans: [], events: [], updated: 1, ...more };
+  return { friends, circles: [], meta: { seenIntro: true, seenSetup: true }, plans: [], events: [], updated: 1, ...more };
 }
 
 /** What Frend has saved on this device. */

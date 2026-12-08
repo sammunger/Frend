@@ -482,7 +482,7 @@ label.jrow{cursor:pointer}
 .isteps svg{width:20px;height:20px;vertical-align:-4px;color:#9fd3d1}
 #intro{position:fixed;inset:0;z-index:200000;background:#0e4a52;color:#f3efe9;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #intro[hidden]{display:none}
-#intro.leaving{animation:introOut .45s var(--spring) forwards}
+#intro.leaving,#setup.leaving{animation:introOut .45s var(--spring) forwards}
 @keyframes introOut{to{opacity:0;transform:scale(1.04)}}
 .iskip{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:14px;z-index:2;background:none;border:0;color:#9fd3d1;font:inherit;font-weight:700;font-size:16px;padding:10px 8px;cursor:pointer}
 .ipages{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
@@ -499,7 +499,7 @@ label.jrow{cursor:pointer}
 .idots{display:flex;gap:8px}
 .idots button{width:8px;height:8px;border-radius:99px;border:0;padding:0;background:rgba(243,239,233,.3);transition:width .3s var(--spring),background .3s;cursor:pointer}
 .idots button[aria-current=true]{width:24px;background:#ffc94a}
-#introNext{min-width:110px}
+#introNext,#suNext{min-width:110px}
 .ibtns{display:flex;flex-direction:column;gap:10px;margin-top:18px}
 .ibtns .btn{width:100%;min-height:52px;font-size:17px}
 .btn.ghost{background:transparent;border:2px solid rgba(243,239,233,.35);color:#f3efe9}
@@ -522,8 +522,28 @@ label.jrow{cursor:pointer}
 .ipromise{list-style:none;margin:0;padding:0;width:min(320px,82vw);display:flex;flex-direction:column;gap:10px}
 .ipromise li{background:rgba(243,239,233,.08);border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.4;color:#d9e8e6}
 .ipromise b{color:#f3efe9}
-@media (max-height:700px){.irings{transform:scale(.8)}.icards,.ibubbles,.ipromise{zoom:.85}.ipage{padding-top:48px}.itext h2{font-size:28px}.iart{min-height:130px}.imark{width:110px;height:110px}.itext p{font-size:16px}}
-@media (prefers-reduced-motion:reduce){#intro.leaving{animation:none;opacity:0}.idots button{transition:none}}
+.icard .ifake{display:flex;gap:8px;margin-top:10px}.icard .ifake i{font-style:normal;font-size:13px;font-weight:800;border-radius:999px;padding:5px 12px;background:#3a2a00;color:#ffc94a}.icard .ifake i+i{background:rgba(58,42,0,.12);color:#3a2a00}
+.iplus{position:relative;width:min(290px,78vw)}
+.iplus ul{list-style:none;margin:0;padding:10px;background:#f3efe9;color:#191714;border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:2px}
+.iplus li{display:flex;align-items:center;gap:12px;min-height:40px;padding:2px 8px;font-weight:700;font-size:16px}
+.iplus li i{width:26px;height:26px;border-radius:9px;flex:0 0 auto}
+.ipbtn{position:absolute;right:-10px;bottom:-22px;width:56px;height:56px;border-radius:50%;background:#ff6a3d;color:#2a0e04;font-size:34px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.itabs li b{display:block}
+#setup{position:fixed;inset:0;z-index:200000;background:#0e4a52;color:#f3efe9;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#setup[hidden]{display:none}
+#setup .iart{min-height:120px}#setup .imark{width:110px;height:110px}
+.suform{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.suform label span{display:block;font-size:14px;font-weight:700;color:#d9e8e6;margin-bottom:4px}
+.suform small,.suopts small{display:block;font-size:14px;color:#9fd3d1;line-height:1.4}
+#setup .in-t{background:#f3efe9;color:#191714;border-color:transparent}
+.sustate{font-weight:700;color:#ffc94a!important}
+.suopts{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.suopts li{background:rgba(243,239,233,.08);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.suopts b{color:#f3efe9;font-size:17px}.suopts span{color:#d9e8e6;font-size:15px;line-height:1.45}
+.suopts .btn{min-height:40px;margin-top:4px}.suopts .ilink{padding:8px 0}
+#setup .btn.sm:not(.pri){background:transparent;border:2px solid rgba(243,239,233,.35);color:#f3efe9}
+@media (max-height:700px){.iplus{zoom:.85}.irings{transform:scale(.8)}.icards,.ibubbles,.ipromise{zoom:.85}.ipage{padding-top:48px}.itext h2{font-size:28px}.iart{min-height:130px}.imark{width:110px;height:110px}.itext p{font-size:16px}}
+@media (prefers-reduced-motion:reduce){#intro.leaving,#setup.leaving{animation:none;opacity:0}.idots button{transition:none}}
 .alsowk{margin:12px 0 0;font-size:15px;opacity:.92}
 .alsowk button{background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .pp{position:relative}
@@ -844,31 +864,68 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     </section>
     <section class="ipage">
       <div class="iart"><div class="irings"><span class="r4"></span><span class="r3"></span><span class="r2"></span><span class="r1"></span><i style="--a:-40deg;--r:43px"></i><i style="--a:140deg;--r:43px"></i><i style="--a:30deg;--r:82px"></i><i style="--a:215deg;--r:82px"></i><i style="--a:100deg;--r:82px"></i><i style="--a:-80deg;--r:120px"></i><i style="--a:170deg;--r:120px"></i><i style="--a:60deg;--r:120px"></i></div></div>
-      <div class="itext"><p class="ik">The heart of it</p><h2>Different friends, different rhythms.</h2><p>Time together deepens a friendship, and small, regular contact keeps it warm. Your closest few might want a weekly hello, good friends a message every month or so. Frend keeps each rhythm for you.</p></div>
+      <div class="itext"><p class="ik">The heart of it</p><h2>Different friends, different rhythms.</h2><p>Time together deepens a friendship, and small, regular contact keeps it warm. Choose how close each friend is and Frend sets a gentle pace: your inner circle might get a hello each week, good friends a message every month or so.</p></div>
     </section>
     <section class="ipage">
       <div class="iart"><div class="icards">
-        <div class="icard sea"><small>This week’s catch-up</small><b>Josh</b><span>A coffee or a walk this weekend?</span></div>
-        <div class="icard sun"><small>Today’s check-in</small><b>Ella</b><span>Ask how the new job is going.</span></div>
+        <div class="icard sun"><small>Today’s check-in</small><b>Ella</b><span>A quick hello. Ask how the new job is going.</span><span class="ifake"><i>Message</i><i>Checked in</i></span></div>
+        <div class="icard sea"><small>This week’s catch-up</small><b>Josh</b><span>Time together. A coffee or a walk this weekend?</span></div>
         <div class="icard soft"><small>Coming up</small><b>Mia’s birthday on Saturday</b></div>
       </div></div>
-      <div class="itext"><p class="ik">How it works</p><h2>A little each day.</h2><p>Each day, one friend to say hi to, with an idea to start. Each week, someone to make real time for. Birthdays and big days, right when they matter. Tap + to note a catch-up or plan the next one.</p></div>
+      <div class="itext"><p class="ik">Your Home</p><h2>Check-ins and catch-ups.</h2><p>A <b>check-in</b> is a quick hello, like a message or a call. A <b>catch-up</b> is real time together. Home suggests a little of each, plus birthdays coming up. If today isn’t the day, let it pass. Nothing piles up.</p></div>
+    </section>
+    <section class="ipage">
+      <div class="iart"><div class="iplus"><span class="ipbtn" aria-hidden="true">+</span><ul><li><i style="background:#ff6a3d"></i>Log a catch-up</li><li><i style="background:#ffc94a"></i>Log a check-in</li><li><i style="background:#c9b8e8"></i>Plan a catch-up</li><li><i style="background:#9fd3d1"></i>Add a friend</li></ul></div></div>
+      <div class="itext"><p class="ik">The + button</p><h2>Seen someone? Tap +.</h2><p>Note a catch-up or a quick hello in a few seconds, even one Frend didn’t suggest. It keeps the suggestions right, so no one comes up again too soon. Plan the next time together, or add a friend or a trip, from the same place.</p></div>
     </section>
     <section class="ipage">
       <div class="iart"><div class="ibubbles"><span class="b1">Ella: “Starting at the council next week!”</span><span class="b2">A week later, Frend asks: How’s the new job going?</span></div></div>
-      <div class="itext"><p class="ik">Remembering is caring</p><h2>The little things, remembered.</h2><p>After you talk, jot down their news, what they’re into and what’s coming up. Later, Frend helps you follow up, so they know you were listening.</p></div>
+      <div class="itext"><p class="ik">Remembering is caring</p><h2>The little things, remembered.</h2><p>After you talk, tap their name and jot down their news, what they’re into and what’s coming up. Later, Frend helps you follow up, so they know you were listening.</p></div>
     </section>
     <section class="ipage">
-      <div class="iart"><ul class="ipromise"><li><b>No streaks, scores or guilt.</b> Ignore anything, any time.</li><li><b>Busy season?</b> Frend steps back and keeps things light.</li><li><b>Gentle nudges</b>, morning and evening, if you’d like them.</li><li><b>Private.</b> Your notes stay on your phone.</li></ul></div>
+      <div class="iart"><ul class="ipromise itabs"><li><b>Home</b> Who’s on your mind today, and what’s coming up.</li><li><b>Friends</b> Everyone, with their notes, plus circles of people you know together, like work or church.</li><li><b>Timeline</b> The times you’ve shared, and the plans ahead.</li><li><b>Settings</b> The gear at the top. Change the pace, take a busy season or turn on backup.</li></ul></div>
+      <div class="itext"><p class="ik">Finding your way</p><h2>Everything in its place.</h2><p>Three tabs along the bottom and a + button. That’s the whole app.</p></div>
+    </section>
+    <section class="ipage">
+      <div class="iart"><ul class="ipromise"><li><b>No streaks, scores or guilt.</b> Ignore anything, any time.</li><li><b>Busy season?</b> Frend steps back and keeps things light.</li><li><b>Gentle nudges</b>, morning and evening, if you’d like them.</li><li><b>Private.</b> Your notes stay on your phone. Frend never contacts your friends.</li></ul></div>
       <div class="itext"><p class="ik">Never a chore</p><h2>Prompts, not pressure.</h2><p>Most visits take under a minute. Then Frend gets out of the way, so you can get back to the people themselves.</p></div>
     </section>
     <section class="ipage last">
       <div class="iart"><svg class="imark" viewBox="0 0 64 64" aria-hidden="true"><path d="M0 50A22 22 0 0 1 41 50z" fill="#ff6a3d"/><path d="M23 50A22 22 0 0 1 64 50z" fill="#9fd3d1"/><path d="M23 50A22 22 0 0 1 32 39.25 22 22 0 0 1 41 50z" fill="#ffc94a"/><circle cx="32" cy="23" r="8.5" fill="#ffc94a"/></svg></div>
-      <div class="itext"><p class="ik">Let’s begin</p><h2>Who matters to you?</h2><p>Add the people you’d like to stay close to. A jump start takes a couple of minutes, and the details grow over time.</p>
+      <div class="itext" id="introNew"><p class="ik">Let’s begin</p><h2>Who matters to you?</h2><p>Add the people you’d like to stay close to. A jump start takes a couple of minutes, and the details grow over time. Then a few quick choices to keep things safe.</p>
       <div class="ibtns"><button type="button" class="btn pri" data-intro="jump">Jump start</button><button type="button" class="btn ghost" data-intro="one">Add one friend</button><button type="button" class="ilink" data-intro="look">Look around first</button><button type="button" class="ilink" data-intro="restore" style="padding-top:0">Restore a backup</button></div></div>
+      <div class="itext" id="introBack" hidden><p class="ik">That’s the tour</p><h2>Back to your people.</h2><p>Want to check your backup, nudges or Face ID lock while you’re here?</p>
+      <div class="ibtns"><button type="button" class="btn pri" data-intro="home">Back to my people</button><button type="button" class="btn ghost" data-intro="setup">Check my setup</button></div></div>
     </section>
   </div>
   <div class="ifoot"><div class="idots" id="introDots"></div><button type="button" class="btn pri" id="introNext">Next</button></div>
+</div>
+<div id="setup" hidden role="dialog" aria-modal="true" aria-label="Set up Frend">
+  <button type="button" class="iskip" id="suSkip">Not now</button>
+  <div class="ipages" id="suPages">
+    <section class="ipage">
+      <div class="iart"><svg class="imark" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6 52 13v15c0 13-8.5 23-20 27C20.5 51 12 41 12 28V13z" fill="#9fd3d1"/><path d="M32 6 52 13v15c0 13-8.5 23-20 27z" fill="#7fbfbd"/><path d="m23 31 6 6 12-13" fill="none" stroke="#0e4a52" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="itext"><p class="ik">Setup · 1 of 2</p><h2>Keep them safe.</h2><p>Everything you add lives only on this phone. There’s no account, so if the phone is lost, it’s gone. Automatic backup saves a locked copy once a day that only your passphrase can open.</p>
+      <p id="suIos" hidden>On iPhone, Safari and the Home Screen icon keep separate copies. Always open Frend from its icon.</p>
+      <p id="suBkState" class="sustate" hidden></p>
+      <div id="suBkForm" class="suform">
+        <label><span>Your name or email</span><input id="suName" class="in-t" autocomplete="username" autocapitalize="off" placeholder="So your backup can be found again"></label>
+        <label><span>Passphrase</span><input id="suPass" class="in-t" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>
+        <label><span>Passphrase again</span><input id="suPass2" class="in-t" type="password" autocomplete="new-password"></label>
+        <small>Frend can’t recover a forgotten passphrase, so keep it somewhere safe.</small>
+        <div class="ibtns"><button type="button" class="btn pri" id="suBkGo">Turn on backup</button></div>
+      </div></div>
+    </section>
+    <section class="ipage">
+      <div class="iart"><svg class="imark" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8a15 15 0 0 1 15 15v10l5 8H12l5-8V23A15 15 0 0 1 32 8z" fill="#ffc94a"/><path d="M26 46a6 6 0 0 0 12 0z" fill="#ff6a3d"/></svg></div>
+      <div class="itext"><p class="ik">Setup · 2 of 2</p><h2>Nudges and privacy.</h2><p>Both are optional, and you can change them any time in Settings.</p>
+      <ul class="suopts">
+        <li id="suNt"><b>Gentle nudges</b><span>A nudge in the morning. In the evening, only if something is still open.</span><small id="suNtState"></small><button type="button" class="btn sm" id="suNtGo">Turn on</button></li>
+        <li id="suLk"><b>Face ID lock</b><span>Frend asks for Face ID when it opens, so your notes stay private if someone picks up your phone.</span><small id="suLkState"></small><button type="button" class="btn sm" id="suLkGo">Turn on</button><button type="button" class="ilink" id="suLkBk">Set up backup first</button></li>
+      </ul></div>
+    </section>
+  </div>
+  <div class="ifoot"><div class="idots" id="suDots"></div><button type="button" class="btn pri" id="suNext">Next</button></div>
 </div>
 <div id="lock" hidden role="dialog" aria-modal="true" aria-label="Frend is locked">
   <section class="ipage" style="flex:1;justify-content:center;text-align:center">
@@ -2101,7 +2158,7 @@ function jFinish(){
     const sn={recent:[14,7],months:[90,45],ages:[365,200]}[p.seen];if(sn){nf.last=addDays(today(),-sn[0]);nf.lastReach=addDays(today(),-sn[1])}
     S.friends.push(nf);added++;
   }
-  if(!had){S.meta.focus=null;S.meta.day=null}J=null;persist();closeVeil('jveil');render();geocodeAll();
+  if(!had){S.meta.focus=null;S.meta.day=null}J=null;persist();closeVeil('jveil');render();geocodeAll();setupMaybe(had);
   toast((added?added+NB+(added===1?'friend':'friends')+' added. ':'')+(merged?merged+' already here, details added. ':'')+'Welcome to a fuller Frend.');
 }
 $('jveil').addEventListener('click',e=>{
@@ -2203,7 +2260,7 @@ const lockCfg=()=>{try{return JSON.parse(localStorage.getItem(LOCK_K)||'null')}c
 const lockAvail=()=>!!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext);
 var lockHiddenAt=0;
 function lockShow(){if(!lockCfg()||inClaude)return;$('lock').hidden=false;$('lockPassBox').hidden=true;document.body.style.overflow='hidden'}
-function lockHide(){$('lock').hidden=true;$('lockPass').value='';if($('safari').hidden&&$('intro').hidden)document.body.style.overflow=''}
+function lockHide(){$('lock').hidden=true;$('lockPass').value='';if($('safari').hidden&&$('intro').hidden&&$('setup').hidden)document.body.style.overflow=''}
 async function lockVerify(){
   const c=lockCfg();if(!c)return true;
   try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:fromB64(c.id)}],userVerification:'required',timeout:60000}});return true}catch(e){return false}
@@ -2228,32 +2285,67 @@ $('lockPassGo').onclick=async()=>{const cb=cloudCfg(),pw=$('lockPass').value;if(
 $('lockPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('lockPassGo').click()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lockHiddenAt=Date.now();else if(lockCfg()&&lockHiddenAt&&Date.now()-lockHiddenAt>60000)lockShow()});
 /* ---------- welcome tour ----------
-   Shown once, on first open, and any time from Why Frend. It ends by helping you add people. */
-function introOpen(){
-  const el=$('intro'),pg=$('introPages'),n=pg.children.length;
-  $('introDots').innerHTML=Array.from({length:n},(_,i)=>'<button type="button" aria-label="Page '+(i+1)+'" data-idot="'+i+'"></button>').join('');
-  el.hidden=false;el.classList.remove('leaving');pg.scrollLeft=0;introSync();document.body.style.overflow='hidden';
+   Shown once, on first open, and any time from Why Frend. The why, then a quick look around,
+   and it ends by helping you add people. A short setup (backup, nudges, Face ID) follows the first people added. */
+function pager(root,pages,dots,next,skip,onEnd){
+  const page=()=>Math.round(pages.scrollLeft/Math.max(1,pages.clientWidth)),n=()=>pages.children.length;
+  const go=i=>pages.scrollTo({left:Math.max(0,Math.min(n()-1,i))*pages.clientWidth,behavior:RM.matches?'auto':'smooth'});
+  const sync=()=>{const i=page();dots.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',String(j===i)));if(onEnd)onEnd(i,n())};
+  const start=()=>{dots.innerHTML=Array.from({length:n()},(_,i)=>'<button type="button" aria-label="Page '+(i+1)+'" data-idot="'+i+'"></button>').join('');root.hidden=false;root.classList.remove('leaving');pages.scrollLeft=0;sync();document.body.style.overflow='hidden'};
+  pages.addEventListener('scroll',()=>requestAnimationFrame(sync),{passive:true});
+  dots.addEventListener('click',e=>{const d=e.target.closest('[data-idot]');if(d)go(Number(d.dataset.idot))});
+  root.addEventListener('keydown',e=>{if(e.target.closest('input'))return;if(e.key==='ArrowRight')go(page()+1);else if(e.key==='ArrowLeft')go(page()-1)});
+  return {page,go,sync,start,n};
 }
-function introPage(){const pg=$('introPages');return Math.round(pg.scrollLeft/Math.max(1,pg.clientWidth))}
-function introSync(){
-  const i=introPage(),n=$('introPages').children.length;
-  $('introDots').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',String(j===i)));
-  $('introNext').hidden=i>=n-1;$('introSkip').hidden=i>=n-1;
-}
-function introGo(i){const pg=$('introPages');pg.scrollTo({left:i*pg.clientWidth,behavior:RM.matches?'auto':'smooth'})}
-function introClose(then){
-  S.meta.seenIntro=true;persist();
-  const el=$('intro');
-  const done=()=>{el.hidden=true;document.body.style.overflow='';if(then)then()};
+function overlayClose(el,then){
+  const done=()=>{el.hidden=true;if($('intro').hidden&&$('setup').hidden&&$('lock').hidden)document.body.style.overflow='';if(then)then()};
   if(RM.matches)done();else{el.classList.add('leaving');setTimeout(done,420)}
 }
-$('introPages').addEventListener('scroll',()=>requestAnimationFrame(introSync),{passive:true});
-$('introNext').onclick=()=>introGo(introPage()+1);
-$('introSkip').onclick=()=>introGo($('introPages').children.length-1);
-$('introDots').addEventListener('click',e=>{const d=e.target.closest('[data-idot]');if(d)introGo(Number(d.dataset.idot))});
+const IP=pager($('intro'),$('introPages'),$('introDots'),$('introNext'),$('introSkip'),(i,n)=>{$('introNext').hidden=i>=n-1;$('introSkip').hidden=i>=n-1});
+function introOpen(){const back=S.friends.length>0;$('introNew').hidden=back;$('introBack').hidden=!back;IP.start()}
+function introClose(then){S.meta.seenIntro=true;persist();overlayClose($('intro'),then)}
+$('introNext').onclick=()=>IP.go(IP.page()+1);
+$('introSkip').onclick=()=>IP.go(IP.n()-1);
 $('intro').addEventListener('click',e=>{const b=e.target.closest('[data-intro]');if(!b)return;const k=b.dataset.intro;
-  introClose(k==='jump'?jumpOpen:k==='one'?()=>openSheet():k==='restore'?()=>openData():null)});
-$('intro').addEventListener('keydown',e=>{if(e.key==='ArrowRight')introGo(introPage()+1);else if(e.key==='ArrowLeft')introGo(Math.max(0,introPage()-1));else if(e.key==='Escape')introClose()});
+  introClose(k==='jump'?jumpOpen:k==='one'?()=>openSheet():k==='restore'?()=>openData():k==='setup'?setupOpen:null)});
+$('intro').addEventListener('keydown',e=>{if(e.key==='Escape')introClose()});
+
+/* ---------- first setup ----------
+   Right after the first people are added: automatic backup, nudges and Face ID lock, each optional,
+   each the same switch as in Settings. Shown once on its own, and again from the tour's last page. */
+const SP=pager($('setup'),$('suPages'),$('suDots'),$('suNext'),$('suSkip'),(i,n)=>{$('suNext').textContent=i>=n-1?'Done':'Next';$('suSkip').hidden=i>=n-1;$('suNext').classList.toggle('ghost',i===0&&!$('suBkForm').hidden)});
+function setupMaybe(had){if(had||S.meta.seenSetup||inClaude||!S.friends.length)return;setTimeout(setupOpen,RM.matches?0:700)}
+function setupOpen(){S.meta.seenSetup=true;persist();suUi();SP.start()}
+function setupClose(){overlayClose($('setup'))}
+function suUi(){
+  const cfg=cloudCfg(),iOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  $('suIos').hidden=!iOS;$('suBkForm').hidden=!!cfg||!NUDGE_URL;$('suBkState').hidden=!cfg&&!!NUDGE_URL;
+  $('suBkState').textContent=cfg?'Automatic backup is on.':'Automatic backup isn’t available right now. Save a backup file from Your data, in Settings.';
+  nudgeUi();const ntCan=!$('ntOn').hidden,ntOn=!!nudgeState().on;
+  $('suNtGo').hidden=!ntCan;$('suNtGo').textContent='Turn on';$('suNtState').hidden=ntCan;$('suNtState').textContent=ntOn?'Notifications are on.':$('ntState').textContent;
+  const lk=!!lockCfg();$('suLk').hidden=!lockAvail();
+  $('suLkGo').hidden=lk||!cfg;$('suLkBk').hidden=lk||!!cfg;$('suLkState').hidden=!lk&&!!cfg;
+  SP.sync();$('suLkState').textContent=lk?'Face ID lock is on.':'It needs automatic backup first, so your passphrase can unlock Frend if Face ID ever can’t.';
+}
+$('suNext').onclick=()=>{if(SP.page()>=SP.n()-1)setupClose();else SP.go(SP.page()+1)};
+$('suSkip').onclick=()=>setupClose();
+$('setup').addEventListener('keydown',e=>{if(e.key==='Escape')setupClose()});
+$('suBkGo').onclick=async()=>{
+  const name=$('suName').value.trim(),pass=$('suPass').value;
+  if(!name){$('suName').focus();toast('Add your name or email, so your backup can be found again.');return}
+  if(pass.length<8){$('suPass').focus();toast('Use a passphrase of at least 8 characters.');return}
+  if(pass!==$('suPass2').value){$('suPass2').focus();toast('The two passphrases don’t match.');return}
+  $('suBkGo').disabled=true;$('suBkGo').textContent='Turning on…';
+  try{
+    const cfg=await cloudDerive(name,pass);cloudSet(cfg);$('suPass').value='';$('suPass2').value='';
+    const ok=await cloudBackup(true);toast(ok?'Automatic backup is on. Keep your passphrase somewhere safe.':'Turned on, but the first copy didn’t go through. Frend will try again.');
+    lockUi();render();
+  }catch(e){toast('Backup couldn’t be turned on. Try again in a moment.')}
+  finally{$('suBkGo').disabled=false;$('suBkGo').textContent='Turn on backup';suUi()}
+};
+$('suNtGo').onclick=async()=>{$('suNtGo').textContent='Turning on…';await nudgeOn();suUi()};
+$('suLkGo').onclick=async()=>{await $('lockOn').onclick();suUi()};
+$('suLkBk').onclick=()=>SP.go(0);
 
 /* ---------- regular catch-ups ---------- */
 function lastOccurrence(c){
@@ -3463,7 +3555,7 @@ $('sheet').addEventListener('submit',e=>{
   collectDraft();
   const i=S.friends.findIndex(x=>x.id===draft.id);if(i>=0)S.friends[i]=draft;else S.friends.push(draft);
   const isNew=i<0,nm=first(draft.name),before=S.circles.length;if(isNew&&$('q').value.trim())$('q').value='';persist();closeVeil('veil');draft=null;render();
-  geocodeAll();const made=S.circles.length-before;if(isNew||made>0)toast((isNew?nm+' added.':'')+(made>0?' New circle'+(made>1?'s':'')+' made for you.':''));
+  geocodeAll();const made=S.circles.length-before;if(isNew||made>0)toast((isNew?nm+' added.':'')+(made>0?' New circle'+(made>1?'s':'')+' made for you.':''));if(isNew)setupMaybe(S.friends.length-1);
 });
 /* "Another day?" sets the day; Caught up and Checked in then record it for that day. */
 function caughtDay(){const v=$('caughtDate').value;return v&&v<today()?v:today()}
@@ -4387,7 +4479,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='52';
+const APP_VERSION='53';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
