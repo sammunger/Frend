@@ -1,0 +1,13 @@
+{
+  "_about": "Saved data from mid-way through (around commit e930b88): trips without map positions, and friends saved before check-ins and news were added.",
+  "friends": [
+    {"id":"t-ana","name":"Ana Lima","interests":["Coffee"],"notes":[],"ideas":[],"days":[],"thanks":[],"history":[],"gift":"","met":"Work","place":"Melbourne","birthday":"","rhythm":30,"last":null}
+  ],
+  "circles": [],
+  "meta": {"seenIntro": true},
+  "trips": [
+    {"id":"tr-old","place":"Sydney","start":"2026-01-10","end":"2026-01-14","told":[]},
+    {"id":"tr-soon","place":"Melbourne","start":"2026-12-18","end":"2026-12-22"}
+  ],
+  "updated": 1764720000000
+}

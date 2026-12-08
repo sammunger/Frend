@@ -1,0 +1,12 @@
+{
+  "name": "frend",
+  "private": true,
+  "description": "Browser tests for Frend. The app itself has no build step.",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
