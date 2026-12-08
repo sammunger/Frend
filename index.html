@@ -494,6 +494,8 @@ textarea.in-t{min-height:80px;resize:vertical}
 .addrow .in-t{flex:1}
 .check{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:700}
 .check input{width:22px;height:22px;accent-color:var(--coral)}
+.check input[switch]{width:auto;height:auto}
+.hapsw{position:absolute;inset:0;border-radius:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.hapsw input{position:absolute;width:1px;height:1px;margin:0;visibility:hidden;pointer-events:none}
 .caught{background:var(--card);border-radius:22px;padding:14px;margin-bottom:8px}
 .caught p{margin:0 0 10px}
 .caught .row.fill{flex-wrap:nowrap;gap:6px}
@@ -1120,7 +1122,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
         <div class="panel">
           <p class="muted" style="margin:0 0 12px;font-size:15px">Open Frend away from home and it shows friends nearby. Your location stays on your phone. Town names are looked up with Open-Meteo.</p>
           <div class="f"><span>Where you live</span><div class="pp"><input id="tvHome" class="in-t" maxlength="60" placeholder="Start typing your town or city" autocomplete="off" autocapitalize="words" aria-label="Where you live"><div class="pp-list" hidden></div></div><small class="pp-ok" id="tvHomeOk"></small></div>
-          <label class="check"><input type="checkbox" id="tvAuto"> Notice when I am travelling</label>
+          <label class="check"><input type="checkbox" switch id="tvAuto"> Notice when I am travelling</label>
           <p id="tvAutoMsg" class="muted" style="font-size:14px;margin:4px 0 0"></p>
         </div>
       </div>
@@ -1170,13 +1172,13 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     </div>
     <div class="sgrp" id="xmGrp">
     <h3>Christmas</h3><small>A December card for cards, gifts and messages.</small>
-    <label class="check" style="margin-top:10px"><input type="checkbox" id="setXmas"> Show it in December</label>
+    <label class="check" style="margin-top:10px"><input type="checkbox" switch id="setXmas"> Show it in December</label>
     </div>
     <div class="sgrp" id="feelGrp">
-    <h3>Feel</h3><small>Small touches when you note something. Taps stay off with Reduce Motion; sounds are off unless you turn them on.</small>
-    <label class="check" style="margin-top:10px"><input type="checkbox" id="setTaps"> Gentle taps</label>
-    <label class="check"><input type="checkbox" id="setSounds"> Soft sounds</label>
-    <label class="check"><input type="checkbox" id="setOtd"> Moments from past years, now and then</label>
+    <h3>Feel</h3><small>Small touches when you note something. Sounds are off unless you turn them on.</small>
+    <label class="check" style="margin-top:10px"><input type="checkbox" switch id="setTaps"> Gentle taps</label>
+    <label class="check"><input type="checkbox" switch id="setSounds"> Soft sounds</label>
+    <label class="check"><input type="checkbox" switch id="setOtd"> Moments from past years, now and then</label>
     </div>
     <div class="sgrp" id="lockGrp">
     <h3>Face ID lock</h3><small>Ask for Face ID when Frend opens, so your notes stay private if someone picks up your phone. It hides Frend; it doesn’t encrypt it.</small>
@@ -1720,17 +1722,33 @@ function nameGlide(src){
 /* ---------- feel: gentle taps and soft sounds ----------
    Taps are on and light by default, sounds are off until you turn them on in Settings. Three feels only:
    a light tap when something is noted, a double tap after a catch-up, and nothing for errors or closing. */
-const feelOn=k=>{const s=settings();return k==='tap'?s.taps!=='off'&&!RM.matches:s.sounds==='on'};
-let hapEl=null;
+const feelOn=k=>{const s=settings();return k==='tap'?s.taps!=='off':s.sounds==='on'};
+/* iPhone has no vibrate. Newer iOS only gives the system tap when your own finger toggles a switch, so the
+   buttons that can tap carry an invisible switch under the finger (.hapsw). If the press doesn't ask for a
+   tap (taps off, or nothing was saved), the switch is held back and stays quiet. */
+const IOSHAP=!navigator.vibrate&&(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+const HAPSEL='#lSave,[data-rdone]';
+let hapNow=null,hapEl=null;
+function hapMark(){if(!IOSHAP)return;document.querySelectorAll(HAPSEL).forEach(b=>{if(b.querySelector(':scope>.hapsw'))return;
+  const l=document.createElement('label');l.className='hapsw';l.setAttribute('aria-hidden','true');l.innerHTML='<input type="checkbox" switch tabindex="-1">';
+  l.firstChild.addEventListener('click',e=>e.stopPropagation());if(getComputedStyle(b).position==='static')b.style.position='relative';b.appendChild(l)})}
+if(IOSHAP){
+  document.addEventListener('click',e=>{hapNow=e.target.classList&&e.target.classList.contains('hapsw')?{e,used:false}:null},true);
+  window.addEventListener('click',e=>{if(hapNow&&hapNow.e===e&&!hapNow.used)e.preventDefault();hapNow=null});
+}
 function tap(kind){
   if(!feelOn('tap'))return;const two=kind==='double';
   try{
     if(navigator.vibrate){navigator.vibrate(two?[10,80,16]:10);return}
-    // iPhone Safari has no vibrate, but toggling a switch gives the system tap (iOS 18 and later).
-    if(!('ontouchend' in document))return;
-    if(!hapEl){hapEl=document.createElement('label');hapEl.setAttribute('aria-hidden','true');hapEl.style.cssText='position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';hapEl.innerHTML='<input type="checkbox" switch tabindex="-1">';
-      hapEl.addEventListener('click',e=>e.stopPropagation());hapEl.firstChild.addEventListener('click',e=>e.stopPropagation());hapEl.firstChild.addEventListener('change',e=>e.stopPropagation());document.body.appendChild(hapEl)}
-    hapEl.click();if(two)setTimeout(()=>hapEl&&hapEl.click(),110);
+    if(!IOSHAP)return;
+    // A switch under the finger is on its way: let it through.
+    if(hapNow){hapNow.used=true;return}
+    // A native switch the person just toggled has already tapped.
+    const ev=window.event;if(ev&&ev.target&&ev.target.hasAttribute&&ev.target.hasAttribute('switch'))return;
+    // Older iOS also taps when a hidden switch is toggled from code.
+    if(!hapEl){hapEl=document.createElement('label');hapEl.setAttribute('aria-hidden','true');hapEl.style.display='none';hapEl.innerHTML='<input type="checkbox" switch tabindex="-1">';
+      hapEl.firstChild.addEventListener('click',e=>e.stopPropagation());hapEl.firstChild.addEventListener('change',e=>e.stopPropagation());document.body.appendChild(hapEl)}
+    hapEl.click();
   }catch(e){}
 }
 let actx=null;
@@ -1844,7 +1862,7 @@ document.addEventListener('click',e=>{
 const HOLDSEL='#mergeGo,#delBtn,#cDelBtn,#eDel,#lDel,[data-del],[data-cdel],[data-trip],[data-xrm],[data-cout]',HOLDMS=600;
 let HL=null,holdHintAt=0;
 function holdMark(){document.querySelectorAll(HOLDSEL).forEach(b=>{if(!b.classList.contains('hold-t')){b.classList.add('hold-t');if(!b.title)b.title='Press and hold to remove'}})}
-new MutationObserver(()=>holdMark()).observe(document.body,{childList:true,subtree:true});holdMark();
+new MutationObserver(()=>{holdMark();hapMark()}).observe(document.body,{childList:true,subtree:true});holdMark();hapMark();
 document.addEventListener('pointerdown',e=>{
   const b=e.target.closest(HOLDSEL);if(!b||b.disabled||(e.pointerType==='mouse'&&e.button!==0))return;
   holdCancel(false);b.classList.add('hold-t');
@@ -4753,7 +4771,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='58';
+const APP_VERSION='59';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
