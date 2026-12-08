@@ -204,8 +204,8 @@ section{margin-top:28px}
 @keyframes glowup{0%{transform:none}45%{transform:scale(1.6);opacity:1}100%{transform:none}}
 @keyframes shimmer{0%,100%{opacity:1}50%{opacity:.2}}
 @keyframes skywarm{40%{box-shadow:inset 0 -90px 120px -40px rgba(255,201,74,.35)}}
-.ridge .far{transform:translateY(calc(var(--far,0)*1px))}
-.ridge .mid{transform:translateY(calc(var(--mid,0)*1px))}
+.ridge .far{transform:translate(calc(var(--farx,0)*1px),calc(var(--far,0)*1px))}
+.ridge .mid{transform:translate(calc(var(--midx,0)*1px),calc(var(--mid,0)*1px))}
 .ridge .tw{animation:twinkle 3.5s ease-in-out infinite}
 .ridge .drift{animation:drift 24s ease-in-out infinite alternate}
 @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
@@ -389,8 +389,8 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
   <section id="yearSec" hidden><div id="yearCard" class="sug"></div></section>
   <section id="otdSec" hidden><div id="otdCard" class="sug otd"></div></section>
   <section id="gapSec" hidden><div id="gapCard" class="sug"></div></section>
-  <button type="button" class="btn quiet sm" id="alsoMore" hidden></button>
   </div>
+  <div class="shelfdots" id="alsoDots" aria-hidden="true"></div>
 
 
   <section id="bdaySec">
@@ -730,10 +730,17 @@ button.ytag{border:0;color:inherit;font:inherit;font-weight:700;font-size:15px;c
 .saved{flex:1;align-self:center;text-align:center;font-size:14px;font-weight:700;color:var(--soft);opacity:0}
 .saved.fade{animation:savedfade 2.2s ease forwards}
 @keyframes savedfade{0%{opacity:0}15%{opacity:1}70%{opacity:1}100%{opacity:0}}
-.also:not(.all)>section.extra{display:none}
-.also>section.stack>div{box-shadow:0 7px 0 -3px var(--bg),0 8px 0 -3px color-mix(in srgb,var(--line) 90%,transparent),0 15px 0 -7px var(--bg),0 16px 0 -7px color-mix(in srgb,var(--line) 70%,transparent)}
-.also>section.stack+#alsoMore,.also>section.stack~#alsoMore{margin-top:14px}
-#alsoMore{margin-top:8px}
+/* Home as a place: the smaller notices sit side by side on a shelf you swipe along, the next one peeking in.
+   The cards either side settle back a touch, and the far hills pan with you. */
+.also.shelf{--gut:max(18px,env(safe-area-inset-left));display:flex;align-items:stretch;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gut);scrollbar-width:none;margin:4px calc(-1*var(--gut)) 0;padding:12px var(--gut) 6px}
+.also.shelf::-webkit-scrollbar{display:none}
+.also.shelf>section:not([hidden]){display:flex;flex:0 0 min(86%,520px);margin:0;scroll-snap-align:start;scroll-snap-stop:always}
+.also.shelf>section>div{flex:1;transform:scale(calc(1 - var(--d,0)*.045));transform-origin:50% 50%;transition:transform .12s linear;will-change:transform}
+.shelfdots{display:flex;justify-content:center;gap:7px;height:14px;align-items:center;margin-top:4px}
+.shelfdots:empty{display:none}
+.shelfdots i{width:6px;height:6px;border-radius:3px;background:var(--line);transition:width .3s var(--ease-out),background .3s}
+.shelfdots i.on{width:18px;background:var(--soft)}
+@media (prefers-reduced-motion:reduce){.also.shelf>section>div{transform:none}.shelfdots i{transition:none}}
 .tlf{margin:0 0 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .tlf::-webkit-scrollbar{display:none}
 .tlf .chip{flex:none;padding:6px 13px;font-size:15px;min-height:40px}
@@ -1472,7 +1479,7 @@ function ridge(d){
   g+=night?'<circle class="glow" cx="300" cy="40" r="34" fill="url(#rgGlow)"/><g class="moon"><circle cx="300" cy="40" r="10" fill="#f3efe9" mask="url(#rgMoon)"/></g>'
     :'<circle class="glow" cx="'+f(sx)+'" cy="'+sy+'" r="'+glow[2]+'" fill="url(#rgGlow)"/><circle class="sun" cx="'+f(sx)+'" cy="'+sy+'" r="13" fill="'+(phase==='eve'?'#ffb547':'#ffc94a')+'"'+(sc.storm?' opacity=".8"':'')+'/>';
   const dim=night,storm=sc.storm?'<g class="drift"><path d="M138 60l-4 9M150 60l-4 9M162 60l-4 9M174 60l-4 9" stroke="#b9c8cb" stroke-width="1.7" stroke-linecap="round" opacity=".75"/><g fill="#8fa3a8"><circle cx="140" cy="48" r="11"/><circle cx="157" cy="40" r="15"/><circle cx="176" cy="47" r="11"/><rect x="129" y="48" width="58" height="12" rx="6"/></g><path d="M146 36a15 15 0 0 1 24-4" fill="none" stroke="#c4d2d5" stroke-width="2" stroke-linecap="round" opacity=".8"/></g>':'';
-  g+='<path d="M0 100C50 52 120 40 190 66s150-8 210-24v58z" fill="'+(dim?'#11535b':'#155e66')+'"/>'+storm+'</g>'+
+  g+='<path d="M-24 100C30 50 120 40 190 66s150-8 210-24l30-5v63z" fill="'+(dim?'#11535b':'#155e66')+'"/>'+storm+'</g>'+
     '<path d="M195.74 100A62 62 0 0 1 304.26 100z" fill="'+(dim?'#e85d35':'#ff6a3d')+'"/><path d="M265.74 100A62 62 0 0 1 374.26 100z" fill="'+(dim?'#8cc3c1':'#9fd3d1')+'"/><path d="M265.74 100A62 62 0 0 1 285 78.82 62 62 0 0 1 304.26 100z" fill="'+(dim?'#eab53f':'#ffc94a')+'"/>';
   g+=seasonArt(sc,sc.seed);
   if(sc.xmas){
@@ -2815,14 +2822,28 @@ function inlineEdit(span,o){
 }
 const edAttr=(k,i)=>' class="ed" role="button" tabindex="0" data-ed="'+k+'|'+i+'"';
 
-/* A calmer Home: one smaller notice at a time, the most timely first, with the rest stacked quietly beneath. */
+/* A calmer Home: the most timely notice first, the rest beside it on a shelf you can swipe along. */
 function limitAlso(){
-  const box=$('also'),secs=[...box.querySelectorAll(':scope>section')].filter(s=>!s.hidden),n=secs.length-1,all=box.classList.contains('all');
-  secs.forEach((s,i)=>{s.classList.toggle('extra',i>=1);s.classList.toggle('stack',i===0&&n>0&&!all)});
-  $('alsoMore').hidden=n<=0;$('alsoMore').textContent=box.classList.contains('all')?'Show less':n+NB+'more for later';
+  const box=$('also'),secs=[...box.querySelectorAll(':scope>section')].filter(s=>!s.hidden),n=secs.length;
+  if(box.classList.toggle('shelf',n>1)!==!!limitAlso.on){limitAlso.on=n>1;box.scrollLeft=0}
+  const dots=$('alsoDots');if(dots.children.length!==(n>1?n:0))dots.innerHTML=n>1?'<i></i>'.repeat(n):'';
+  if(n<2)secs.forEach(s=>s.firstElementChild&&s.firstElementChild.style.removeProperty('--d'));
+  shelfFx();
 }
-$('alsoMore').onclick=()=>{const box=$('also'),open=!box.classList.contains('all');box.classList.toggle('all');limitAlso();
-  if(open&&!RM.matches)box.querySelectorAll(':scope>section.extra:not([hidden])').forEach((s,i)=>{s.style.setProperty('--i',i);s.classList.remove('risein');void s.offsetWidth;s.classList.add('risein')})};
+/* where you are on the shelf: the card in front is full size, its neighbours a little further back, and the far
+   hills on Home pan a few pixels the same way, so it reads as one place rather than a list. */
+function shelfFx(){
+  shelfFx.raf=0;const box=$('also'),t=$('think');
+  if(!box.classList.contains('shelf')){if(t){t.style.removeProperty('--farx');t.style.removeProperty('--midx')}return}
+  const secs=[...box.querySelectorAll(':scope>section')].filter(s=>!s.hidden),bl=box.getBoundingClientRect().left+parseFloat(getComputedStyle(box).paddingLeft);
+  let on=0,best=1e9;
+  secs.forEach((s,i)=>{const r=s.getBoundingClientRect(),off=(r.left-bl)/Math.max(1,r.width);if(Math.abs(off)<best){best=Math.abs(off);on=i}
+    if(!RM.matches)s.firstElementChild.style.setProperty('--d',Math.min(1,Math.abs(off)).toFixed(3))});
+  [...$('alsoDots').children].forEach((d,i)=>d.classList.toggle('on',i===on));
+  if(t&&!RM.matches){const max=box.scrollWidth-box.clientWidth,k=max>0?Math.max(0,Math.min(1,box.scrollLeft/max)):0;t.style.setProperty('--farx',(-k*14).toFixed(1));t.style.setProperty('--midx',(-k*7).toFixed(1))}
+}
+$('also').addEventListener('scroll',()=>{if(!shelfFx.raf)shelfFx.raf=requestAnimationFrame(shelfFx)},{passive:true});
+new MutationObserver(()=>{clearTimeout(limitAlso.tm);limitAlso.tm=setTimeout(limitAlso,0)}).observe($('also'),{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
 
 /* ---------- planned catch-ups ---------- */
 /* First names, with a last initial when two friends share one: Sam L. and Sam M. */
@@ -4771,7 +4792,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='59';
+const APP_VERSION='60';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
