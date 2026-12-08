@@ -85,15 +85,23 @@ test.describe('Small touches on Home', () => {
     await expect(page.locator('#think .their')).toHaveCount(0);
   });
 
-  test('smaller notices show one at a time, with the rest stacked for later', async ({ page }) => {
+  test('smaller notices sit side by side on a shelf you can swipe along', async ({ page }) => {
     // Christmas and a missing birthday both want a spot in December.
     await seed(page, book(friends()));
     await open(page);
-    const shown = page.locator('#also > section:not([hidden])');
-    await expect.poll(async () => (await shown.evaluateAll(els => els.filter(e => e.offsetParent).length))).toBe(1);
-    await expect(page.locator('#alsoMore')).toHaveText(/more for later/);
-    await page.locator('#alsoMore').click();
-    await expect.poll(async () => (await shown.evaluateAll(els => els.filter(e => e.offsetParent).length))).toBeGreaterThan(1);
+    const also = page.locator('#also');
+    await expect(also).toHaveClass(/shelf/);
+    const n = await page.locator('#also > section:not([hidden])').count();
+    expect(n).toBeGreaterThan(1);
+    await expect(page.locator('#alsoDots i')).toHaveCount(n);
+    await expect(page.locator('#alsoDots i').first()).toHaveClass(/on/);
+    // the shelf scrolls sideways, the dots follow, and the far hills pan with it
+    await also.evaluate(el => el.scrollTo({ left: el.scrollWidth }));
+    await expect(page.locator('#alsoDots i').last()).toHaveClass(/on/);
+    // one notice left: no shelf, no dots
+    await page.evaluate(() => [...document.querySelectorAll('#also > section:not([hidden])')].slice(1).forEach(s => (s.hidden = true)));
+    await expect(also).not.toHaveClass(/shelf/);
+    await expect(page.locator('#alsoDots i')).toHaveCount(0);
   });
 });
 
