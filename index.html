@@ -122,6 +122,8 @@ main.wrap{position:relative}
 html.pg-on,html.pg-on body{overflow-x:clip}
 .pg-peek{position:absolute!important;margin:0!important;z-index:1}
 .pg-move{will-change:transform}
+/* the hills hold still while pages slide, so the moving page never has to be redrawn */
+html.pg-on .ridge *{animation-play-state:paused!important}
 /* a card that leaves folds away; a card that changes slides its new content in */
 .swap-out>*{animation:swapout .16s ease-in forwards}
 .swap-in>*{animation:pinr .34s var(--ease-out)}
@@ -1510,8 +1512,10 @@ const first=n=>(n||'').trim().split(/\s+/)[0];
 const lc1=s=>s?s.charAt(0).toLowerCase()+s.slice(1):s;
 const toIdea=s=>{const t=s.trim().replace(/^(?:(?:they|he|she)\s+)?(?:really\s+)?(?:wants?|would\s+(?:love|like)|is\s+keen|keen|hopes?|wanna|mentioned)\s+(?:to\s+)?/i,'');return t.charAt(0).toUpperCase()+t.slice(1)};
 const sent=s=>{s=s.trim();return /[.!?]$/.test(s)?s:s+'.'};
-const fmtDate=s=>parse(s).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});
-const fmtDay=d=>d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'}).replace(',','');
+// Dates are formatted often (the Timeline does it hundreds of times), so each format is built once and kept.
+function dfmt(d,o){const c=dfmt.c||(dfmt.c=new Map()),k=JSON.stringify(o);let f=c.get(k);if(!f){f=new Intl.DateTimeFormat('en-AU',o);c.set(k,f)}return f.format(d)}
+const fmtDate=s=>dfmt(parse(s),{day:'numeric',month:'short',year:'numeric'});
+const fmtDay=d=>dfmt(d,{weekday:'short',day:'numeric',month:'short'}).replace(',','');
 const inDays=n=>n===0?'today':n===1?'tomorrow':'in'+NB+n+NB+'days';
 
 function ago(d){
@@ -1624,7 +1628,9 @@ function show(v){
 }
 /* Swipe: the page follows your finger, and the next one slides in beside it. */
 const PG={busy:false};
-function prepView(v){if(v==='friends')renderFriends();else if(v==='timeline')renderTimelineView()}
+function prepView(v){if(v==='home')greetLine(v);else if(v==='friends')renderFriends();else if(v==='timeline')renderTimelineView()}
+// The Timeline arrives already sized and showing today, so nothing jumps once it lands.
+function prepTl(){sizeTl(true);const box=$('tlBox'),n=$('tlNow');if(box&&n)box.scrollTop+=n.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight/3}
 function pgSetup(target,dir){
   const cur=$(view),nb=$(target),main=cur.parentNode,cs=getComputedStyle(main);
   prepView(target);
@@ -1632,6 +1638,7 @@ function pgSetup(target,dir){
   document.documentElement.classList.add('pg-on');
   nb.hidden=false;nb.classList.add('pg-peek','pg-move');cur.classList.add('pg-move');
   nb.style.left=cs.paddingLeft;nb.style.right=cs.paddingRight;nb.style.top=(cur.offsetTop+scrollY)+'px';
+  if(target==='timeline')prepTl();
   pgDrag(0);
 }
 function pgDrag(dx){
@@ -1649,7 +1656,7 @@ function pgRelease(commit,fast){
     [cur,nb].forEach(el=>{if(!el)return;el.classList.remove('pg-peek','pg-move');el.style.transform=el.style.transition=el.style.left=el.style.right=el.style.top=''});
     document.documentElement.classList.remove('pg-on');
     PG.cur=PG.nb=null;PG.busy=false;
-    if(commit&&nb)showNow(target);else if(nb)nb.hidden=true;
+    if(commit&&nb)showNow(target,true);else if(nb)nb.hidden=true;
     const q=PG.queue;PG.queue=null;if(q&&q!==view)show(q);
   },fast?250:430);
 }
@@ -1679,11 +1686,13 @@ function pgRelease(commit,fast){
   };
   document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
 })();
-function showNow(v){
+// prepped: the page was just drawn for the slide, so it is not drawn again (that redraw was a visible hitch as it landed)
+function showNow(v,prepped){
+  prepped=prepped&&v!=='home';
   const was=view;view=v;$('home').hidden=v!=='home';$('friends').hidden=v!=='friends';$('timeline').hidden=v!=='timeline';
   document.querySelectorAll('.tab').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  render();window.scrollTo(0,0);requestAnimationFrame(scrollFx);
-  if(v==='timeline')requestAnimationFrame(()=>{sizeTl();tlScroll('tlNow');scrollFx()});
+  render(prepped);window.scrollTo(0,0);requestAnimationFrame(scrollFx);
+  if(v==='timeline')requestAnimationFrame(()=>{sizeTl();if(!prepped)tlScroll('tlNow');scrollFx()});
 }
 
 /* ---------- motion helpers ---------- */
@@ -2081,7 +2090,7 @@ function renderThink(){
   }
   if(busyOn()){sec.hidden=false;renderBusy(box);return}
   const x=focusNow();if(!x){sec.hidden=true;return}
-  sec.hidden=false;const {P,fo,f}=x,n=first(f.name),endDay=parse(P.end).toLocaleDateString('en-AU',P.unit==='month'?{day:'numeric',month:'long'}:{weekday:'long'});
+  sec.hidden=false;const {P,fo,f}=x,n=first(f.name),endDay=dfmt(parse(P.end),P.unit==='month'?{day:'numeric',month:'long'}:{weekday:'long'});
   const lbl=P.label+'’s catch-up'+(P.n>1?'s · '+Math.min(x.done.length+1,x.fo.picks.length)+' of '+x.fo.picks.length:'');
   if(fo.skip){
     box.classList.add('calm');
@@ -2925,18 +2934,18 @@ function tlHtml(fid){
   let h='',mon='',now=false,yr='';
   const marker=()=>'<li class="tlnow" id="'+nowId+'"><span>Today · '+esc(fmtDay(parse(T)))+'</span></li>';
   all.forEach(x=>{
-    if(!now&&x.fut){const tm=parse(T).toLocaleDateString('en-AU',{month:'long',year:'numeric'});if(tm!==mon){h+='<li class="tlm">'+esc(tm)+'</li>';mon=tm}h+=marker();now=true}
-    const m=parse(x.d).toLocaleDateString('en-AU',{month:'long',year:'numeric'});
+    if(!now&&x.fut){const tm=dfmt(parse(T),{month:'long',year:'numeric'});if(tm!==mon){h+='<li class="tlm">'+esc(tm)+'</li>';mon=tm}h+=marker();now=true}
+    const m=dfmt(parse(x.d),{month:'long',year:'numeric'});
     if(fid&&x.d.slice(0,4)!==yr){if(yr)h+='<li class="tly" aria-hidden="true"><svg viewBox="0 0 46 14"><path d="M0 14A10 10 0 0 1 20 14z" fill="#ff6a3d"/><path d="M12 14A10 10 0 0 1 32 14z" fill="#9fd3d1"/><circle cx="36" cy="5" r="3" fill="#ffc94a"/></svg>'+esc(x.d.slice(0,4))+'</li>';yr=x.d.slice(0,4)}
     if(m!==mon){h+='<li class="tlm">'+esc(m)+'</li>';mon=m}
     if(x.k==='chk'){
       const ids=[...new Set(x.items.flatMap(i=>i.ids))].filter(id=>!fid||id!==fid),theirs=x.items.filter(i=>i.k==='them').length;
       const t=fid?x.items.length+NB+'check-ins this week':x.items.length+NB+'check-ins';
       const s=fid?(theirs?theirs+' from them':'Week of '+fmtDay(parse(x.wk))):'With '+namesOf(ids);
-      h+='<li><button type="button" class="tle k-reach grp" data-tlg="'+esc(x.wk)+'"><span class="dot"></span><span class="tx"><b>'+esc(t)+' \u203a</b><span>'+esc(s)+'</span></span><time>'+esc(parse(x.d).toLocaleDateString('en-AU',{weekday:'short',day:'numeric'}))+'</time></button></li>';return;
+      h+='<li><button type="button" class="tle k-reach grp" data-tlg="'+esc(x.wk)+'"><span class="dot"></span><span class="tx"><b>'+esc(t)+' \u203a</b><span>'+esc(s)+'</span></span><time>'+esc(dfmt(parse(x.d),{weekday:'short',day:'numeric'}))+'</time></button></li>';return;
     }
     const i=reg.push(x)-1,[t,s]=tlText(x,fid);
-    h+='<li><button type="button" class="tle k-'+x.k+(x.fut?' fut':'')+'" data-tle="'+i+'"><span class="dot"></span><span class="tx"><b>'+esc(t)+'</b>'+(s?'<span>'+esc(s)+'</span>':'')+(x.photo?'<img class="tlph" src="'+esc(x.photo)+'" alt="" loading="lazy">':'')+'</span><time>'+esc(parse(x.d).toLocaleDateString('en-AU',{weekday:'short',day:'numeric'}))+'</time></button></li>';
+    h+='<li><button type="button" class="tle k-'+x.k+(x.fut?' fut':'')+'" data-tle="'+i+'"><span class="dot"></span><span class="tx"><b>'+esc(t)+'</b>'+(s?'<span>'+esc(s)+'</span>':'')+(x.photo?'<img class="tlph" src="'+esc(x.photo)+'" alt="" loading="lazy" decoding="async">':'')+'</span><time>'+esc(dfmt(parse(x.d),{weekday:'short',day:'numeric'}))+'</time></button></li>';
   });
   if(!now)h+=marker();
   return h;
@@ -2947,7 +2956,7 @@ function storyHead(f){
   const n=first(f.name),firstCatch=[...(f.history||[])].sort()[0];
   const bits=[];
   if(f.met)bits.push('You know each other from '+f.met.trim()+'.');
-  if(f.newSince)bits.push('You met in '+parse(f.newSince).toLocaleDateString('en-AU',{month:'long',year:'numeric'})+'.');
+  if(f.newSince)bits.push('You met in '+dfmt(parse(f.newSince),{month:'long',year:'numeric'})+'.');
   if(firstCatch)bits.push('Your first catch-up in Frend was on '+fmtDay(parse(firstCatch))+(firstCatch.slice(0,4)!==today().slice(0,4)?' '+firstCatch.slice(0,4):'')+'.');
   const ph=(S.events||[]).filter(e=>e.photo&&PH.has(e.photo)&&e.ids.includes(f.id)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
   if(!bits.length&&!ph.length){box.innerHTML='';box.hidden=true;return}
@@ -2959,7 +2968,7 @@ function tlRefresh(fid){if(fid){$('fTlList').innerHTML=tlHtml(fid)}else renderTi
 ['tlF','fTlF'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-tlf]');if(!b)return;const f=id==='fTlF';const ord=['all','together','checkins','notes'],dir=Math.sign(ord.indexOf(b.dataset.tlf)-ord.indexOf(TLF[f?'f':'g']));TLF[f?'f':'g']=b.dataset.tlf;tlRefresh(f?draft&&draft.id:null);pin($(f?'fTlList':'tlList'),dir);tlScroll(f?'fTlNow':'tlNow')}));
 ['tlList','fTlList'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-tlg]');if(!b)return;e.stopPropagation();const f=id==='fTlList';TLX.add((f?'f':'g')+b.dataset.tlg);const st=$('sheet').scrollTop,bt=$('tlBox').scrollTop;tlRefresh(f?draft&&draft.id:null);$('sheet').scrollTop=st;$('tlBox').scrollTop=bt},true));
 function tlScroll(id){requestAnimationFrame(()=>{const n=$(id);if(!n)return;const box=id==='tlNow'?$('tlBox'):null;if(box){box.scrollTop+=n.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight/3}else n.scrollIntoView({block:'center'})})}
-function sizeTl(){if(view!=='timeline')return;const box=$('tlBox'),top=box.getBoundingClientRect().top,nav=document.querySelector('.tabs').getBoundingClientRect().top;box.style.height=Math.max(260,Math.floor(nav-top-4))+'px'}
+function sizeTl(force){if(view!=='timeline'&&!force)return;const box=$('tlBox'),top=box.getBoundingClientRect().top,nav=document.querySelector('.tabs').getBoundingClientRect().top;box.style.height=Math.max(260,Math.floor(nav-top-4))+'px'}
 addEventListener('resize',sizeTl);
 function renderTimelineView(){$('tlList').innerHTML=tlHtml(null);$('tlF').hidden=!tlEntries(null).length}
 function refreshFriendTl(){if(!$('veil').hidden&&draft&&!$('fTime').hidden){$('fTlList').innerHTML=tlHtml(draft.id);storyHead(friendById(draft.id))}}
@@ -3475,13 +3484,15 @@ function renderFriends(){
     :'<li class="muted" style="padding:14px 2px">No circles yet. Start one for a group you would love to see more of.</li>';
 }
 
-function render(){
+function greetLine(v){const h=new Date().getHours(),eve=h>=20||h<5;$('greetSub').textContent=v==='home'?(eve?'A quiet moment to think of someone.':'Who\u2019s on your mind today?'):'All the good people in your life.'}
+function render(skipView){
   const now=new Date(),h=now.getHours();
   $('date').textContent=fmtDay(now);
   $('greet').textContent=h<12?'Good morning!':h<17?'Good afternoon!':'Good evening!';
   const eve=h>=20||h<5;document.documentElement.classList.toggle('evening',eve);
-  $('greetSub').textContent=view==='home'?(eve?'A quiet moment to think of someone.':'Who\u2019s on your mind today?'):'All the good people in your life.';
+  greetLine(view);
   if(view==='home'){setTimeout(limitAlso,0);applyMove();renderThink();renderTravel();renderMove();renderRegulars();if(regDirty){regDirty=false;persist()}renderCheckin();renderXmasCard();renderPlanCheck();renderSuggest();renderReflect();renderYearCard();renderOtd();renderGap();renderNtLost();renderAdapt();renderCloudConflict();renderBdays();renderBackupCard();$('sync').textContent=syncMsg}
+  else if(skipView)return;
   else if(view==='timeline'){renderTimelineView();sizeTl()}
   else renderFriends();
 }
@@ -3730,7 +3741,7 @@ function renderDraft(){
   const open=draft.ideas.map((x,i)=>({x,i})).filter(o=>!o.x.done),done=draft.ideas.map((x,i)=>({x,i})).filter(o=>o.x.done).slice(-5).reverse();
   $('ideaList').innerHTML=open.map(({x,i})=>'<li><span'+edAttr('ideas',i)+'>'+esc(x.text)+'</span><button type="button" class="btn sm" data-done="'+i+'">Did it</button>'+delBtn('ideas',i)+'</li>').join('');
   $('doneList').innerHTML=done.map(({x,i})=>'<li><span'+edAttr('ideas',i)+'>'+esc(x.text)+'<em>Done together, '+esc(fmtDate(x.done))+'</em></span>'+delBtn('ideas',i)+'</li>').join('');
-  $('dayList').innerHTML=draft.days.map((d,i)=>'<li><span'+edAttr('days',i)+'>'+esc(d.text)+'<em>'+esc(d.yearly?parse(d.date).toLocaleDateString('en-AU',{day:'numeric',month:'long'})+', every year':fmtDate(d.date))+'</em></span>'+delBtn('days',i)+'</li>').join('');
+  $('dayList').innerHTML=draft.days.map((d,i)=>'<li><span'+edAttr('days',i)+'>'+esc(d.text)+'<em>'+esc(d.yearly?dfmt(parse(d.date),{day:'numeric',month:'long'})+', every year':fmtDate(d.date))+'</em></span>'+delBtn('days',i)+'</li>').join('');
   $('thanksList').innerHTML=draft.thanks.map((t,i)=>'<li><span'+edAttr('thanks',i)+'>'+esc(t.text)+'</span>'+delBtn('thanks',i)+'</li>').join('');
   $('intChips').innerHTML=draft.interests.map((x,i)=>'<span class="ichip">'+esc(x)+'<button type="button" class="x" data-del="interests" data-i="'+i+'" aria-label="Remove '+esc(x)+'">\u00d7</button></span>').join('');
   $('intChips').hidden=!draft.interests.length;
@@ -3794,7 +3805,7 @@ function caughtDay(){const v=$('caughtDate').value;return v&&v<today()?v:today()
 function caughtForUi(){
   const d=caughtDay(),el=$('caughtFor');
   if(d===today()){el.hidden=true;return}
-  el.innerHTML='<span>Tap Caught up or Checked in to note it for <b>'+esc(parse(d).toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'}))+'</b>.</span><button type="button" class="btn sm quiet" id="caughtReset">Today instead</button>';
+  el.innerHTML='<span>Tap Caught up or Checked in to note it for <b>'+esc(dfmt(parse(d),{weekday:'long',day:'numeric',month:'long'}))+'</b>.</span><button type="button" class="btn sm quiet" id="caughtReset">Today instead</button>';
   el.hidden=false;
 }
 function caughtLog(kind){
@@ -4742,7 +4753,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='57';
+const APP_VERSION='58';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
