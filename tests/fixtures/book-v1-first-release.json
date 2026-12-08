@@ -1,0 +1,17 @@
+{
+  "_about": "Saved data in the shape the first release (commit 7ea2778, 3 Dec 2026) wrote: a rhythm in days instead of a tier, no interests, check-ins, plans, events or trips, and circles made automatically by how friends met, before they were split by town.",
+  "friends": [
+    {"id":"o-mia","name":"Mia Chen","notes":[{"id":"n1","text":"Starting a pottery course","date":"2026-11-28"}],"ideas":[{"id":"i1","text":"Dinner at the Thai place","done":null}],"days":[{"id":"d1","text":"Thesis hand-in","date":"2026-12-19","yearly":false}],"thanks":[{"id":"t1","text":"Always remembers my family","date":"2026-11-28"}],"history":["2026-10-02","2026-11-28"],"gift":"Good olive oil","met":"Uni","place":"","birthday":"12-24","rhythm":7,"last":"2026-11-28"},
+    {"id":"o-raj","name":"Raj Patel","notes":[],"ideas":[],"days":[],"thanks":[],"history":[],"gift":"","met":"Uni","place":"","birthday":"","rhythm":30,"last":null},
+    {"id":"o-lou","name":"Lou Brennan","notes":[],"ideas":[],"days":[],"thanks":[],"history":["2026-06-01"],"gift":"","met":"","place":"","birthday":"02-29","rhythm":0,"last":"2026-06-01"},
+    {"id":"o-kit","name":"Kit Moana","notes":[],"ideas":[],"days":[],"thanks":[],"history":[],"gift":"","met":"Church","place":"","birthday":"","rhythm":180,"last":null},
+    {"id":"o-ed","name":"Ed Fox","notes":[],"ideas":[],"days":[],"thanks":[],"history":[],"gift":"","met":"Church","place":"","birthday":"","rhythm":60,"last":null}
+  ],
+  "circles": [
+    {"id":"auto-met-uni","name":"Uni","auto":{"type":"met","key":"uni"},"members":[],"ideas":[{"id":"ci1","text":"Trivia night","done":null}],"last":"2026-11-01"},
+    {"id":"auto-met-church","name":"Church","auto":{"type":"met","key":"church"},"members":[],"ideas":[],"last":null},
+    {"id":"c-book","name":"Book club","members":["o-mia","o-lou"],"ideas":[],"last":null}
+  ],
+  "meta": {},
+  "updated": 1764720000000
+}
