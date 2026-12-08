@@ -207,9 +207,21 @@ section{margin-top:28px}
 .ridge .drift{animation:drift 24s ease-in-out infinite alternate}
 @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
 @keyframes drift{from{transform:translateX(-6px)}to{transform:translateX(10px)}}
+.ridge .leaf{transform-box:fill-box;animation:leaf 9s ease-in-out infinite}
+.ridge .fog{animation:drift 30s ease-in-out infinite alternate}
+.ridge .fall circle{animation:leaf 11s ease-in-out infinite}
+.ridge .fall circle:nth-child(2){animation-delay:-3s}.ridge .fall circle:nth-child(3){animation-delay:-6s}.ridge .fall circle:nth-child(4){animation-delay:-8s}
+@keyframes leaf{0%{transform:translate(0,0);opacity:0}10%{opacity:1}80%{opacity:1}100%{transform:translate(14px,34px);opacity:0}}
+/* evening: after 8 pm the page warms and dims a touch, and motion eases off */
+html.evening{--bg:light-dark(#f8f2ea,#131210);--card:light-dark(#f3ebe1,#1d1b18)}
+html.evening .think{filter:saturate(.92) brightness(.96)}
 .think .lbl{color:var(--sun);margin:0 0 4px}
 .think h3{font-size:clamp(40px,12vw,54px);margin-bottom:8px;letter-spacing:-.02em}
 .think .since{margin:0 0 12px;color:#bfd6d6}
+.their{display:flex;gap:7px;align-items:center;margin:-6px 0 12px;font-size:15px;font-weight:700}
+.their svg{width:16px;height:16px;flex:none}
+.think .their{color:var(--sun)}
+.ci .their{color:var(--soft)}
 .think .spark{margin:0 0 18px;padding:12px 16px;background:rgba(255,255,255,.12);border-radius:18px;max-width:30em}
 .think .btn{border-color:rgba(243,239,233,.5);background:transparent;color:#f3efe9}
 .think .btn.pri{background:var(--coral);color:var(--on-coral);border-color:var(--coral)}
@@ -217,6 +229,13 @@ section{margin-top:28px}
 .think .row.fill .btn{font-size:16px;padding-inline:12px}
 .think .row.sec{margin-top:6px;gap:0;justify-content:space-between;flex-wrap:nowrap}
 .row{display:flex;flex-wrap:wrap;gap:8px}
+.phslot{display:flex;align-items:center;gap:12px}
+.phadd{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:2px dashed var(--line);border-radius:18px;font-weight:800;color:var(--soft);cursor:pointer}
+.phadd svg{width:20px;height:20px}
+.phprev{position:relative;width:96px;height:96px;border-radius:18px;overflow:hidden;flex:none;background:var(--card)}
+.phprev img{width:100%;height:100%;object-fit:cover;display:block}
+.phprev .x{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(12,20,22,.6);color:#fff;font-size:18px;line-height:1}
+.tle .tlph{display:block;width:100%;max-width:220px;aspect-ratio:4/3;object-fit:cover;border-radius:14px;margin-top:8px}
 .empty{padding:14px 0 6px}
 .empty h3{font-size:34px;margin-bottom:8px}
 .empty p{color:#bfd6d6;max-width:26em}
@@ -692,6 +711,8 @@ button.ytag{border:0;color:inherit;font:inherit;font-weight:700;font-size:15px;c
 .saved.fade{animation:savedfade 2.2s ease forwards}
 @keyframes savedfade{0%{opacity:0}15%{opacity:1}70%{opacity:1}100%{opacity:0}}
 .also:not(.all)>section.extra{display:none}
+.also>section.stack>div{box-shadow:0 7px 0 -3px var(--bg),0 8px 0 -3px color-mix(in srgb,var(--line) 90%,transparent),0 15px 0 -7px var(--bg),0 16px 0 -7px color-mix(in srgb,var(--line) 70%,transparent)}
+.also>section.stack+#alsoMore,.also>section.stack~#alsoMore{margin-top:14px}
 #alsoMore{margin-top:8px}
 .tlf{margin:0 0 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .tlf::-webkit-scrollbar{display:none}
@@ -1002,6 +1023,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     <div class="f" id="lTimeBox" hidden><span>Time <em class="muted" style="font-style:normal;font-weight:600">(optional)</em></span><input type="time" id="lTime" class="in-t" style="width:auto;min-width:150px" aria-label="Time"></div>
     <div class="f" id="lWhatBox"><span id="lWhatLbl">What did you do? <em class="muted" style="font-style:normal;font-weight:600">(optional)</em></span><input id="lWhat" class="in-t" maxlength="120" aria-label="What you did">
       <div id="lWhatIdeas" class="chips" style="margin:8px 0 0"></div><small id="lWhatHint">It shows on your timeline.</small></div>
+    <div class="f" id="lPhotoBox" hidden><span>A photo to remember it by <em class="muted" style="font-style:normal;font-weight:600">(optional)</em></span><div class="phslot" id="lPhotoSlot"></div></div>
     <label class="check" id="lCalBox" hidden><input type="checkbox" id="lCal" checked> Add to my calendar, with a reminder</label>
     <div id="lNew">
     <div class="f" style="margin:4px 0 6px"><span>Anything new? <em class="muted" style="font-style:normal;font-weight:600">(optional)</em></span></div>
@@ -1047,6 +1069,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     <label class="f" id="eTextBox"><span id="eTextLbl">What</span><input id="eText" class="in-t" maxlength="200"></label>
     <label class="f" id="eDateBox"><span>Date</span><input type="date" id="eDate" class="in-t"></label>
     <label class="check" id="eYearlyBox" hidden><input type="checkbox" id="eYearly"> Every year</label>
+    <div class="f" id="ePhotoBox" hidden><span>Photo</span><div class="phslot" id="ePhotoSlot"></div></div>
     <div class="foot"><button type="button" class="btn quiet danger icon" id="eDel" aria-label="Remove" title="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M18 7l-1 13H7L6 7M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="row" style="margin-inline-start:auto"><button type="button" class="btn" data-close="eveil">Cancel</button><button type="button" class="btn pri" id="eSave">Save</button></div></div>
   </div>
 </div>
@@ -1408,7 +1431,10 @@ function ridgeScene(d){
   d=d||new Date();const h=d.getHours()+d.getMinutes()/60,mo=d.getMonth(),ds=ymd(d);
   const night=h<5.5||h>=19.5,phase=night?'night':h<7.5?'dawn':h<16.5?'day':'eve';
   const seed=[...ds].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
-  return {phase,night,t:night?0:(h-5.5)/14,xmas:mo===11,storm:!night&&(mo===11||mo<2)&&h>=13&&h<19&&seed%3===0};
+  // seasons follow the hemisphere you live in; Frend assumes the south until it knows your home
+  const hg=(S.meta.travel||{}).homeGeo||gOf((S.meta.travel||{}).home||''),south=!hg||hg.lat<0,sm=south?mo:(mo+6)%12;
+  const season=sm===10&&south&&(!hg||hg.cc==='AU')?'jacaranda':sm===8?'wattle':sm===9?'blossom':sm>=2&&sm<=4?'autumn':sm>=5&&sm<=7?'winter':'summer';
+  return {phase,night,season,seed,evening:h>=20||h<5,t:night?0:(h-5.5)/14,xmas:mo===11,storm:!night&&(mo===11||mo<2)&&h>=13&&h<19&&seed%3===0};
 }
 function ridge(d){
   const sc=ridgeScene(d),{phase,night,t}=sc,f=n=>Math.round(n*10)/10;
@@ -1417,13 +1443,14 @@ function ridge(d){
   const sy=f(hzx+5-36*Math.sin(Math.PI*t));
   const glow={dawn:['#ffb38a',.6,70],day:['#ffe7a3',.2,46],eve:['#ff9a5c',.55,70],night:['#f3efe9',.14,34]}[phase];
   let g='<defs><radialGradient id="rgGlow"><stop offset="0" stop-color="'+glow[0]+'" stop-opacity="'+glow[1]+'"/><stop offset="1" stop-color="'+glow[0]+'" stop-opacity="0"/></radialGradient>'+
-    (night?'<mask id="rgMoon"><circle cx="300" cy="40" r="10" fill="#fff"/><circle cx="305" cy="36" r="9" fill="#000"/></mask>':'')+'</defs><g class="far">';
+    '<filter id="rgFog" x="-10%" y="-100%" width="120%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>'+(night?'<mask id="rgMoon"><circle cx="300" cy="40" r="10" fill="#fff"/><circle cx="305" cy="36" r="9" fill="#000"/></mask>':'')+'</defs><g class="far">';
   if(night)g+=RG_STARS.map(([x,y],i)=>'<circle class="tw" style="animation-delay:'+(i*.7%3.5).toFixed(1)+'s" cx="'+x+'" cy="'+y+'" r="'+(i%3?1.2:1.7)+'" fill="#f3efe9"/>').join('');
   g+=night?'<circle class="glow" cx="300" cy="40" r="34" fill="url(#rgGlow)"/><g class="moon"><circle cx="300" cy="40" r="10" fill="#f3efe9" mask="url(#rgMoon)"/></g>'
     :'<circle class="glow" cx="'+f(sx)+'" cy="'+sy+'" r="'+glow[2]+'" fill="url(#rgGlow)"/><circle class="sun" cx="'+f(sx)+'" cy="'+sy+'" r="13" fill="'+(phase==='eve'?'#ffb547':'#ffc94a')+'"'+(sc.storm?' opacity=".8"':'')+'/>';
   const dim=night,storm=sc.storm?'<g class="drift"><path d="M138 60l-4 9M150 60l-4 9M162 60l-4 9M174 60l-4 9" stroke="#b9c8cb" stroke-width="1.7" stroke-linecap="round" opacity=".75"/><g fill="#8fa3a8"><circle cx="140" cy="48" r="11"/><circle cx="157" cy="40" r="15"/><circle cx="176" cy="47" r="11"/><rect x="129" y="48" width="58" height="12" rx="6"/></g><path d="M146 36a15 15 0 0 1 24-4" fill="none" stroke="#c4d2d5" stroke-width="2" stroke-linecap="round" opacity=".8"/></g>':'';
   g+='<path d="M0 100C50 52 120 40 190 66s150-8 210-24v58z" fill="'+(dim?'#11535b':'#155e66')+'"/>'+storm+'</g>'+
     '<path d="M195.74 100A62 62 0 0 1 304.26 100z" fill="'+(dim?'#e85d35':'#ff6a3d')+'"/><path d="M265.74 100A62 62 0 0 1 374.26 100z" fill="'+(dim?'#8cc3c1':'#9fd3d1')+'"/><path d="M265.74 100A62 62 0 0 1 285 78.82 62 62 0 0 1 304.26 100z" fill="'+(dim?'#eab53f':'#ffc94a')+'"/>';
+  g+=seasonArt(sc,sc.seed);
   if(sc.xmas){
     const q=(a,b,c,u)=>[(1-u)*(1-u)*a[0]+2*(1-u)*u*b[0]+u*u*c[0],(1-u)*(1-u)*a[1]+2*(1-u)*u*b[1]+u*u*c[1]];
     const A=[-4,30],B=[100,50],C=[200,34],D=[300,18],E=[404,32];let i=0,b='';
@@ -1431,6 +1458,20 @@ function ridge(d){
     g+='<g class="lights mid"><path d="M-4 30Q100 50 200 34T404 32" fill="none" stroke="#f3efe9" stroke-opacity=".35" stroke-width="1"/>'+b+'</g>';
   }
   return '<div class="sky sky-'+phase+(sc.storm?' sky-storm':'')+'" aria-hidden="true"></div><svg class="ridge" viewBox="0 0 400 100" aria-hidden="true">'+g+'</svg>';
+}
+/* The seasons on the hills: jacarandas in November, wattle in September, blossom in October, falling leaves
+   in autumn and a low fog in winter. Small, drawn fresh, and still with Reduce Motion. */
+function seasonArt(sc,seed){
+  const f=n=>Math.round(n*10)/10;let x=seed||1;const r=()=>{x=(x*1103515245+12345)>>>0;return (x>>>8)/16777216};
+  const dots=(cx,cy,rad,n,cols,size)=>{let o='';for(let i=0;i<n;i++){const a=r()*Math.PI*2,d=Math.sqrt(r())*rad;o+='<circle cx="'+f(cx+Math.cos(a)*d)+'" cy="'+f(cy+Math.sin(a)*d*.62)+'" r="'+f(size*(.7+r()*.6))+'" fill="'+cols[i%cols.length]+'"/>'}return o};
+  // a little tree standing on the far hill: trunk, two branches, then a canopy of blossom
+  const tree=(tx,ty,k,cols)=>'<path d="M'+tx+' '+(ty+1)+'V'+f(ty-12*k)+'M'+tx+' '+f(ty-6*k)+'l-'+f(6*k)+'-'+f(6*k)+'M'+tx+' '+f(ty-8*k)+'l'+f(7*k)+'-'+f(5*k)+'" stroke="#062226" stroke-width="'+f(2.4*k)+'" stroke-linecap="round" fill="none"/>'+dots(tx,ty-13*k,12*k,Math.round(34*k),cols,2.2*k);
+  const op=sc.night?' opacity=".55"':'';
+  const P={jacaranda:['#9b7fd6','#b49ae6','#8a6cc9'],wattle:['#ffd23f','#f6c21c','#ffe27a'],blossom:['#ffd1dc','#ffb8c9','#fff0f3']}[sc.season];
+  if(P)return '<g class="season far"'+op+'>'+tree(80,57,1.15,P)+tree(126,54,.75,P)+(sc.season==='jacaranda'?'<g class="fall">'+dots(92,64,10,4,['#b49ae6'],1.3)+'</g>':'')+'</g>';
+  if(sc.season==='autumn'){let o='';for(let i=0;i<7;i++){const lx=f(30+r()*330),ly=f(10+r()*40);o+='<ellipse class="leaf" style="animation-delay:'+(i*1.3).toFixed(1)+'s" cx="'+lx+'" cy="'+ly+'" rx="3.4" ry="1.8" fill="'+['#e08a3c','#c8642a','#e9b14a'][i%3]+'" transform="rotate('+Math.round(r()*90)+' '+lx+' '+ly+')"/>'}return '<g class="season"'+op+'>'+o+'</g>'}
+  if(sc.season==='winter'&&sc.phase!=='eve'){const k=sc.phase==='dawn'?1:.55;return '<g class="season far" filter="url(#rgFog)"><rect class="fog" x="-30" y="56" width="460" height="16" rx="8" fill="#f3efe9" opacity="'+f(.3*k)+'"/><rect class="fog" style="animation-delay:-9s" x="-50" y="70" width="480" height="12" rx="6" fill="#f3efe9" opacity="'+f(.24*k)+'"/></g>'}
+  return '';
 }
 function refreshRidges(){document.querySelectorAll('.think').forEach(b=>{const r=b.querySelector(':scope>.ridge'),k=b.querySelector(':scope>.sky');if(!r)return;const t=document.createElement('div');t.innerHTML=ridge();if(k)k.remove();r.replaceWith(...t.childNodes)})}
 setInterval(refreshRidges,10*60*1000);
@@ -2027,7 +2068,7 @@ function renderThink(){
   const tip=pl?'Planned for '+planWhen(pl)+(pl.what?': '+pl.what:'')+'. Looking forward to it.':pv?(pv.phase==='here'?'You\u2019re nearby right now. A lovely chance to catch up in person.':pv.phase==='active'?'You\u2019re nearby'+(pv.end>today()?' until '+fd(pv.end):' today')+'. A lovely chance to catch up in person.':'Your trip is '+(pv.start===pv.end?'on '+fd(pv.start):fd(pv.start)+' to '+fd(pv.end))+'. A lovely chance to catch up in person.')
     :ai.away?['A video call or a long phone chat counts as time together.','Find a time for a proper call before '+endDay+'. Even twenty minutes counts.','A long call, or a slow back-and-forth of voice messages, is time together too.'][tv%3]
     :['Make time before '+endDay+'. A coffee, a walk or a meal is plenty.','Anything works before '+endDay+': a coffee, a walk or a meal at one of your places.','Keep it simple. An hour together before '+endDay+' is plenty.'][tv%3];
-  box.innerHTML=ridge()+'<p class="k lbl">'+esc(lbl)+'</p><h3'+(f.name.length>15?' class="long"':'')+'><button type="button" class="hname" data-act="open" data-id="'+esc(f.id)+'" aria-label="'+esc(f.name)+', open notes">'+esc(f.name)+'<svg class="nchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3><p class="since">'+esc(since)+'</p><p class="ftip">'+esc(tip)+'</p>'+briefFor(f)+
+  box.innerHTML=ridge()+'<p class="k lbl">'+esc(lbl)+'</p><h3'+(f.name.length>15?' class="long"':'')+'><button type="button" class="hname" data-act="open" data-id="'+esc(f.id)+'" aria-label="'+esc(f.name)+', open notes">'+esc(f.name)+'<svg class="nchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3><p class="since">'+esc(since)+'</p>'+theirTimeHtml(f)+'<p class="ftip">'+esc(tip)+'</p>'+briefFor(f)+
     (x.pend.length>1?'<p class="alsowk">Also this week: '+x.pend.slice(1).map(id=>'<button type="button" data-act="fswap" data-id="'+esc(id)+'">'+esc(first(friendById(id).name))+'</button>').join(' and ')+'</p>':'')+
     '<div class="row fill"><button class="btn pri" data-act="caught" data-id="'+esc(f.id)+'">Caught up</button></div><div class="row fill" style="margin-top:8px">'+(pl?'<button class="btn" data-act="planOpen" data-pid="'+esc(pl.id)+'">See plan</button>':'<button class="btn" data-act="plan" data-id="'+esc(f.id)+'">Plan it</button>')+'<button class="btn" data-act="ideas" data-id="'+esc(f.id)+'">Catch-up ideas</button></div>'+
     '<div class="ctools">'+(fo.order.length>1?'<button type="button" class="icb" data-act="fnext" aria-label="Someone else" title="Someone else"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'')+'<button type="button" class="icb" data-act="fskip" aria-label="Not this '+P.unit+'" title="Not this '+P.unit+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
@@ -2715,10 +2756,10 @@ function inlineEdit(span,o){
 }
 const edAttr=(k,i)=>' class="ed" role="button" tabindex="0" data-ed="'+k+'|'+i+'"';
 
-/* A calmer Home: at most two smaller notices at once, the most timely first. */
+/* A calmer Home: one smaller notice at a time, the most timely first, with the rest stacked quietly beneath. */
 function limitAlso(){
-  const box=$('also'),secs=[...box.querySelectorAll(':scope>section')].filter(s=>!s.hidden),n=secs.length-2;
-  secs.forEach((s,i)=>s.classList.toggle('extra',i>=2));
+  const box=$('also'),secs=[...box.querySelectorAll(':scope>section')].filter(s=>!s.hidden),n=secs.length-1,all=box.classList.contains('all');
+  secs.forEach((s,i)=>{s.classList.toggle('extra',i>=1);s.classList.toggle('stack',i===0&&n>0&&!all)});
   $('alsoMore').hidden=n<=0;$('alsoMore').textContent=box.classList.contains('all')?'Show less':n+NB+'more for later';
 }
 $('alsoMore').onclick=()=>{const box=$('also'),open=!box.classList.contains('all');box.classList.toggle('all');limitAlso();
@@ -2788,7 +2829,7 @@ function renderPlanCheck(){
 const TLREG={g:[],f:[]};
 function tlEntries(fid){
   const out=[],inv=ids=>!fid||ids.includes(fid),cov=new Set(),T=today(),lo=addDays(T,-365),hi=addDays(T,365);
-  for(const e of S.events||[]){if(!inv(e.ids)||!e.ids.some(id=>friendById(id)))continue;e.ids.forEach(id=>{cov.add(e.type+'|'+e.date+'|'+id);if(e.what)cov.add('w|'+e.date+'|'+id+'|'+e.what.trim().toLowerCase())});out.push({d:e.date,k:e.type,ids:e.ids,what:e.what,src:{t:'ev',id:e.id}})}
+  for(const e of S.events||[]){if(!inv(e.ids)||!e.ids.some(id=>friendById(id)))continue;e.ids.forEach(id=>{cov.add(e.type+'|'+e.date+'|'+id);if(e.what)cov.add('w|'+e.date+'|'+id+'|'+e.what.trim().toLowerCase())});out.push({d:e.date,k:e.type,ids:e.ids,what:e.what,photo:e.photo&&PH.get(e.photo)||'',src:{t:'ev',id:e.id}})}
   for(const c of S.circles)for(const [d,s] of Object.entries(c.sessions||{})){const th=(s.there||[]).filter(id=>friendById(id));if(s.skipped||!th.length||!inv(th))continue;th.forEach(id=>cov.add('catch|'+d+'|'+id));const ev=out.find(o=>o.k==='catch'&&o.d===d&&th.every(id=>o.ids.includes(id)));if(ev){ev.k='regular';ev.circle=c.name;continue}out.push({d,k:'regular',ids:th,circle:c.name,what:s.what||'',src:{t:'ses',cid:c.id,d}})}
   const syn={};
   for(const f of S.friends){
@@ -2862,7 +2903,7 @@ function tlHtml(fid){
       h+='<li><button type="button" class="tle k-reach grp" data-tlg="'+esc(x.wk)+'"><span class="dot"></span><span class="tx"><b>'+esc(t)+' \u203a</b><span>'+esc(s)+'</span></span><time>'+esc(parse(x.d).toLocaleDateString('en-AU',{weekday:'short',day:'numeric'}))+'</time></button></li>';return;
     }
     const i=reg.push(x)-1,[t,s]=tlText(x,fid);
-    h+='<li><button type="button" class="tle k-'+x.k+(x.fut?' fut':'')+'" data-tle="'+i+'"><span class="dot"></span><span class="tx"><b>'+esc(t)+'</b>'+(s?'<span>'+esc(s)+'</span>':'')+'</span><time>'+esc(parse(x.d).toLocaleDateString('en-AU',{weekday:'short',day:'numeric'}))+'</time></button></li>';
+    h+='<li><button type="button" class="tle k-'+x.k+(x.fut?' fut':'')+'" data-tle="'+i+'"><span class="dot"></span><span class="tx"><b>'+esc(t)+'</b>'+(s?'<span>'+esc(s)+'</span>':'')+(x.photo?'<img class="tlph" src="'+esc(x.photo)+'" alt="" loading="lazy">':'')+'</span><time>'+esc(parse(x.d).toLocaleDateString('en-AU',{weekday:'short',day:'numeric'}))+'</time></button></li>';
   });
   if(!now)h+=marker();
   return h;
@@ -2908,6 +2949,8 @@ function openEntry(x){
   let d=x.d;if(s.t==='day'){const f=friendById(s.fid),it=f&&f.days.find(i=>i.id===s.id);if(it){d=it.date;$('eYearly').checked=!!it.yearly}}
   $('eDate').value=d||'';$('eDate').max=s.t==='day'?'':today();$('eDate').disabled=s.t==='ses';$('eDateBox').hidden=s.t==='idea'&&!d;
   $('eYearlyBox').hidden=s.t!=='day';
+  const ev0=s.t==='ev'&&S.events.find(e=>e.id===s.id);ectx.photo=ev0&&ev0.photo?PH.get(ev0.photo)||'':'';
+  const ePh=()=>{$('ePhotoBox').hidden=!(ev0&&ev0.type==='catch')||!window.indexedDB;phSlot('ePhotoSlot',ectx&&ectx.photo,d=>{if(ectx){ectx.photo=d;ePh()}})};ePh();
   $('eDel').setAttribute('aria-label',s.t==='ses'?'It didn’t happen':'Remove');
   renderEWho();openVeil('eveil');
 }
@@ -2924,7 +2967,7 @@ $('eSave').onclick=()=>{
   if(d&&s.t!=='day'&&d>today()){toast('Pick a date up to today.');return}
   if(c.pool&&!c.ids.length){toast('Pick who was there.');return}
   if(!$('eTextBox').hidden&&!txt&&!['ev','leg','ses'].includes(s.t)){$('eText').focus();toast('Add a few words first.');return}
-  if(s.t==='ev'){const ev=S.events.find(e=>e.id===s.id);if(!ev)return;ev.ids.forEach(id=>unlog(ev.type,friendById(id),ev.date,{ev:ev.id}));ev.ids=c.ids.slice();ev.date=d;if(ev.type==='catch')ev.what=txt;ev.ids.forEach(id=>relog(ev.type,friendById(id),d))}
+  if(s.t==='ev'){const ev=S.events.find(e=>e.id===s.id);if(!ev)return;ev.ids.forEach(id=>unlog(ev.type,friendById(id),ev.date,{ev:ev.id}));ev.ids=c.ids.slice();ev.date=d;if(ev.type==='catch'){ev.what=txt;const had=ev.photo&&PH.get(ev.photo)||'';if(c.photo!==had){if(c.photo){ev.photo='p'+uid();phPut(ev.photo,c.photo)}else delete ev.photo}}ev.ids.forEach(id=>relog(ev.type,friendById(id),d))}
   else if(s.t==='leg'){unlog(s.type,friendById(s.fid),s.date,{});S.events.push({id:uid(),type:s.type,ids:c.ids.slice(),date:d,what:s.type==='catch'?txt:''});c.ids.forEach(id=>relog(s.type,friendById(id),d))}
   else if(s.t==='ses'){const cc=S.circles.find(z=>z.id===s.cid),se=cc&&cc.sessions[s.d];if(!se)return;(se.there||[]).filter(id=>!c.ids.includes(id)).forEach(id=>unlog('catch',friendById(id),s.d,{ses:s.cid+'|'+s.d}));se.there=c.ids.slice();se.missed=membersOf(cc).filter(id=>!se.there.includes(id));se.what=txt;se.there.forEach(id=>relog('catch',friendById(id),s.d))}
   else{const f=friendById(s.fid);if(!f)return;const arr=f[ITEMARR[s.t]]||[],it=arr.find(i=>i.id===s.id);if(!it)return;it.text=txt;if(s.t==='idea'){if(d)it.done=d}else it.date=d;if(s.t==='day')it.yearly=$('eYearly').checked}
@@ -3007,7 +3050,7 @@ function renderCheckin(){
   const c=contactOf(f),since=c?'Last in touch '+ago(c)+'.':'No check-ins noted yet.';
   const sp=sparkFor(f);currentSpark={id:f.id,...sp};
   const {list}=ciList();
-  box.innerHTML='<p class="k lbl">Today’s check-in'+(tgt>1?'s · '+Math.min(doneIds.length+1,tgt)+' of '+tgt:'')+(toughOn(f)?' · go gently':f.met?' · '+esc(f.met):'')+'</p><h3'+(f.name.length>15?' class="long"':'')+'><button type="button" class="hname" data-act="open" data-id="'+esc(f.id)+'" aria-label="'+esc(f.name)+', open notes">'+esc(f.name)+'<svg class="nchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3><p class="since">'+esc(since)+'</p><p class="spark">'+esc(sp.text)+'</p>'+
+  box.innerHTML='<p class="k lbl">Today’s check-in'+(tgt>1?'s · '+Math.min(doneIds.length+1,tgt)+' of '+tgt:'')+(toughOn(f)?' · go gently':f.met?' · '+esc(f.met):'')+'</p><h3'+(f.name.length>15?' class="long"':'')+'><button type="button" class="hname" data-act="open" data-id="'+esc(f.id)+'" aria-label="'+esc(f.name)+', open notes">'+esc(f.name)+'<svg class="nchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3><p class="since">'+esc(since)+'</p>'+theirTimeHtml(f)+'<p class="spark">'+esc(sp.text)+'</p>'+
     '<div class="row fill"><button class="btn pri" data-act="say" data-id="'+esc(f.id)+'">Message</button><button class="btn" data-act="reached" data-id="'+esc(f.id)+'">Checked in</button></div>'+
     '<div class="ctools">'+(list.length>1?'<button type="button" class="icb" data-act="next" aria-label="Someone else" title="Someone else"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'')+'<button type="button" class="icb" data-act="snooze" aria-label="Not today" title="Not today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
 }
@@ -3058,6 +3101,25 @@ function emblem(f){
   const svg='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="'+sx+'" cy="'+sy+'" r="'+sr+'" fill="'+sun+'"/>'+(front?hill(bx,br,cb)+hill(ax,ar,ca):hill(ax,ar,ca)+hill(bx,br,cb))+third+'</svg>';
   const out={bg,svg};EMC.set(key,out);return out;
 }
+/* Their time, their sky: for a friend who lives a few hours away, the time where they are and a tiny sun or moon. */
+const myTz=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return ''}};
+function theirTime(f,now){
+  if(!f||!f.place)return null;const g=gOf(f.place),tz=(g&&g.tz)||(f.geo&&f.geo.tz);if(!tz||tz===myTz())return null;
+  try{
+    now=now||new Date();const mins=z=>{const p={};new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit',hourCycle:'h23',day:'2-digit'}).formatToParts(now).forEach(x=>p[x.type]=x.value);return {m:Number(p.hour)*60+Number(p.minute),d:Number(p.day)}};
+    const a=mins(tz),b=mins(myTz()||undefined);let diff=a.m-b.m;if(a.d!==b.d)diff+=(a.d===b.d+1||a.d===1&&b.d>27)?1440:-1440;
+    if(Math.abs(diff)<120)return null;
+    const h=Math.floor(a.m/60),t=new Intl.DateTimeFormat('en-AU',{timeZone:tz,hour:'numeric',minute:'2-digit',hour12:true}).format(now).replace(/\s/g,NB).toLowerCase();
+    const n=first(f.name),where=(g&&g.label)||f.place.trim();
+    const mood=h<6?n+' is probably asleep':h<9?n+'\u2019s day is just starting':h<12?'morning for '+n:h<14?'around lunchtime for '+n:h<17?'afternoon for '+n:h<21?'evening for '+n:'getting late for '+n;
+    return {t,h,where,mood,night:h<6||h>=19};
+  }catch(e){return null}
+}
+function theirTimeHtml(f){
+  const x=theirTime(f);if(!x)return '';
+  const ic=x.night?'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.2a6 6 0 1 0 3.3 9.6A5 5 0 0 1 10.5 2.2z" fill="currentColor"/></svg>':'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.4" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+  return '<p class="their">'+ic+'<span>'+esc(x.t+' in '+x.where+', '+x.mood+'.')+'</span></p>';
+}
 function avatar(f){const e=emblem(f);return '<span class="av em" style="background:'+e.bg+'">'+e.svg+'</span>'}
 
 /* ---------- travel ---------- */
@@ -3081,16 +3143,16 @@ async function geocodeAll(){
   if(inClaude||geoBusy||!navigator.onLine)return;geoBusy=true;let changed=false;
   try{
     const home=(S.meta.travel||{}).home||'';
-    const names=[(S.meta.travel||{}).homeGeo?'':home,...S.friends.filter(f=>!f.geo).map(f=>f.place),...S.trips.filter(t=>!t.geo).map(t=>t.place)].map(s=>(s||'').trim()).filter(Boolean);
+    const names=[(S.meta.travel||{}).homeGeo?'':home,...S.friends.filter(f=>!f.geo||!f.geo.tz).map(f=>f.place),...S.trips.filter(t=>!t.geo).map(t=>t.place)].map(s=>(s||'').trim()).filter(Boolean);
     const seen=new Set();
     for(const n of names){
-      const k=gkey(n),c0=geo()[k];if(seen.has(k)||(c0&&(c0.none||'admin' in c0)))continue;seen.add(k);
+      const k=gkey(n),c0=geo()[k];if(seen.has(k)||(c0&&(c0.none||'tz' in c0)))continue;seen.add(k);
       try{
         const res=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&format=json&name='+encodeURIComponent(n));
         const j=await res.json();const list=(j&&j.results)||[];
         const homeCc=(gOf(home)||{}).cc||'AU';
         const pick=list.find(x=>x.country_code===homeCc)||list[0];
-        geo()[k]=pick?{lat:pick.latitude,lon:pick.longitude,cc:pick.country_code,admin:pick.admin1||'',country:pick.country||'',label:pick.name}:{none:1};changed=true;
+        geo()[k]=pick?{lat:pick.latitude,lon:pick.longitude,cc:pick.country_code,admin:pick.admin1||'',country:pick.country||'',label:pick.name,tz:pick.timezone||''}:{none:1};changed=true;
       }catch(e){}
     }
   }finally{geoBusy=false}
@@ -3266,7 +3328,7 @@ async function ppSearch(id){
       const rs=((j&&j.results)||[]).filter(x=>!x.feature_code||/^PPL/.test(x.feature_code));
       rs.sort((a,b)=>(b.country_code===cc)-(a.country_code===cc));
       for(const x of rs){
-        const g={lat:x.latitude,lon:x.longitude,cc:x.country_code,admin:x.admin1||'',country:x.country||'',label:x.name};
+        const g={lat:x.latitude,lon:x.longitude,cc:x.country_code,admin:x.admin1||'',country:x.country||'',label:x.name,tz:x.timezone||''};
         if(!opts.some(o=>gkey(o.name)===gkey(x.name)&&distKm(o.geo,g)<15))opts.push({name:x.name,geo:g});
       }
     }catch(e){note='Could not look up places just now. You can choose one you have used before.'}
@@ -3352,7 +3414,8 @@ function render(){
   const now=new Date(),h=now.getHours();
   $('date').textContent=fmtDay(now);
   $('greet').textContent=h<12?'Good morning!':h<17?'Good afternoon!':'Good evening!';
-  $('greetSub').textContent=view==='home'?'Who\u2019s on your mind today?':'All the good people in your life.';
+  const eve=h>=20||h<5;document.documentElement.classList.toggle('evening',eve);
+  $('greetSub').textContent=view==='home'?(eve?'A quiet moment to think of someone.':'Who\u2019s on your mind today?'):'All the good people in your life.';
   if(view==='home'){setTimeout(limitAlso,0);applyMove();renderThink();renderTravel();renderMove();renderRegulars();if(regDirty){regDirty=false;persist()}renderCheckin();renderXmasCard();renderPlanCheck();renderSuggest();renderReflect();renderYearCard();renderGap();renderNtLost();renderAdapt();renderCloudConflict();renderBdays();renderBackupCard();$('sync').textContent=syncMsg}
   else if(view==='timeline'){renderTimelineView();sizeTl()}
   else renderFriends();
@@ -4348,7 +4411,7 @@ function renderLog(){
   const c=logCtx,pl=c.type==='plan';
   $('lTitle').textContent=pl?(c.edit?'Your plan':'Plan a catch-up'):c.type==='catch'?'Log a catch-up':c.type==='them'?'They reached out':'Log a check-in';
   $('lType').hidden=pl;$('lNew').hidden=pl;$('lTimeBox').hidden=!pl;$('lCalBox').hidden=!pl||!canSave();$('lDel').hidden=!(pl&&c.edit);
-  $('lWhatBox').hidden=!(pl||c.type==='catch');$('lWhatLbl').innerHTML=(pl?'What\u2019s the plan?':'What did you do?')+' <em class="muted" style="font-style:normal;font-weight:600">(optional)</em>';$('lWhat').placeholder=pl?'Coffee, a walk, dinner\u2026':'Coffee at the markets';$('lWhatHint').textContent=pl?'':'It shows on your timeline.';$('lWhatHint').hidden=!!pl;
+  $('lWhatBox').hidden=!(pl||c.type==='catch');$('lPhotoBox').hidden=c.type!=='catch'||!window.indexedDB;phSlot('lPhotoSlot',c.photo,d=>{c.photo=d;renderLog()});$('lWhatLbl').innerHTML=(pl?'What\u2019s the plan?':'What did you do?')+' <em class="muted" style="font-style:normal;font-weight:600">(optional)</em>';$('lWhat').placeholder=pl?'Coffee, a walk, dinner\u2026':'Coffee at the markets';$('lWhatHint').textContent=pl?'':'It shows on your timeline.';$('lWhatHint').hidden=!!pl;
   renderWhatIdeas();
   $('lDate').min=pl?today():'';$('lDate').max=pl?'':today();
   $('lType').innerHTML=[['catch','Catch-up'],['reach','Check-in'],['them','They reached out']].map(([k,l])=>'<button type="button" data-ltype="'+k+'" aria-pressed="'+(c.type===k)+'">'+l+'</button>').join('');
@@ -4405,7 +4468,8 @@ $('lSave').onclick=()=>{
     else if(it.kind==='tough')f.tough={since:today(),until:addDays(today(),28),note:it.text};
   }
   const what=c.type==='catch'?$('lWhat').value.trim():'';
-  S.events.push({id:uid(),type:c.type,ids:c.ids.slice(),date:c.date,what});if(S.events.length>1500)S.events=S.events.slice(-1500);
+  const ev={id:uid(),type:c.type,ids:c.ids.slice(),date:c.date,what};if(c.type==='catch'&&c.photo){ev.photo='p'+uid();phPut(ev.photo,c.photo)}
+  S.events.push(ev);if(S.events.length>1500)S.events=S.events.slice(-1500);
   if(what)c.ids.forEach(id=>{const f=friendById(id);const i=f&&f.ideas.find(x=>!x.done&&x.text.trim().toLowerCase()===what.toLowerCase());if(i)i.done=c.date});
   if(c.planId)S.plans=S.plans.filter(x=>x.id!==c.planId);
   if(c.reg&&c.type==='catch'){const [,occ]=c.reg.split('|');if(c.date===occ)regRecord(c.reg,c.ids)}
@@ -4457,15 +4521,43 @@ $('icsBtn').onclick=async()=>{
   try{await saveFile('Frend dates.ics',data,'text/calendar');toast('Open the file to add these dates to your calendar.')}catch(e){toast('The calendar file was not saved.')}
 };
 
+/* ---------- photos ----------
+   One small photo per catch-up, if you like. Photos are shrunk to about 60 KB, kept on this phone (not in the
+   main book, which has to stay small) and go with your backups, newest first while there is room. */
+const PH=new Map();
+function phDb(){return new Promise((res,rej)=>{try{const q=indexedDB.open('frend-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}})}
+async function phLoad(){
+  try{const db=await phDb();await new Promise(r=>{const c=db.transaction('p','readonly').objectStore('p').openCursor();c.onsuccess=()=>{const k=c.result;if(k){PH.set(String(k.key),k.value);k.continue()}else r()};c.onerror=()=>r()});db.close()}catch(e){}
+  // tidy away photos nothing points to any more
+  const used=new Set((S.events||[]).map(e=>e.photo).filter(Boolean));[...PH.keys()].forEach(k=>{if(!used.has(k))phPut(k,null)});
+}
+async function phPut(id,data){
+  if(data)PH.set(id,data);else PH.delete(id);
+  try{const db=await phDb(),tx=db.transaction('p','readwrite'),st=tx.objectStore('p');if(data)st.put(data,id);else st.delete(id);tx.oncomplete=()=>db.close()}catch(e){}
+}
+function phShrink(file){
+  return new Promise((res,rej)=>{const u=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{try{const k=Math.min(1,720/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72))}catch(e){rej(e)}};
+    img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('image'))};img.src=u});
+}
+function phSlot(id,data,set){
+  const box=$(id);
+  if(data){box.innerHTML='<span class="phprev"><img src="'+esc(data)+'" alt="Your photo"><button type="button" class="x" aria-label="Remove photo">\u00d7</button></span>';box.querySelector('.x').onclick=e=>{e.preventDefault();set('')};return}
+  box.innerHTML='<label class="phadd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 6l1.5-2.5h4L15.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Add a photo<input type="file" accept="image/*" hidden></label>';
+  box.querySelector('input').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{set(await phShrink(f))}catch(err){toast('That photo couldn\u2019t be opened.')}};
+}
+function phFor(budget){const o={};let n=0;(S.events||[]).filter(e=>e.photo&&PH.has(e.photo)).sort((a,b)=>b.date.localeCompare(a.date)).forEach(e=>{const d=PH.get(e.photo);if(n+d.length<=budget){o[e.photo]=d;n+=d.length}});return o}
+function phRestore(o){if(!o||typeof o!=='object')return;Object.entries(o).forEach(([k,v])=>{if(/^p[a-z0-9]+$/.test(k)&&typeof v==='string'&&v.startsWith('data:image/'))phPut(k,v)})}
+
 /* ---------- your data ---------- */
-const backup=()=>JSON.stringify({app:'frend',version:1,exported:new Date().toISOString(),data:S});
+const backup=pb=>{const o={app:'frend',version:1,exported:new Date().toISOString(),data:S};if(pb){const ph=phFor(pb);if(Object.keys(ph).length)o.photos=ph}return JSON.stringify(o)};
 function openData(){
   const n=S.friends.length,c=S.circles.length;
   $('dWhere').textContent=(n?n+NB+(n===1?'friend':'friends')+(c?' and '+c+NB+(c===1?'circle':'circles'):''):'Nothing saved yet')+'. '+(ref?'Saved to your Claude account.':'Saved on this device.');
   $('bkSave').hidden=!canSave();$('rsText').value='';rsArm=false;$('rsBtn').textContent='Restore';rsReady();clM='';clArm=null;clUi();
   openVeil('dveil');
 }
-$('bkSave').onclick=async()=>{try{await saveFile('Frend backup '+today()+'.json',backup(),'application/json');S.meta.lastBackup=today();persist();renderBackupCard();toast('Backup saved.')}catch(e){toast('The backup was not saved.')}};
+$('bkSave').onclick=async()=>{try{await saveFile('Frend backup '+today()+'.json',backup(2e7),'application/json');S.meta.lastBackup=today();persist();renderBackupCard();toast('Backup saved.')}catch(e){toast('The backup was not saved.')}};
 $('bkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(backup());S.meta.lastBackup=today();persist();toast('Backup copied. Paste it into Restore in the other Frend.')}catch(e){$('rsText').value=backup();$('rsText').select();toast('Copy the text in the box below.')}};
 $('rsFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;$('rsText').value=await f.text();e.target.value='';rsReady();toast('Backup loaded. Tap Restore.')});
 function rsReady(){$('rsBtn').disabled=!$('rsText').value.trim()}
@@ -4516,17 +4608,17 @@ function renderCloudConflict(){
 async function cloudUseNewer(){
   const cfg=cloudCfg();if(!cfg)return;
   try{const j=await cloudPost('/backup/get',{k:cfg.k});const o=JSON.parse(await cloudOpen(cfg,j.data)),d=o&&o.data?o.data:o;
-    const before=snapS();restoreInto(d);Object.assign(cfg,{at:j.at||Date.now(),conflict:0,sig:''});cloudSet(cfg);persist();render();toastUndo('Using the newer backup.',before)}
+    const before=snapS();restoreInto(d);phRestore(o&&o.photos);Object.assign(cfg,{at:j.at||Date.now(),conflict:0,sig:''});cloudSet(cfg);persist();render();toastUndo('Using the newer backup.',before)}
   catch(e){toast('Couldn’t open the newer backup. Check your connection.')}
 }
 
 async function cloudBackup(force,overwrite){
   const cfg=cloudCfg();if(!cfg||!NUDGE_URL||cloudBusy)return false;
   if(cfg.conflict&&!overwrite)return false;
-  const raw=JSON.stringify(S),sig=hash(raw)+':'+raw.length;
+  const raw=JSON.stringify(S),sig=hash(raw)+':'+raw.length+':'+PH.size;
   if(!force&&(cfg.sig===sig||cfg.at&&Date.now()-cfg.at<6*36e5))return true;
   cloudBusy=true;
-  try{const blob=await cloudSeal(cfg,backup());const j=await cloudPost('/backup/put',{k:cfg.k,data:blob,dev:devId,base:cfg.at||0,force:!!overwrite});Object.assign(cfg,{sig,at:j.at||Date.now(),err:'',conflict:0});cloudSet(cfg);return true}
+  try{const blob=await cloudSeal(cfg,backup(2.4e6));const j=await cloudPost('/backup/put',{k:cfg.k,data:blob,dev:devId,base:cfg.at||0,force:!!overwrite});Object.assign(cfg,{sig,at:j.at||Date.now(),err:'',conflict:0});cloudSet(cfg);return true}
   catch(e){if(e.status===409){cfg.conflict=e.at||Date.now();cfg.err=''}else cfg.err=e.status===403?'full':'offline';cloudSet(cfg);if(e.status===409&&!SIM)render();return false}
   finally{cloudBusy=false;if(!$('dveil').hidden)clUi()}
 }
@@ -4551,7 +4643,7 @@ $('clNow').onclick=async()=>{$('clNow').textContent='Saving…';const ok=await c
 $('clOff').onclick=async()=>{const cfg=cloudCfg();if(!cfg)return;cloudSet(null);try{await cloudPost('/backup/del',{k:cfg.k})}catch(e){}clUi();toast('Automatic backup is off, and the saved copy was deleted.')};
 $('clGo').onclick=async()=>{
   const name=$('clName').value.trim(),pass=$('clPass').value;
-  if(clArm){restoreInto(clArm.d);persist();cloudSet(clArm.cfg);$('clPass').value='';clMode('');closeVeil('dveil');render();toast('Welcome back. Restored '+S.friends.length+NB+(S.friends.length===1?'friend':'friends')+'.');return}
+  if(clArm){restoreInto(clArm.d);phRestore(clArm.ph);persist();cloudSet(clArm.cfg);$('clPass').value='';clMode('');closeVeil('dveil');render();toast('Welcome back. Restored '+S.friends.length+NB+(S.friends.length===1?'friend':'friends')+'.');return}
   if(!name){$('clName').focus();toast('Add your name or email, so your backup can be found again.');return}
   if(pass.length<8){$('clPass').focus();toast('Use a passphrase of at least 8 characters.');return}
   if(clM==='setup'&&pass!==$('clPass2').value){$('clPass2').focus();toast('The two passphrases don’t match.');return}
@@ -4560,9 +4652,9 @@ $('clGo').onclick=async()=>{
     const cfg=await cloudDerive(name,pass);
     if(clM==='restore'){
       let j;try{j=await cloudPost('/backup/get',{k:cfg.k})}catch(e){toast(e.status===404?'No backup found for that name and passphrase. Check both and try again.':'Couldn’t reach the backup server. Check your connection.');return}
-      let d;try{const o=JSON.parse(await cloudOpen(cfg,j.data));d=o&&o.data?o.data:o}catch(e){toast('That backup couldn’t be opened. Check your passphrase.');return}
+      let d;try{const o=JSON.parse(await cloudOpen(cfg,j.data));d=o&&o.data?o.data:o;j.ph=o&&o.photos}catch(e){toast('That backup couldn’t be opened. Check your passphrase.');return}
       if(!d||!Array.isArray(d.friends)){toast('That backup couldn’t be opened.');return}
-      clArm={d,cfg:Object.assign(cfg,{at:j.at||Date.now()}),at:j.at,n:d.friends.length};clUi();return;
+      clArm={d,ph:j.ph,cfg:Object.assign(cfg,{at:j.at||Date.now()}),at:j.at,n:d.friends.length};clUi();return;
     }
     cloudSet(cfg);$('clPass').value='';$('clPass2').value='';clMode('');
     const ok=await cloudBackup(true);toast(ok?'Automatic backup is on. Keep your passphrase somewhere safe.':'Turned on, but the first copy didn’t go through. Frend will try again.');
@@ -4574,14 +4666,14 @@ $('rsBtn').onclick=()=>{
   const d=o&&o.data?o.data:o;
   if(!d||!Array.isArray(d.friends)){toast('That does not look like a Frend backup.');return}
   if(S.friends.length&&!rsArm){rsArm=true;$('rsBtn').textContent='Tap again to replace';return}
-  restoreInto(d);persist();if(ref)flush();closeVeil('dveil');render();toast('Restored '+S.friends.length+NB+(S.friends.length===1?'friend':'friends')+'.');
+  restoreInto(d);phRestore(o&&o.photos);persist();if(ref)flush();closeVeil('dveil');render();toast('Restored '+S.friends.length+NB+(S.friends.length===1?'friend':'friends')+'.');
 };
 
 syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='55';
+const APP_VERSION='56';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
@@ -4599,6 +4691,7 @@ if(!inClaude){
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
   geocodeAll();checkHere();checkUpdate();
+  if(window.indexedDB)phLoad().then(()=>{if(PH.size){if(view==='timeline')renderTimelineView();refreshFriendTl()}});
   if(lockCfg()&&!inClaude)lockShow();
   const iOSDev=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   let safOk=false;try{safOk=!!localStorage.getItem('frend-safari-ok')}catch(e){}
