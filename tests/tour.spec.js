@@ -2,6 +2,14 @@ const { test, expect, seed, book, saved, open, toast, fakeBackupServer } = requi
 
 const tourOf = page => page.getByRole('dialog', { name: 'Welcome to Frend' });
 const setupOf = page => page.getByRole('dialog', { name: 'Set up Frend' });
+const coachOf = page => page.getByRole('dialog', { name: 'A quick look around' });
+
+/** Skip the look around that comes before setup. */
+async function skipCoach(page) {
+  await expect(coachOf(page)).toBeVisible();
+  await coachOf(page).getByRole('button', { name: 'Skip' }).click();
+  await expect(coachOf(page)).toBeHidden();
+}
 
 /** Add two friends through Jump start, typing names. */
 async function jumpStart(page) {
@@ -26,10 +34,7 @@ test.describe('Welcome tour', () => {
     const headings = [
       'Be the friend you want to be.',
       'Different friends, different rhythms.',
-      'Check-ins and catch-ups.',
-      'Seen someone? Tap +.',
       'The little things, remembered.',
-      'Everything in its place.',
       'Prompts, not pressure.',
       'Who matters to you?',
     ];
@@ -44,12 +49,11 @@ test.describe('Welcome tour', () => {
     await expect(tour.getByRole('button', { name: 'Back to my people' })).toBeHidden();
   });
 
-  test('the easily mixed up parts are explained', async ({ page }) => {
+  test('the why stays short and plain', async ({ page }) => {
     await page.goto('index.html');
     const text = await tourOf(page).locator('#introPages').innerText();
-    expect(text).toContain('A check-in is a quick hello');
-    expect(text).toContain('A catch-up is real time together');
     expect(text).toMatch(/Choose how close each friend is and Frend sets a gentle pace/);
+    expect(text).toContain('Then Frend shows you around.');
     expect(text).not.toMatch(/—/);
   });
 
@@ -71,6 +75,7 @@ test.describe('First setup', () => {
     await tourOf(page).getByRole('button', { name: 'Skip' }).click();
     await tourOf(page).getByRole('button', { name: 'Jump start' }).click();
     await jumpStart(page);
+    await skipCoach(page);
 
     const setup = setupOf(page);
     await expect(setup).toBeVisible();
@@ -115,6 +120,7 @@ test.describe('First setup', () => {
     await tourOf(page).getByRole('button', { name: 'Add one friend' }).click();
     await page.locator('#fName').fill('Priya Shah');
     await page.locator('#fSubmit').click();
+    await skipCoach(page);
 
     const setup = setupOf(page);
     await expect(setup).toBeVisible();
@@ -128,6 +134,7 @@ test.describe('First setup', () => {
     await expect(toast(page)).toContainText('Tom added.');
     await page.waitForTimeout(800);
     await expect(setup).toBeHidden();
+    await expect(coachOf(page)).toBeHidden();
   });
 
   test('people who already use Frend never get it on their own', async ({ page }) => {
@@ -140,9 +147,10 @@ test.describe('First setup', () => {
     await expect(toast(page)).toContainText('Tom added.');
     await page.waitForTimeout(800);
     await expect(setupOf(page)).toBeHidden();
+    await expect(coachOf(page)).toBeHidden();
   });
 
-  test('the tour from Why Frend ends with a way back and a setup check', async ({ page }) => {
+  test('the tour from Why Frend offers a setup check', async ({ page }) => {
     await seed(page, book([{ id: 'a', name: 'Priya Shah', tier: 'close' }]));
     await open(page);
     await page.locator('.gear[data-act="settings"]').click();
@@ -160,5 +168,55 @@ test.describe('First setup', () => {
     await expect(setup.locator('#suBkForm')).toBeVisible();
     await setup.getByRole('button', { name: 'Not now' }).click();
     await expect(setup).toBeHidden();
+  });
+
+  test('Show me around from Why Frend walks the real Home, then returns', async ({ page }) => {
+    await seed(page, book([
+      { id: 'a', name: 'Priya Shah', tier: 'inner' },
+      { id: 'b', name: 'Tom Nguyen', tier: 'close' },
+      { id: 'c', name: 'Mia Lee', tier: 'good' },
+    ]));
+    await open(page);
+    await page.locator('.gear[data-act="settings"]').click();
+    await page.locator('button.item[data-act="about"]').click();
+    await page.locator('#aveil').getByRole('button', { name: 'Take the tour' }).click();
+    const tour = tourOf(page);
+    await tour.getByRole('button', { name: 'Skip' }).click();
+    await tour.getByRole('button', { name: 'Show me around' }).click();
+    await expect(tour).toBeHidden();
+
+    const coach = coachOf(page);
+    await expect(coach).toBeVisible();
+    const seen = [];
+    for (let i = 0; i < 8; i++) {
+      seen.push(await coach.locator('#coK').innerText());
+      // The spotlight sits over the real element on screen.
+      const hole = await page.locator('#coHole').boundingBox();
+      expect(hole.width).toBeGreaterThan(20);
+      if ((await coach.locator('#coNext').innerText()) === 'Done') break;
+      await coach.locator('#coNext').click();
+    }
+    expect(seen).toEqual(expect.arrayContaining(['The + button', 'Friends', 'Timeline', 'Settings']));
+    expect(seen.some(k => /check-in|catch-up/.test(k))).toBe(true);
+    await expect(coach.locator('#coN')).toHaveText(`${seen.length} of ${seen.length}`);
+    await coach.locator('#coNext').click();
+    await expect(coach).toBeHidden();
+    await expect(setupOf(page)).toBeHidden();
+    await page.locator('#addBtn').click();
+    await expect(page.locator('#qveil')).toBeVisible();
+  });
+
+  test('after the first friends, the look around comes before setup', async ({ page }) => {
+    await page.goto('index.html');
+    await tourOf(page).getByRole('button', { name: 'Skip' }).click();
+    await tourOf(page).getByRole('button', { name: 'Jump start' }).click();
+    await jumpStart(page);
+    const coach = coachOf(page);
+    await expect(coach).toBeVisible();
+    await expect(setupOf(page)).toBeHidden();
+    while ((await coach.locator('#coNext').innerText()) === 'Next' && await coach.locator('#coSkip').isVisible()) await coach.locator('#coNext').click();
+    await coach.locator('#coNext').click();
+    await expect(coach).toBeHidden();
+    await expect(setupOf(page)).toBeVisible();
   });
 });
