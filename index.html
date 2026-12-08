@@ -145,6 +145,15 @@ section{margin-top:28px}
 .sec-h h2{font-size:26px}
 .think{background:var(--sea);color:#f3efe9;border-radius:30px;padding:22px 20px 70px;position:relative;overflow:hidden;isolation:isolate}
 .think .ridge{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:auto;z-index:-1}
+.think .ridge{overflow:visible}
+.think .sky{position:absolute;inset:0;z-index:-2;pointer-events:none;transition:opacity .6s}
+.sky-night{background:linear-gradient(#082f35,rgba(8,47,53,0) 75%)}
+.sky-storm{background:linear-gradient(rgba(6,30,34,.35),rgba(6,30,34,0) 70%)}
+.think:has(.lights){padding-bottom:78px}
+.ridge .tw{animation:twinkle 3.5s ease-in-out infinite}
+.ridge .drift{animation:drift 24s ease-in-out infinite alternate}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes drift{from{transform:translateX(-6px)}to{transform:translateX(10px)}}
 .think .lbl{color:var(--sun);margin:0 0 4px}
 .think h3{font-size:clamp(40px,12vw,54px);margin-bottom:8px}
 .think .since{margin:0 0 12px;color:#bfd6d6}
@@ -1278,7 +1287,43 @@ const REFLECT=[
 ];
 const AVC=['#ffc94a','#ffb199','#9fd3d1','#e8d5b5','#c9b8e8','#b8dba2'];
 const LS='tend-book-v1';
-const RIDGE='<svg class="ridge" viewBox="0 0 400 100" aria-hidden="true"><path d="M0 100C50 52 120 40 190 66s150-8 210-24v58z" fill="#155e66"/><path d="M195.74 100A62 62 0 0 1 304.26 100z" fill="#ff6a3d"/><path d="M265.74 100A62 62 0 0 1 374.26 100z" fill="#9fd3d1"/><path d="M265.74 100A62 62 0 0 1 285 78.82 62 62 0 0 1 304.26 100z" fill="#ffc94a"/><circle cx="285" cy="50" r="13" fill="#ffc94a"/></svg>';
+/* ---------- the hills on Home live through the day ----------
+   The sun crosses the sky from dawn to dusk, a moon and stars come out at night, fairy lights hang
+   there through December, and a summer afternoon sometimes brings a storm cloud. Drawn fresh each time. */
+const RG_HZ=[69.5,73.8,68.8,68.8,72.9,69.3,64.8,59.5,53.4,47.5,42];
+const RG_STARS=[[34,30],[78,44],[128,28],[176,40],[232,30],[340,30],[378,48],[106,56]];
+const RG_BULBS=['#ff6a3d','#ffc94a','#9fd3d1','#f3efe9','#b8dba2'];
+function ridgeScene(d){
+  d=d||new Date();const h=d.getHours()+d.getMinutes()/60,mo=d.getMonth(),ds=ymd(d);
+  const night=h<5.5||h>=19.5,phase=night?'night':h<7.5?'dawn':h<16.5?'day':'eve';
+  const seed=[...ds].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+  return {phase,night,t:night?0:(h-5.5)/14,xmas:mo===11,storm:!night&&(mo===11||mo<2)&&h>=13&&h<19&&seed%3===0};
+}
+function ridge(d){
+  const sc=ridgeScene(d),{phase,night,t}=sc,f=n=>Math.round(n*10)/10;
+  // the sun rises from behind the far hill on the left and sets behind it on the right
+  const sx=210+150*t,hz=RG_HZ[Math.min(9,Math.floor((sx-200)/20))],hz2=RG_HZ[Math.min(9,Math.floor((sx-200)/20)+1)]||hz,hzx=hz+(hz2-hz)*(((sx-200)%20)/20);
+  const sy=f(hzx+5-36*Math.sin(Math.PI*t));
+  const glow={dawn:['#ffb38a',.6,70],day:['#ffe7a3',.2,46],eve:['#ff9a5c',.55,70],night:['#f3efe9',.14,34]}[phase];
+  let g='<defs><radialGradient id="rgGlow"><stop offset="0" stop-color="'+glow[0]+'" stop-opacity="'+glow[1]+'"/><stop offset="1" stop-color="'+glow[0]+'" stop-opacity="0"/></radialGradient>'+
+    (night?'<mask id="rgMoon"><circle cx="300" cy="40" r="10" fill="#fff"/><circle cx="305" cy="36" r="9" fill="#000"/></mask>':'')+'</defs>';
+  if(night)g+=RG_STARS.map(([x,y],i)=>'<circle class="tw" style="animation-delay:'+(i*.7%3.5).toFixed(1)+'s" cx="'+x+'" cy="'+y+'" r="'+(i%3?1.2:1.7)+'" fill="#f3efe9"/>').join('');
+  g+=night?'<circle cx="300" cy="40" r="34" fill="url(#rgGlow)"/><circle cx="300" cy="40" r="10" fill="#f3efe9" mask="url(#rgMoon)"/>'
+    :'<circle cx="'+f(sx)+'" cy="'+sy+'" r="'+glow[2]+'" fill="url(#rgGlow)"/><circle cx="'+f(sx)+'" cy="'+sy+'" r="13" fill="'+(phase==='eve'?'#ffb547':'#ffc94a')+'"'+(sc.storm?' opacity=".8"':'')+'/>';
+  const dim=night,storm=sc.storm?'<g class="drift"><path d="M138 60l-4 9M150 60l-4 9M162 60l-4 9M174 60l-4 9" stroke="#b9c8cb" stroke-width="1.7" stroke-linecap="round" opacity=".75"/><g fill="#8fa3a8"><circle cx="140" cy="48" r="11"/><circle cx="157" cy="40" r="15"/><circle cx="176" cy="47" r="11"/><rect x="129" y="48" width="58" height="12" rx="6"/></g><path d="M146 36a15 15 0 0 1 24-4" fill="none" stroke="#c4d2d5" stroke-width="2" stroke-linecap="round" opacity=".8"/></g>':'';
+  g+='<path d="M0 100C50 52 120 40 190 66s150-8 210-24v58z" fill="'+(dim?'#11535b':'#155e66')+'"/>'+storm+
+    '<path d="M195.74 100A62 62 0 0 1 304.26 100z" fill="'+(dim?'#e85d35':'#ff6a3d')+'"/><path d="M265.74 100A62 62 0 0 1 374.26 100z" fill="'+(dim?'#8cc3c1':'#9fd3d1')+'"/><path d="M265.74 100A62 62 0 0 1 285 78.82 62 62 0 0 1 304.26 100z" fill="'+(dim?'#eab53f':'#ffc94a')+'"/>';
+  if(sc.xmas){
+    const q=(a,b,c,u)=>[(1-u)*(1-u)*a[0]+2*(1-u)*u*b[0]+u*u*c[0],(1-u)*(1-u)*a[1]+2*(1-u)*u*b[1]+u*u*c[1]];
+    const A=[-4,30],B=[100,50],C=[200,34],D=[300,18],E=[404,32];let i=0,b='';
+    for(const [p0,p1,p2] of [[A,B,C],[C,D,E]])for(const u of [.12,.32,.52,.72,.92]){const [x,y]=q(p0,p1,p2,u);b+='<circle class="tw" style="animation-delay:'+(i*.45%2.7).toFixed(2)+'s" cx="'+f(x)+'" cy="'+f(y+3)+'" r="2.6" fill="'+RG_BULBS[i++%RG_BULBS.length]+'"/>'}
+    g+='<g class="lights"><path d="M-4 30Q100 50 200 34T404 32" fill="none" stroke="#f3efe9" stroke-opacity=".35" stroke-width="1"/>'+b+'</g>';
+  }
+  return '<div class="sky sky-'+phase+(sc.storm?' sky-storm':'')+'" aria-hidden="true"></div><svg class="ridge" viewBox="0 0 400 100" aria-hidden="true">'+g+'</svg>';
+}
+function refreshRidges(){document.querySelectorAll('.think').forEach(b=>{const r=b.querySelector(':scope>.ridge'),k=b.querySelector(':scope>.sky');if(!r)return;const t=document.createElement('div');t.innerHTML=ridge();if(k)k.remove();r.replaceWith(...t.childNodes)})}
+setInterval(refreshRidges,10*60*1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshRidges()});
 
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1734,7 +1779,7 @@ function renderThink(){
   box.classList.remove('calm');
   if(!S.friends.length){
     sec.hidden=false;
-    box.innerHTML=RIDGE+'<div class="empty"><p class="k lbl">Welcome to Frend</p><h3>Who matters to you?</h3><p>Add the people you’d like to stay close to. A jump start takes a couple of minutes, and the details grow over time.</p><div class="row"><button class="btn pri" data-act="jump">Jump start</button><button class="btn" data-act="add">Add one friend</button></div></div>';return;
+    box.innerHTML=ridge()+'<div class="empty"><p class="k lbl">Welcome to Frend</p><h3>Who matters to you?</h3><p>Add the people you’d like to stay close to. A jump start takes a couple of minutes, and the details grow over time.</p><div class="row"><button class="btn pri" data-act="jump">Jump start</button><button class="btn" data-act="add">Add one friend</button></div></div>';return;
   }
   if(busyOn()){sec.hidden=false;renderBusy(box);return}
   const x=focusNow();if(!x){sec.hidden=true;return}
@@ -1742,11 +1787,11 @@ function renderThink(){
   const lbl=P.label+'’s catch-up'+(P.n>1?'s · '+Math.min(x.done.length+1,x.fo.picks.length)+' of '+x.fo.picks.length:'');
   if(fo.skip){
     box.classList.add('calm');
-    box.innerHTML=RIDGE+'<p class="k lbl">'+esc(P.label+'’s catch-up')+'</p><h3 style="font-size:34px">No catch-up planned</h3><p class="since">That’s fine. Quieter weeks matter too.</p><div class="row"><button class="btn pri" data-act="fpick">Pick someone</button><button class="btn" data-act="busyOpen">Busy patch?</button></div>';return;
+    box.innerHTML=ridge()+'<p class="k lbl">'+esc(P.label+'’s catch-up')+'</p><h3 style="font-size:34px">No catch-up planned</h3><p class="since">That’s fine. Quieter weeks matter too.</p><div class="row"><button class="btn pri" data-act="fpick">Pick someone</button><button class="btn" data-act="busyOpen">Busy patch?</button></div>';return;
   }
   if(!x.pend.length){
     box.classList.add('calm');
-    box.innerHTML=RIDGE+'<p class="k lbl">'+esc(P.label+'’s catch-up'+(P.n>1?'s':''))+'</p><h3 style="font-size:34px">You caught up with '+esc(namesOf(x.done))+'</h3><p class="since">Lovely. Time together is what turns friends into close friends.</p><button class="btn" data-act="open" data-id="'+esc(f.id)+'">Notes</button>';return;
+    box.innerHTML=ridge()+'<p class="k lbl">'+esc(P.label+'’s catch-up'+(P.n>1?'s':''))+'</p><h3 style="font-size:34px">You caught up with '+esc(namesOf(x.done))+'</h3><p class="since">Lovely. Time together is what turns friends into close friends.</p><button class="btn" data-act="open" data-id="'+esc(f.id)+'">Notes</button>';return;
   }
   if(!SIM&&shownMark('foShown',f.id,P.start))persist();
   const ai=awayInfo(f);
@@ -1756,7 +1801,7 @@ function renderThink(){
   const tip=pl?'Planned for '+planWhen(pl)+(pl.what?': '+pl.what:'')+'. Looking forward to it.':pv?(pv.phase==='here'?'You\u2019re in '+pv.place+' right now. Perfect timing to catch up in person.':pv.phase==='active'?'You\u2019re in '+pv.place+(pv.end>today()?' until '+fd(pv.end):' today')+'. Perfect timing to catch up in person.':'You\u2019ll be in '+pv.place+(pv.start===pv.end?' on '+fd(pv.start):' from '+fd(pv.start)+' to '+fd(pv.end))+'. Perfect timing to catch up in person.')
     :ai.away?n+' lives in '+(f.place||'another city').trim()+', so a video call is a great way to catch up.'
     :'Make time before '+endDay+'. A coffee, a walk or a meal is plenty.';
-  box.innerHTML=RIDGE+'<p class="k lbl">'+esc(lbl)+'</p><h3'+(f.name.length>15?' class="long"':'')+'><button type="button" class="hname" data-act="open" data-id="'+esc(f.id)+'" aria-label="'+esc(f.name)+', open notes">'+esc(f.name)+'<svg class="nchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3><p class="since">'+esc(since)+'</p><p class="ftip">'+esc(tip)+'</p>'+briefFor(f)+
+  box.innerHTML=ridge()+'<p class="k lbl">'+esc(lbl)+'</p><h3'+(f.name.length>15?' class="long"':'')+'><button type="button" class="hname" data-act="open" data-id="'+esc(f.id)+'" aria-label="'+esc(f.name)+', open notes">'+esc(f.name)+'<svg class="nchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3><p class="since">'+esc(since)+'</p><p class="ftip">'+esc(tip)+'</p>'+briefFor(f)+
     (x.pend.length>1?'<p class="alsowk">Also this week: '+x.pend.slice(1).map(id=>'<button type="button" data-act="fswap" data-id="'+esc(id)+'">'+esc(first(friendById(id).name))+'</button>').join(' and ')+'</p>':'')+
     '<div class="row fill"><button class="btn pri" data-act="caught" data-id="'+esc(f.id)+'">Caught up</button></div><div class="row fill" style="margin-top:8px">'+(pl?'<button class="btn" data-act="planOpen" data-pid="'+esc(pl.id)+'">See plan</button>':'<button class="btn" data-act="plan" data-id="'+esc(f.id)+'">Plan it</button>')+'<button class="btn" data-act="ideas" data-id="'+esc(f.id)+'">Catch-up ideas</button></div>'+
     '<div class="ctools">'+(fo.order.length>1?'<button type="button" class="icb" data-act="fnext" aria-label="Someone else" title="Someone else"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'')+'<button type="button" class="icb" data-act="fskip" aria-label="Not this '+P.unit+'" title="Not this '+P.unit+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
@@ -1816,7 +1861,7 @@ function busyIdea(){
 function renderBusy(box){
   box.classList.add('calm');const b=S.meta.busy,it=busyIdea(),until=fmtDay(parse(b.until));
   if(it.f)currentSpark={id:it.f.id,text:it.t,occ:'hi',starter:it.s||undefined};
-  box.innerHTML=RIDGE+'<p class="k lbl">Busy season · until '+esc(until)+'</p><h3 style="font-size:30px">Stay connected, lightly</h3><p class="ftip">'+esc(it.t)+'</p>'+
+  box.innerHTML=ridge()+'<p class="k lbl">Busy season · until '+esc(until)+'</p><h3 style="font-size:30px">Stay connected, lightly</h3><p class="ftip">'+esc(it.t)+'</p>'+
     '<div class="row fill">'+(it.f?(it.plan?'<button class="btn pri" data-act="busyPlan" data-id="'+esc(it.f.id)+'">Plan for later</button>':'<button class="btn pri" data-act="say" data-id="'+esc(it.f.id)+'">Message '+esc(first(it.f.name))+'</button>'):'')+'<button class="btn" data-act="busyNext">Another idea</button></div>'+
     '<div class="ctools"><button type="button" class="icb" data-act="busyEnd" aria-label="End busy season" title="End busy season"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
 }
@@ -4217,7 +4262,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='49';
+const APP_VERSION='50';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
