@@ -1,6 +1,6 @@
 // Frend offline support: keeps the app working without a connection.
-const CACHE = 'frend-v54';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'favicon.svg'];
+const CACHE = 'frend-v55';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'favicon.svg', 'fonts/fraunces-latin.woff2', 'fonts/fraunces-latin-ext.woff2', 'fonts/nunito-latin.woff2', 'fonts/nunito-latin-ext.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -11,7 +11,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // Only the app's own files and its fonts are kept for offline use; place lookups always go to the network.
+  // Only the app's own files (fonts included) are kept for offline use; place lookups always go to the network.
   if (url.pathname.endsWith('version.json')) return; // always ask the server for the latest version number
   if (url.origin !== location.origin && !/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) return;
   // App pages: try the network first so updates arrive, fall back to the saved copy offline.

@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Frend">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#fdfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151412" media="(prefers-color-scheme: dark)">
 <meta name="frend-standalone" content="1">
 <meta name="description" content="Frend helps you be the friend you want to be.">
 <meta property="og:title" content="Frend">
@@ -17,16 +18,20 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600,100,1&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Fonts live with the app, so Frend always looks like itself, offline too. Fraunces is the soft, wonky cut at 600. */
+@font-face{font-family:Fraunces;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fraunces-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Fraunces;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fraunces-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Nunito;font-style:normal;font-weight:200 1000;font-display:swap;src:url(fonts/nunito-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Nunito;font-style:normal;font-weight:200 1000;font-display:swap;src:url(fonts/nunito-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 /* VOICE: friendly and warm; a postcard from a mate, with an outdoors heart
    IDEA: a sunny weekend away with friends: two rolling hills side by side under the sun
    PICTURE: the "Thinking of" card, sea teal with soft hills and a sun
-   COLOUR and TYPE: white page, sea teal, sunset coral, sun yellow, soft sand cards; Fraunces (soft) + Nunito
+   COLOUR and TYPE: warm paper page, sea teal, sunset coral, sun yellow, soft sand cards; Fraunces (soft) + Nunito
    LAYOUT: one phone-width column, rounded cards, pill tab bar, sheets slide up for editing */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121517);--ink:light-dark(#191714,#f3efe9);--soft:light-dark(#69635b,#a7a29a);--line:light-dark(#e4dfd8,#2c3134);--card:light-dark(#f7f2ec,#1b2124);--sea:light-dark(#0e4a52,#0d3d44);--sun:#ffc94a;--coral:#ff6a3d;--on-coral:#2a0e04}
+:root{color-scheme:light dark;--bg:light-dark(#fdfbf8,#151412);--ink:light-dark(#191714,#f3efe9);--soft:light-dark(#69635b,#aaa49b);--line:light-dark(#e4dfd8,#302e2a);--card:light-dark(#f7f2ec,#1f1e1b);--sea:light-dark(#0e4a52,#0d3d44);--sun:#ffc94a;--coral:#ff6a3d;--on-coral:#2a0e04}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -78,6 +83,14 @@ body.sheet-open #page{transform:scale(.94);border-radius:26px;filter:brightness(
 @keyframes vfadeout{to{background:rgba(12,20,22,0)}}
 @keyframes sheetup{from{transform:translateY(100%)}}
 @keyframes sheetdown{to{transform:translateY(100%)}}
+/* two speeds: quick to move around, slower and softer where you pause to look back or reflect */
+:root{--calm:cubic-bezier(.22,.61,.36,1)}
+#yveil .sheet{animation-duration:.66s}
+#yBody>*{animation:rise .6s var(--calm) both}
+#yBody>:nth-child(2){animation-delay:.08s}#yBody>:nth-child(3){animation-delay:.16s}#yBody>:nth-child(4){animation-delay:.24s}#yBody>:nth-child(5){animation-delay:.32s}#yBody>:nth-child(6){animation-delay:.4s}#yBody>:nth-child(n+7){animation-delay:.48s}
+#home.stagger #reflectSec:not([hidden]),#home.stagger #yearSec:not([hidden]){animation-duration:.62s;animation-timing-function:var(--calm)}
+.reflect .q{animation:qin .7s var(--calm) both}
+@keyframes qin{from{opacity:0;transform:translateY(6px)}}
 /* tabs slide the way you are going */
 .mast{view-transition-name:mast}
 .tabs{view-transition-name:tabbar}
@@ -175,6 +188,19 @@ section{margin-top:28px}
 .sky-night{background:linear-gradient(#082f35,rgba(8,47,53,0) 75%)}
 .sky-storm{background:linear-gradient(rgba(6,30,34,.35),rgba(6,30,34,0) 70%)}
 .think:has(.lights){padding-bottom:78px}
+/* a whisper of paper grain over the Home art */
+.think::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.09;mix-blend-mode:soft-light;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* after a catch-up the sky answers once: the sun lifts and glows, or the stars and lights shimmer */
+.ridge .sun,.ridge .glow,.ridge .moon{transform-box:fill-box;transform-origin:center}
+.think.cheer .ridge .sun{animation:sunlift 1.3s var(--spring)}
+.think.cheer .ridge .glow{animation:glowup 1.6s cubic-bezier(.22,.61,.36,1)}
+.think.cheer .ridge .moon{animation:sunlift 1.3s var(--spring)}
+.think.cheer .ridge .tw{animation:shimmer .7s ease-in-out 2}
+.think.cheer>.sky{animation:skywarm 1.8s cubic-bezier(.22,.61,.36,1)}
+@keyframes sunlift{0%{transform:none}40%{transform:translateY(-8px) scale(1.06)}100%{transform:none}}
+@keyframes glowup{0%{transform:none}45%{transform:scale(1.6);opacity:1}100%{transform:none}}
+@keyframes shimmer{0%,100%{opacity:1}50%{opacity:.2}}
+@keyframes skywarm{40%{box-shadow:inset 0 -90px 120px -40px rgba(255,201,74,.35)}}
 .ridge .far{transform:translateY(calc(var(--far,0)*1px))}
 .ridge .mid{transform:translateY(calc(var(--mid,0)*1px))}
 .ridge .tw{animation:twinkle 3.5s ease-in-out infinite}
@@ -1105,6 +1131,11 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     <h3>Christmas</h3><small>A December card for cards, gifts and messages.</small>
     <label class="check" style="margin-top:10px"><input type="checkbox" id="setXmas"> Show it in December</label>
     </div>
+    <div class="sgrp" id="feelGrp">
+    <h3>Feel</h3><small>Small touches when you note something. Taps stay off with Reduce Motion; sounds are off unless you turn them on.</small>
+    <label class="check" style="margin-top:10px"><input type="checkbox" id="setTaps"> Gentle taps</label>
+    <label class="check"><input type="checkbox" id="setSounds"> Soft sounds</label>
+    </div>
     <div class="sgrp" id="lockGrp">
     <h3>Face ID lock</h3><small>Ask for Face ID when Frend opens, so your notes stay private if someone picks up your phone. It hides Frend; it doesn’t encrypt it.</small>
     <p id="lockState" class="muted" style="margin:8px 0 10px;font-size:15px"></p>
@@ -1388,8 +1419,8 @@ function ridge(d){
   let g='<defs><radialGradient id="rgGlow"><stop offset="0" stop-color="'+glow[0]+'" stop-opacity="'+glow[1]+'"/><stop offset="1" stop-color="'+glow[0]+'" stop-opacity="0"/></radialGradient>'+
     (night?'<mask id="rgMoon"><circle cx="300" cy="40" r="10" fill="#fff"/><circle cx="305" cy="36" r="9" fill="#000"/></mask>':'')+'</defs><g class="far">';
   if(night)g+=RG_STARS.map(([x,y],i)=>'<circle class="tw" style="animation-delay:'+(i*.7%3.5).toFixed(1)+'s" cx="'+x+'" cy="'+y+'" r="'+(i%3?1.2:1.7)+'" fill="#f3efe9"/>').join('');
-  g+=night?'<circle cx="300" cy="40" r="34" fill="url(#rgGlow)"/><circle cx="300" cy="40" r="10" fill="#f3efe9" mask="url(#rgMoon)"/>'
-    :'<circle cx="'+f(sx)+'" cy="'+sy+'" r="'+glow[2]+'" fill="url(#rgGlow)"/><circle cx="'+f(sx)+'" cy="'+sy+'" r="13" fill="'+(phase==='eve'?'#ffb547':'#ffc94a')+'"'+(sc.storm?' opacity=".8"':'')+'/>';
+  g+=night?'<circle class="glow" cx="300" cy="40" r="34" fill="url(#rgGlow)"/><g class="moon"><circle cx="300" cy="40" r="10" fill="#f3efe9" mask="url(#rgMoon)"/></g>'
+    :'<circle class="glow" cx="'+f(sx)+'" cy="'+sy+'" r="'+glow[2]+'" fill="url(#rgGlow)"/><circle class="sun" cx="'+f(sx)+'" cy="'+sy+'" r="13" fill="'+(phase==='eve'?'#ffb547':'#ffc94a')+'"'+(sc.storm?' opacity=".8"':'')+'/>';
   const dim=night,storm=sc.storm?'<g class="drift"><path d="M138 60l-4 9M150 60l-4 9M162 60l-4 9M174 60l-4 9" stroke="#b9c8cb" stroke-width="1.7" stroke-linecap="round" opacity=".75"/><g fill="#8fa3a8"><circle cx="140" cy="48" r="11"/><circle cx="157" cy="40" r="15"/><circle cx="176" cy="47" r="11"/><rect x="129" y="48" width="58" height="12" rx="6"/></g><path d="M146 36a15 15 0 0 1 24-4" fill="none" stroke="#c4d2d5" stroke-width="2" stroke-linecap="round" opacity=".8"/></g>':'';
   g+='<path d="M0 100C50 52 120 40 190 66s150-8 210-24v58z" fill="'+(dim?'#11535b':'#155e66')+'"/>'+storm+'</g>'+
     '<path d="M195.74 100A62 62 0 0 1 304.26 100z" fill="'+(dim?'#e85d35':'#ff6a3d')+'"/><path d="M265.74 100A62 62 0 0 1 374.26 100z" fill="'+(dim?'#8cc3c1':'#9fd3d1')+'"/><path d="M265.74 100A62 62 0 0 1 285 78.82 62 62 0 0 1 304.26 100z" fill="'+(dim?'#eab53f':'#ffc94a')+'"/>';
@@ -1616,8 +1647,43 @@ function nameGlide(src){
     let done=false;const end=()=>{if(done)return;done=true;to.style.opacity='';from.style.visibility='';c.remove()};an.onfinish=end;setTimeout(end,900);
   }catch(e){}
 }
+/* ---------- feel: gentle taps and soft sounds ----------
+   Taps are on and light by default, sounds are off until you turn them on in Settings. Three feels only:
+   a light tap when something is noted, a double tap after a catch-up, and nothing for errors or closing. */
+const feelOn=k=>{const s=settings();return k==='tap'?s.taps!=='off'&&!RM.matches:s.sounds==='on'};
+let hapEl=null;
+function tap(kind){
+  if(!feelOn('tap'))return;const two=kind==='double';
+  try{
+    if(navigator.vibrate){navigator.vibrate(two?[10,80,16]:10);return}
+    // iPhone Safari has no vibrate, but toggling a switch gives the system tap (iOS 18 and later).
+    if(!('ontouchend' in document))return;
+    if(!hapEl){hapEl=document.createElement('label');hapEl.setAttribute('aria-hidden','true');hapEl.style.cssText='position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';hapEl.innerHTML='<input type="checkbox" switch tabindex="-1">';
+      hapEl.addEventListener('click',e=>e.stopPropagation());hapEl.firstChild.addEventListener('click',e=>e.stopPropagation());hapEl.firstChild.addEventListener('change',e=>e.stopPropagation());document.body.appendChild(hapEl)}
+    hapEl.click();if(two)setTimeout(()=>hapEl&&hapEl.click(),110);
+  }catch(e){}
+}
+let actx=null;
+// Sounds are made on the spot, so there are no files to load: a wooden tok, and a warm two-note chime.
+function chime(kind){
+  if(!feelOn('sound'))return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+    const t0=actx.currentTime+.02,out=actx.createGain();out.gain.value=kind==='caught'?.13:.1;out.connect(actx.destination);
+    const note=(hz,at,len,type)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type||'sine';o.frequency.value=hz;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(1,at+.01);g.gain.exponentialRampToValueAtTime(.001,at+len);o.connect(g);g.connect(out);o.start(at);o.stop(at+len+.05)};
+    if(kind==='caught'){note(659.25,t0,1.1);note(329.63,t0,.9,'triangle');note(987.77,t0+.14,1.4);note(1975.5,t0+.14,.35)}
+    else{note(523.25,t0,.09,'triangle');note(1046.5,t0,.05)}
+  }catch(e){}
+}
+// After a catch-up, the Home sky answers once: the sun lifts and glows, or at night the stars shimmer.
+function caughtMoment(){
+  tap('double');chime('caught');
+  const t=$('think');if(RM.matches||!t)return;
+  setTimeout(()=>{if(view!=='home')return;t.classList.remove('cheer');void t.offsetWidth;t.classList.add('cheer');setTimeout(()=>t.classList.remove('cheer'),1900)},380);
+}
 // A tick draws itself when something is noted.
-function tickBurst(){
+function tickBurst(kind){
+  if(kind==='catch')caughtMoment();else{tap('light');chime('tick')}
   if(RM.matches)return;const d=document.createElement('div');d.className='tickb';d.setAttribute('aria-hidden','true');
   d.innerHTML='<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15.5 27l7 7 14.5-15.5"/></svg>';
   document.body.appendChild(d);setTimeout(()=>d.remove(),1150);
@@ -1702,7 +1768,7 @@ document.addEventListener('pointerdown',e=>{
   holdCancel(false);b.classList.add('hold-t');
   HL={b,x:e.clientX,y:e.clientY,start:performance.now(),t:setTimeout(()=>{
     const k=HL;HL=null;if(!k)return;b.classList.remove('holding');b.classList.add('held');
-    if(navigator.vibrate)navigator.vibrate(12);
+    tap('light');
     b.dataset.held='1';b.click();delete b.dataset.held;setTimeout(()=>b.classList.remove('held'),260);
   },HOLDMS)};
   void b.offsetWidth;b.classList.add('holding');
@@ -2956,7 +3022,7 @@ function renderSettings(){
   $('paceWhy').textContent=rec.n?'Recommended for your '+rec.n+' friend'+(rec.n===1?'':'s')+(rec.cov?' ('+rec.cov+' you see at regular groups count already)':'')+'. Turn it up or down to suit. Everyone comes up in turn.':'Frend recommends a pace once you add friends.';
   const bOn=busyOn();$('busyState').hidden=!bOn;$('busyState').textContent=bOn?'On until '+fmtDay(parse(S.meta.busy.until))+'.':'';$('busyEndBtn').hidden=!bOn;
   $('busyDate').min=addDays(today(),1);$('busyDate').value=bOn?S.meta.busy.until:'';
-  lockUi();$('setXmas').checked=!S.meta.xmasOff;menu('focus','setFocus');chips('weekStart','setWeek');menu('checkin','setCi');menu('nm','setNm');menu('ne','setNe');menu('np','setNp');nudgeUi();
+  lockUi();$('setXmas').checked=!S.meta.xmasOff;$('setTaps').checked=s.taps!=='off';$('setSounds').checked=s.sounds==='on';menu('focus','setFocus');chips('weekStart','setWeek');menu('checkin','setCi');menu('nm','setNm');menu('ne','setNe');menu('np','setNp');nudgeUi();
   $('setWeek').closest('.f').hidden=pc.fo!=='off'&&FO_N[pc.fo]&&FO_N[pc.fo].unit==='month'||(s.focus==='off');
   const mv=S.meta.move;if(document.activeElement!==$('mvCity'))ppSet('mvCity',mv?mv.city:'',mv?mv.geo:null);$('mvDate').value=mv?mv.date:'';$('mvDate').min=addDays(today(),-90);$('mvClear').hidden=!mv;$('mvBox').hidden=!mv&&!$('mvBox').dataset.open;$('mvOpen').hidden=!$('mvBox').hidden;
   const tv=S.meta.travel||{};$('setHome').textContent=tv.home?'Home is '+tv.home+'.':'Not set yet.';
@@ -2967,7 +3033,7 @@ $('sveil').addEventListener('click',e=>{
   const c=e.target.closest('button[data-setk]');if(!c)return;
   setSetting(c.dataset.setk,c.dataset.setv);
 });
-$('sveil').addEventListener('change',e=>{if(e.target.id==='setXmas'){S.meta.xmasOff=!e.target.checked;if(e.target.checked)delete S.meta.xmasHide;persist();render();return}const c=e.target.closest('select[data-setk]');if(c)setSetting(c.dataset.setk,c.value)});
+$('sveil').addEventListener('change',e=>{if(e.target.id==='setTaps'||e.target.id==='setSounds'){const k=e.target.id==='setTaps'?'taps':'sounds';S.meta.settings=Object.assign({},settings(),{[k]:e.target.checked?'on':'off'});persist();if(e.target.checked){if(k==='taps')tap('light');else chime('caught')}return}if(e.target.id==='setXmas'){S.meta.xmasOff=!e.target.checked;if(e.target.checked)delete S.meta.xmasHide;persist();render();return}const c=e.target.closest('select[data-setk]');if(c)setSetting(c.dataset.setk,c.value)});
 function setSetting(k,v){
   if(k==='weekStart')v=Number(v);
   S.meta.settings=Object.assign({},settings(),{[k]:v});if(!['checkin','nm','ne','np'].includes(k))S.meta.focus=null;
@@ -3366,7 +3432,7 @@ function logCatch(f,date){
 }
 function caught(id,date){
   const f=friendById(id);if(!f)return;logCatch(f,date);
-  persist();render();toast('Lovely! Glad you caught up with '+first(f.name)+'.');
+  persist();render();caughtMoment();toast('Lovely! Glad you caught up with '+first(f.name)+'.');
 }
 
 /* ---------- friend sheet ---------- */
@@ -4345,7 +4411,7 @@ $('lSave').onclick=()=>{
   if(c.reg&&c.type==='catch'){const [,occ]=c.reg.split('|');if(c.date===occ)regRecord(c.reg,c.ids)}
   if(c.circle){const cc=S.circles.find(x=>x.id===c.circle);if(cc&&(!cc.last||c.date>cc.last))cc.last=c.date;if(cc&&cdraft&&cdraft.id===cc.id&&!$('cveil').hidden){cLoading=true;cdraft.last=cc.last;renderCDraft();cLoading=false}}
   if(c.date===today()&&ciNow&&c.ids.includes(ciNow.id))ciMark(ciNow.id);
-  persist();closeVeil('lveil');logCtx=null;render();tickBurst();
+  persist();closeVeil('lveil');logCtx=null;render();tickBurst(c.type);
   toastUndo(notedMsg(c.type,c.ids,c.date)+(c.items.length?' Saved what you learned.':'')+(c.type!=='catch'?ciMoreNote():''),before);
 };
 $('q').addEventListener('input',renderFriends);
@@ -4515,7 +4581,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='54';
+const APP_VERSION='55';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
