@@ -230,11 +230,20 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
 .think .row.sec{margin-top:6px;gap:0;justify-content:space-between;flex-wrap:nowrap}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .phslot{display:flex;align-items:center;gap:12px}
+.story{margin:14px 0 4px;padding:16px 18px;border-radius:22px;background:var(--card)}
+.story h3{font-size:22px;margin:0 0 6px}
+.story p{margin:0 0 4px;color:var(--soft);font-size:15px}
+.story .strip{display:flex;gap:8px;overflow-x:auto;margin:10px -4px 0;padding:0 4px 2px;scrollbar-width:none}
+.story .strip button{flex:none;width:84px;height:84px;padding:0;border:0;border-radius:16px;overflow:hidden;background:var(--bg)}
+.story .strip img{width:100%;height:100%;object-fit:cover;display:block}
+.tly{list-style:none;display:flex;align-items:center;gap:10px;margin:18px 0 4px;font:600 20px Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 1}
+.tly svg{width:46px;height:14px;flex:none}
 .phadd{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:2px dashed var(--line);border-radius:18px;font-weight:800;color:var(--soft);cursor:pointer}
 .phadd svg{width:20px;height:20px}
 .phprev{position:relative;width:96px;height:96px;border-radius:18px;overflow:hidden;flex:none;background:var(--card)}
 .phprev img{width:100%;height:100%;object-fit:cover;display:block}
 .phprev .x{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(12,20,22,.6);color:#fff;font-size:18px;line-height:1}
+.otd .otdph{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:16px;margin:4px 0 10px}
 .tle .tlph{display:block;width:100%;max-width:220px;aspect-ratio:4/3;object-fit:cover;border-radius:14px;margin-top:8px}
 .empty{padding:14px 0 6px}
 .empty h3{font-size:34px;margin-bottom:8px}
@@ -321,6 +330,11 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
 .av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:800 18px Nunito,sans-serif;color:#191714}
 .av.em{overflow:hidden;place-items:stretch;box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}
 .av.em svg{width:100%;height:100%;display:block}
+/* each friend's space carries a whisper of their own colour, and their emblem sits by their name */
+#sheet.fc{background:linear-gradient(color-mix(in srgb,var(--fc) 22%,var(--bg)),var(--bg) 260px)}
+.sem{position:absolute;top:20px;right:max(18px,env(safe-area-inset-right));width:52px;height:52px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+#sheet.fc #sTitle,#sheet.fc #sSub{padding-right:64px}
+.emglide{position:fixed;z-index:200001;margin:0;pointer-events:none;transform-origin:0 0}
 .item .t{flex:1}
 .item .n{font-weight:700;display:block}
 .item .s{font-size:15px;color:var(--soft);display:block}
@@ -370,6 +384,7 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
     </div>
   </section>
   <section id="yearSec" hidden><div id="yearCard" class="sug"></div></section>
+  <section id="otdSec" hidden><div id="otdCard" class="sug otd"></div></section>
   <section id="gapSec" hidden><div id="gapCard" class="sug"></div></section>
   <button type="button" class="btn quiet sm" id="alsoMore" hidden></button>
   </div>
@@ -455,7 +470,7 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
 .idea a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 .btn[disabled]{opacity:.55}
 .veil[hidden]{display:none}
-.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:30px 30px 0 0;padding:22px max(18px,env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom))}
+.sheet{background:var(--bg);position:relative;width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:30px 30px 0 0;padding:22px max(18px,env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom))}
 
 .sheet h2{font-size:32px;margin-bottom:18px}
 .sheet h3{font-size:22px;margin:26px 0 4px}
@@ -780,16 +795,16 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
 <!-- Friend sheet -->
 <div id="veil" class="veil" hidden>
   <form id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle" autocomplete="off">
-    <h2 id="sTitle" class="tapname">Add a friend</h2><p id="sSub" class="muted" style="margin:-2px 0 12px;font-size:15px" hidden></p>
+    <span id="sEm" class="av em sem" aria-hidden="true" hidden></span><h2 id="sTitle" class="tapname">Add a friend</h2><p id="sSub" class="muted" style="margin:-2px 0 12px;font-size:15px" hidden></p>
     <div id="caughtBox" class="caught">
       <p id="caughtText"></p><p id="sideNote" class="muted" style="font-size:15px" hidden></p>
       <div class="row fill"><button type="button" class="btn pri" id="caughtToday">Caught up</button><button type="button" class="btn" id="reachToday">Checked in</button><button type="button" class="btn" id="msgBtn">Message</button></div>
       <label class="another">Another day?<input type="date" id="caughtDate" class="in-t"></label>
       <p id="caughtFor" class="muted" hidden></p>
     </div>
-    <div class="tabs2" id="fTabs" role="group" aria-label="Show"><button type="button" data-ftab="notes" aria-pressed="true">Notes</button><button type="button" data-ftab="time" aria-pressed="false" id="fTimeTab">Timeline</button><button type="button" data-ftab="about" aria-pressed="false">Details</button></div>
+    <div class="tabs2" id="fTabs" role="group" aria-label="Show"><button type="button" data-ftab="notes" aria-pressed="true">Notes</button><button type="button" data-ftab="time" aria-pressed="false" id="fTimeTab">Story</button><button type="button" data-ftab="about" aria-pressed="false">Details</button></div>
     <div id="fPanels">
-    <div id="fTime" hidden><div class="chips tlf" id="fTlF" role="group" aria-label="Show" style="margin-top:12px"></div><ul id="fTlList" class="tl"></ul><button type="button" class="btn sm" id="fPlanBtn" style="margin-top:12px">Plan a catch-up</button></div>
+    <div id="fTime" hidden><div id="fStory" class="story"></div><div class="chips tlf" id="fTlF" role="group" aria-label="Show" style="margin-top:12px"></div><ul id="fTlList" class="tl"></ul><button type="button" class="btn sm" id="fPlanBtn" style="margin-top:12px">Plan a catch-up</button></div>
     <div id="fAbout">
     <label class="f"><span>Name</span><input id="fName" class="in-t" maxlength="60" autocapitalize="words"></label>
     <div class="f"><span>Birthday</span>
@@ -1158,6 +1173,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     <h3>Feel</h3><small>Small touches when you note something. Taps stay off with Reduce Motion; sounds are off unless you turn them on.</small>
     <label class="check" style="margin-top:10px"><input type="checkbox" id="setTaps"> Gentle taps</label>
     <label class="check"><input type="checkbox" id="setSounds"> Soft sounds</label>
+    <label class="check"><input type="checkbox" id="setOtd"> Moments from past years, now and then</label>
     </div>
     <div class="sgrp" id="lockGrp">
     <h3>Face ID lock</h3><small>Ask for Face ID when Frend opens, so your notes stay private if someone picks up your phone. It hides Frend; it doesn’t encrypt it.</small>
@@ -1444,6 +1460,9 @@ function ridge(d){
   const glow={dawn:['#ffb38a',.6,70],day:['#ffe7a3',.2,46],eve:['#ff9a5c',.55,70],night:['#f3efe9',.14,34]}[phase];
   let g='<defs><radialGradient id="rgGlow"><stop offset="0" stop-color="'+glow[0]+'" stop-opacity="'+glow[1]+'"/><stop offset="1" stop-color="'+glow[0]+'" stop-opacity="0"/></radialGradient>'+
     '<filter id="rgFog" x="-10%" y="-100%" width="120%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>'+(night?'<mask id="rgMoon"><circle cx="300" cy="40" r="10" fill="#fff"/><circle cx="305" cy="36" r="9" fill="#000"/></mask>':'')+'</defs><g class="far">';
+  // at night, a few warmer stars: one for each friend you were in touch with this month. No count, no gaps.
+  if(night){const mo0=today().slice(0,7),seen=new Set();(S.friends||[]).forEach(fr=>{if([...(fr.history||[]),...(fr.reaches||[]),...(fr.theirs||[])].some(x=>x&&x.slice(0,7)===mo0))seen.add(fr.id)});
+    g+=[...seen].slice(0,24).map((id,i)=>{let hx=hash('star|'+id),x=14+hx%372,y=8+(hx>>>9)%44;if(Math.abs(x-300)<20&&y>22)x=(x+60)%372+14;return '<circle class="tw mine" style="animation-delay:'+(i*.9%4).toFixed(1)+'s" cx="'+x+'" cy="'+y+'" r="1.5" fill="#ffe7a3"/>'}).join('')}
   if(night)g+=RG_STARS.map(([x,y],i)=>'<circle class="tw" style="animation-delay:'+(i*.7%3.5).toFixed(1)+'s" cx="'+x+'" cy="'+y+'" r="'+(i%3?1.2:1.7)+'" fill="#f3efe9"/>').join('');
   g+=night?'<circle class="glow" cx="300" cy="40" r="34" fill="url(#rgGlow)"/><g class="moon"><circle cx="300" cy="40" r="10" fill="#f3efe9" mask="url(#rgMoon)"/></g>'
     :'<circle class="glow" cx="'+f(sx)+'" cy="'+sy+'" r="'+glow[2]+'" fill="url(#rgGlow)"/><circle class="sun" cx="'+f(sx)+'" cy="'+sy+'" r="13" fill="'+(phase==='eve'?'#ffb547':'#ffc94a')+'"'+(sc.storm?' opacity=".8"':'')+'/>';
@@ -1722,6 +1741,18 @@ function caughtMoment(){
   const t=$('think');if(RM.matches||!t)return;
   setTimeout(()=>{if(view!=='home')return;t.classList.remove('cheer');void t.offsetWidth;t.classList.add('cheer');setTimeout(()=>t.classList.remove('cheer'),1900)},380);
 }
+// The friend's emblem travels with their name, from the list into the profile.
+function emblemGlide(src){
+  try{
+    if(RM.matches||!src)return;const from=src.closest('.item,li,button')&&src.closest('.item,li,button').querySelector('.av.em'),to=$('sEm');if(!from||to.hidden)return;
+    const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();if(!a.width||a.bottom<0||a.top>innerHeight)return;
+    const ty=new DOMMatrixReadOnly(getComputedStyle($('sheet')).transform).m42;
+    const c=from.cloneNode(true);c.classList.add('emglide');Object.assign(c.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});document.body.appendChild(c);
+    to.style.opacity='0';from.style.visibility='hidden';
+    const k=b.width/a.width,an=c.animate([{transform:'translate(0,0) scale(1)'},{transform:'translate('+(b.left-a.left)+'px,'+(b.top-ty-a.top)+'px) scale('+k+')'}],{duration:520,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'});
+    let done=false;const end=()=>{if(done)return;done=true;to.style.opacity='';from.style.visibility='';c.remove()};an.onfinish=end;setTimeout(end,900);
+  }catch(e){}
+}
 // A tick draws itself when something is noted.
 function tickBurst(kind){
   if(kind==='catch')caughtMoment();else{tap('light');chime('tick')}
@@ -1780,7 +1811,7 @@ function staggerHome(){
   home.classList.remove('stagger');void home.offsetWidth;home.classList.add('stagger');setTimeout(()=>home.classList.remove('stagger'),900);
 }
 
-const FOLD=new Set(['tvHide','yearHide','bkLater','hideSettled','planNo']),SWAP=new Set(['fnext','fskip','next','snooze','fswap']);
+const FOLD=new Set(['tvHide','yearHide','otdHide','otdNo','bkLater','hideSettled','planNo']),SWAP=new Set(['fnext','fskip','next','snooze','fswap']);
 function fold(el,done){
   if(!el||RM.matches){done();return}
   const hgt=el.offsetHeight;el.style.height=hgt+'px';el.style.overflow='hidden';void el.offsetHeight;
@@ -2890,11 +2921,12 @@ function tlHtml(fid){
     all=out;
   }
   if(!all.length)return '<li class="muted" style="padding:10px 0 10px 26px">'+(flt!=='all'?'Nothing to show here yet.':fid?'Nothing yet. Catch-ups, plans, big days and notes will build a story here.':'Your timeline fills up as you log catch-ups and check-ins, plan time together and note the little things.')+'</li>';
-  let h='',mon='',now=false;
+  let h='',mon='',now=false,yr='';
   const marker=()=>'<li class="tlnow" id="'+nowId+'"><span>Today · '+esc(fmtDay(parse(T)))+'</span></li>';
   all.forEach(x=>{
     if(!now&&x.fut){const tm=parse(T).toLocaleDateString('en-AU',{month:'long',year:'numeric'});if(tm!==mon){h+='<li class="tlm">'+esc(tm)+'</li>';mon=tm}h+=marker();now=true}
     const m=parse(x.d).toLocaleDateString('en-AU',{month:'long',year:'numeric'});
+    if(fid&&x.d.slice(0,4)!==yr){if(yr)h+='<li class="tly" aria-hidden="true"><svg viewBox="0 0 46 14"><path d="M0 14A10 10 0 0 1 20 14z" fill="#ff6a3d"/><path d="M12 14A10 10 0 0 1 32 14z" fill="#9fd3d1"/><circle cx="36" cy="5" r="3" fill="#ffc94a"/></svg>'+esc(x.d.slice(0,4))+'</li>';yr=x.d.slice(0,4)}
     if(m!==mon){h+='<li class="tlm">'+esc(m)+'</li>';mon=m}
     if(x.k==='chk'){
       const ids=[...new Set(x.items.flatMap(i=>i.ids))].filter(id=>!fid||id!==fid),theirs=x.items.filter(i=>i.k==='them').length;
@@ -2908,6 +2940,20 @@ function tlHtml(fid){
   if(!now)h+=marker();
   return h;
 }
+/* The top of a friend's Story: how it began, and the photos you kept together. No totals, nothing missed. */
+function storyHead(f){
+  const box=$('fStory');if(!box)return;if(!f){box.innerHTML='';box.hidden=true;return}
+  const n=first(f.name),firstCatch=[...(f.history||[])].sort()[0];
+  const bits=[];
+  if(f.met)bits.push('You know each other from '+f.met.trim()+'.');
+  if(f.newSince)bits.push('You met in '+parse(f.newSince).toLocaleDateString('en-AU',{month:'long',year:'numeric'})+'.');
+  if(firstCatch)bits.push('Your first catch-up in Frend was on '+fmtDay(parse(firstCatch))+(firstCatch.slice(0,4)!==today().slice(0,4)?' '+firstCatch.slice(0,4):'')+'.');
+  const ph=(S.events||[]).filter(e=>e.photo&&PH.has(e.photo)&&e.ids.includes(f.id)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+  if(!bits.length&&!ph.length){box.innerHTML='';box.hidden=true;return}
+  box.hidden=false;
+  box.innerHTML='<h3>You and '+esc(n)+'</h3>'+bits.map(t=>'<p>'+esc(t)+'</p>').join('')+(ph.length?'<div class="strip">'+ph.map(e=>'<button type="button" data-stev="'+esc(e.id)+'" aria-label="'+esc((e.what||'Catch-up')+', '+fmtDay(parse(e.date)))+'"><img src="'+esc(PH.get(e.photo))+'" alt=""></button>').join('')+'</div>':'');
+}
+$('fStory').addEventListener('click',e=>{const b=e.target.closest('[data-stev]');if(!b)return;const ev=S.events.find(x=>x.id===b.dataset.stev);if(ev)openEntry({d:ev.date,k:ev.type,ids:ev.ids,what:ev.what,src:{t:'ev',id:ev.id}})});
 function tlRefresh(fid){if(fid){$('fTlList').innerHTML=tlHtml(fid)}else renderTimelineView()}
 ['tlF','fTlF'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-tlf]');if(!b)return;const f=id==='fTlF';const ord=['all','together','checkins','notes'],dir=Math.sign(ord.indexOf(b.dataset.tlf)-ord.indexOf(TLF[f?'f':'g']));TLF[f?'f':'g']=b.dataset.tlf;tlRefresh(f?draft&&draft.id:null);pin($(f?'fTlList':'tlList'),dir);tlScroll(f?'fTlNow':'tlNow')}));
 ['tlList','fTlList'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-tlg]');if(!b)return;e.stopPropagation();const f=id==='fTlList';TLX.add((f?'f':'g')+b.dataset.tlg);const st=$('sheet').scrollTop,bt=$('tlBox').scrollTop;tlRefresh(f?draft&&draft.id:null);$('sheet').scrollTop=st;$('tlBox').scrollTop=bt},true));
@@ -2915,7 +2961,7 @@ function tlScroll(id){requestAnimationFrame(()=>{const n=$(id);if(!n)return;cons
 function sizeTl(){if(view!=='timeline')return;const box=$('tlBox'),top=box.getBoundingClientRect().top,nav=document.querySelector('.tabs').getBoundingClientRect().top;box.style.height=Math.max(260,Math.floor(nav-top-4))+'px'}
 addEventListener('resize',sizeTl);
 function renderTimelineView(){$('tlList').innerHTML=tlHtml(null);$('tlF').hidden=!tlEntries(null).length}
-function refreshFriendTl(){if(!$('veil').hidden&&draft&&!$('fTime').hidden)$('fTlList').innerHTML=tlHtml(draft.id)}
+function refreshFriendTl(){if(!$('veil').hidden&&draft&&!$('fTime').hidden){$('fTlList').innerHTML=tlHtml(draft.id);storyHead(friendById(draft.id))}}
 
 /* editing an entry */
 const ARR={catch:'history',reach:'reaches',them:'theirs'},LASTK={catch:'last',reach:'lastReach',them:'lastTheirs'};
@@ -3065,7 +3111,7 @@ function renderSettings(){
   $('paceWhy').textContent=rec.n?'Recommended for your '+rec.n+' friend'+(rec.n===1?'':'s')+(rec.cov?' ('+rec.cov+' you see at regular groups count already)':'')+'. Turn it up or down to suit. Everyone comes up in turn.':'Frend recommends a pace once you add friends.';
   const bOn=busyOn();$('busyState').hidden=!bOn;$('busyState').textContent=bOn?'On until '+fmtDay(parse(S.meta.busy.until))+'.':'';$('busyEndBtn').hidden=!bOn;
   $('busyDate').min=addDays(today(),1);$('busyDate').value=bOn?S.meta.busy.until:'';
-  lockUi();$('setXmas').checked=!S.meta.xmasOff;$('setTaps').checked=s.taps!=='off';$('setSounds').checked=s.sounds==='on';menu('focus','setFocus');chips('weekStart','setWeek');menu('checkin','setCi');menu('nm','setNm');menu('ne','setNe');menu('np','setNp');nudgeUi();
+  lockUi();$('setXmas').checked=!S.meta.xmasOff;$('setTaps').checked=s.taps!=='off';$('setSounds').checked=s.sounds==='on';$('setOtd').checked=!(S.meta.otd&&S.meta.otd.off);menu('focus','setFocus');chips('weekStart','setWeek');menu('checkin','setCi');menu('nm','setNm');menu('ne','setNe');menu('np','setNp');nudgeUi();
   $('setWeek').closest('.f').hidden=pc.fo!=='off'&&FO_N[pc.fo]&&FO_N[pc.fo].unit==='month'||(s.focus==='off');
   const mv=S.meta.move;if(document.activeElement!==$('mvCity'))ppSet('mvCity',mv?mv.city:'',mv?mv.geo:null);$('mvDate').value=mv?mv.date:'';$('mvDate').min=addDays(today(),-90);$('mvClear').hidden=!mv;$('mvBox').hidden=!mv&&!$('mvBox').dataset.open;$('mvOpen').hidden=!$('mvBox').hidden;
   const tv=S.meta.travel||{};$('setHome').textContent=tv.home?'Home is '+tv.home+'.':'Not set yet.';
@@ -3076,7 +3122,7 @@ $('sveil').addEventListener('click',e=>{
   const c=e.target.closest('button[data-setk]');if(!c)return;
   setSetting(c.dataset.setk,c.dataset.setv);
 });
-$('sveil').addEventListener('change',e=>{if(e.target.id==='setTaps'||e.target.id==='setSounds'){const k=e.target.id==='setTaps'?'taps':'sounds';S.meta.settings=Object.assign({},settings(),{[k]:e.target.checked?'on':'off'});persist();if(e.target.checked){if(k==='taps')tap('light');else chime('caught')}return}if(e.target.id==='setXmas'){S.meta.xmasOff=!e.target.checked;if(e.target.checked)delete S.meta.xmasHide;persist();render();return}const c=e.target.closest('select[data-setk]');if(c)setSetting(c.dataset.setk,c.value)});
+$('sveil').addEventListener('change',e=>{if(e.target.id==='setOtd'){S.meta.otd=Object.assign({},S.meta.otd,{off:!e.target.checked});persist();render();return}if(e.target.id==='setTaps'||e.target.id==='setSounds'){const k=e.target.id==='setTaps'?'taps':'sounds';S.meta.settings=Object.assign({},settings(),{[k]:e.target.checked?'on':'off'});persist();if(e.target.checked){if(k==='taps')tap('light');else chime('caught')}return}if(e.target.id==='setXmas'){S.meta.xmasOff=!e.target.checked;if(e.target.checked)delete S.meta.xmasHide;persist();render();return}const c=e.target.closest('select[data-setk]');if(c)setSetting(c.dataset.setk,c.value)});
 function setSetting(k,v){
   if(k==='weekStart')v=Number(v);
   S.meta.settings=Object.assign({},settings(),{[k]:v});if(!['checkin','nm','ne','np'].includes(k))S.meta.focus=null;
@@ -3381,6 +3427,24 @@ function reflectionToday(){
   const dayNo=Math.round(parse(today())/864e5);
   return REFLECT[perm[dayNo%perm.length]];
 }
+/* On this day, rarely: at most once a week, a shared moment from this week in an earlier year.
+   Only catch-ups with words or a photo, never notes; easy to turn off for one person or for good. */
+const wkKey=d=>{const t=parse(d),m=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7));return ymd(m)};
+function otdPick(){
+  const o=S.meta.otd||{},T=today();if(o.off||!S.events)return null;if(o.seen===wkKey(T))return null;
+  const md=d=>{const t=parse(d);return Date.UTC(2000,t.getMonth(),t.getDate())},t0=md(T),hid=new Set(o.hide||[]);
+  const c=S.events.filter(e=>e.type==='catch'&&(e.what||e.photo)&&e.date.slice(0,4)<T.slice(0,4)&&Math.abs(md(e.date)-t0)<=3*864e5&&e.ids.some(id=>friendById(id)&&!hid.has(id)))
+    .sort((a,b)=>b.date.localeCompare(a.date));
+  return c[0]||null;
+}
+function renderOtd(){
+  const sec=$('otdSec'),e=otdPick();if(!e){sec.hidden=true;return}
+  const yrs=Number(today().slice(0,4))-Number(e.date.slice(0,4)),who=namesOf(e.ids.filter(id=>friendById(id))),ph=e.photo&&PH.get(e.photo);
+  const ago=yrs===1?'A year ago this week':yrs+' years ago this week';
+  const line=e.what?'You and '+who+': '+lc1(e.what.trim().replace(/[.!]$/,''))+'.':'You caught up with '+who+'.';
+  $('otdCard').innerHTML='<p class="k" style="color:var(--soft)">'+esc(ago)+'</p>'+(ph?'<img class="otdph" src="'+esc(ph)+'" alt="">':'')+'<p>'+esc(line)+'</p><div class="row">'+(e.ids.length===1?'<button class="btn sm" data-act="open" data-id="'+esc(e.ids[0])+'">See your story</button>':'')+'<button class="btn sm quiet" data-act="otdNo" data-id="'+esc(e.ids[0])+'">Not for '+esc(first((friendById(e.ids[0])||{}).name))+'</button></div><div class="ctools"><button type="button" class="icb" data-act="otdHide" aria-label="Not now" title="Not now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
+  sec.hidden=false;
+}
 function renderReflect(){
   const sec=$('reflectSec');
   const dow=parse(today()).getDay();
@@ -3416,7 +3480,7 @@ function render(){
   $('greet').textContent=h<12?'Good morning!':h<17?'Good afternoon!':'Good evening!';
   const eve=h>=20||h<5;document.documentElement.classList.toggle('evening',eve);
   $('greetSub').textContent=view==='home'?(eve?'A quiet moment to think of someone.':'Who\u2019s on your mind today?'):'All the good people in your life.';
-  if(view==='home'){setTimeout(limitAlso,0);applyMove();renderThink();renderTravel();renderMove();renderRegulars();if(regDirty){regDirty=false;persist()}renderCheckin();renderXmasCard();renderPlanCheck();renderSuggest();renderReflect();renderYearCard();renderGap();renderNtLost();renderAdapt();renderCloudConflict();renderBdays();renderBackupCard();$('sync').textContent=syncMsg}
+  if(view==='home'){setTimeout(limitAlso,0);applyMove();renderThink();renderTravel();renderMove();renderRegulars();if(regDirty){regDirty=false;persist()}renderCheckin();renderXmasCard();renderPlanCheck();renderSuggest();renderReflect();renderYearCard();renderOtd();renderGap();renderNtLost();renderAdapt();renderCloudConflict();renderBdays();renderBackupCard();$('sync').textContent=syncMsg}
   else if(view==='timeline'){renderTimelineView();sizeTl()}
   else renderFriends();
 }
@@ -3636,6 +3700,8 @@ function openSheet(id,name){
   const f=id?friendById(id):null;
   draft=f?JSON.parse(JSON.stringify(f)):norm({friends:[{id:uid(),name:name||''}]}).friends[0];
   $('sTitle').textContent=f?f.name:'Add a friend';sSubUi(f);
+  const em=f?emblem(f):null;$('sEm').hidden=!em;$('sEm').innerHTML=em?em.svg:'';$('sEm').style.background=em?em.bg:'';$('sheet').classList.toggle('fc',!!em);if(em)$('sheet').style.setProperty('--fc',em.bg);
+  storyHead(f);
   $('fName').value=draft.name;
   const [m,d]=(draft.birthday||'-').split('-');$('fMon').value=m||'';$('fDay').value=d||'';
   $('fNew').checked=f?isNew(draft):settled();
@@ -4308,7 +4374,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='add')openSheet();
   else if(a==='addNamed')openSheet(null,nameCase($('q').value.trim().replace(/\s+/g,' ')));
-  else if(a==='open'){if(!$('veil').hidden&&draft&&draft.id===b.dataset.id){$('sheet').scrollTop=0;return}const wasOpen=!$('veil').hidden;if(wasOpen){closeVeil('veil');draft=null}openSheet(b.dataset.id);if(!wasOpen)nameGlide(b)}
+  else if(a==='open'){if(!$('veil').hidden&&draft&&draft.id===b.dataset.id){$('sheet').scrollTop=0;return}const wasOpen=!$('veil').hidden;if(wasOpen){closeVeil('veil');draft=null}openSheet(b.dataset.id);if(!wasOpen){nameGlide(b);emblemGlide(b)}}
   else if(a==='bdayOpen'){openSheet(b.dataset.id);fTab('about')}
   else if(a==='dayEdit'){const f=friendById(b.dataset.id),d=f&&f.days.find(x=>x.id===b.dataset.did);if(d)openEntry({d:d.date,k:'day',ids:[f.id],what:d.text,src:{t:'day',fid:f.id,id:d.id}})}
   else if(a==='tripEdit'){editTrip(b.dataset.tid)}
@@ -4353,6 +4419,8 @@ document.addEventListener('click',e=>{
   else if(a==='planNo'){const before=snapS();S.plans=S.plans.filter(x=>x.id!==b.dataset.pid);persist();render();toastUndo('No worries. Plans change.',before)}
   else if(a==='xmas'){renderXmas();openVeil('xveil')}
   else if(a==='year'){if(!$('sveil').hidden)closeVeil('sveil');renderYear();openVeil('yveil')}
+  else if(a==='otdHide'){S.meta.otd=Object.assign({},S.meta.otd,{seen:wkKey(today())});persist();renderOtd()}
+  else if(a==='otdNo'){const o=Object.assign({hide:[]},S.meta.otd);o.hide=[...new Set(o.hide.concat(b.dataset.id))];o.seen=wkKey(today());S.meta.otd=o;persist();renderOtd();toast('Frend won\u2019t bring up past moments with '+first((friendById(b.dataset.id)||{}).name)+'.')}
   else if(a==='yearHide'){S.meta.yearSeen=yYear()+'x';persist();renderYearCard()}
   else if(a==='addNew'){const m=S.meta.move;openSheet();if(m){ppSet('fPlace',m.city,m.geo)}$('fNew').checked=true}
   else if(a==='hideSettled'){if(S.meta.move)S.meta.move.hideSettled=true;persist();renderMove()}
@@ -4673,7 +4741,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='56';
+const APP_VERSION='57';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
