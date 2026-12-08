@@ -37,7 +37,7 @@ test.describe('How Frend feels', () => {
     expect(s.taps).toBe('off');
   });
 
-  test('with Reduce Motion on, noting a catch-up stays still and silent', async ({ page }) => {
+  test('with Reduce Motion on, noting a catch-up stays still but still taps', async ({ page }) => {
     await countTaps(page);
     await seed(page, book(friends()));
     await open(page);
@@ -45,8 +45,48 @@ test.describe('How Frend feels', () => {
     const sheet = page.getByRole('dialog', { name: 'Log a catch-up' });
     await sheet.locator('#lSave').click();
     await expect(sheet).toBeHidden();
-    // Reduce Motion is on in these tests, so taps stay off.
-    expect(await page.evaluate(() => window.__taps.length)).toBe(0);
+    // Reduce Motion is on in these tests: the sky stays still, but a tap isn't motion, so it still comes.
+    await expect(page.locator('#think')).not.toHaveClass(/cheer/);
+    expect(await page.evaluate(() => window.__taps)).toEqual([[10, 80, 16]]);
+  });
+});
+
+// An iPhone: no vibrate, so the tap comes from a switch under the finger.
+async function asIphone(page) {
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'vibrate', { value: undefined, configurable: true });
+    Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1' });
+    localStorage.setItem('frend-safari-ok', '1');
+  });
+}
+
+test.describe('On an iPhone', () => {
+  for (const taps of ['on', 'off']) {
+    test(`saving a catch-up toggles the hidden switch only when taps are ${taps}`, async ({ page }) => {
+      await asIphone(page);
+      const b = book(friends());
+      b.meta.settings = Object.assign({}, b.meta.settings, { taps });
+      await seed(page, b);
+      await open(page);
+      await page.locator('#think [data-act="caught"]').click();
+      const sheet = page.getByRole('dialog', { name: 'Log a catch-up' });
+      const sw = page.locator('#lSave > .hapsw input[switch]');
+      await expect(sw).toHaveCount(1);
+      await expect(sw).not.toBeChecked();
+      await sheet.locator('#lSave').click();
+      await expect(sheet).toBeHidden();
+      // The press still saves, whether or not the switch buzzed.
+      expect((await saved(page)).events.length).toBe(1);
+      if (taps === 'on') await expect(sw).toBeChecked(); else await expect(sw).not.toBeChecked();
+    });
+  }
+
+  test('Settings toggles are switches, so iPhone gives its own tap', async ({ page }) => {
+    await asIphone(page);
+    await seed(page, book(friends()));
+    await open(page);
+    await page.locator('.gear[data-act="settings"]').click();
+    for (const id of ['setTaps', 'setSounds', 'setOtd', 'setXmas']) await expect(page.locator('#' + id)).toHaveAttribute('switch', '');
   });
 });
 
