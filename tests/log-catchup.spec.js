@@ -85,23 +85,21 @@ test.describe('Logging a catch-up', () => {
     await page.locator('#friends').getByText('Tom Nguyen').first().click();
     const sheet = page.locator('#sheet');
     await expect(sheet.locator('#sTitle')).toHaveText('Tom Nguyen');
-    await expect(sheet.locator('#caughtText')).toContainText('Last caught up');
     await sheet.locator('#caughtToday').click();
-    await expect(sheet.locator('#caughtText')).toContainText('Last caught up today');
+    await expect(toast(page)).toContainText('Tom');
 
     await expect.poll(async () => (await saved(page)).friends.find(x => x.id === 'f-tom').last).toBe(TODAY);
   });
 
-  test('a friend’s page only says what has happened', async ({ page }) => {
+  test('friend and group pages leave “when did we last…” to the Story', async ({ page }) => {
     await page.locator('.tab[data-v="friends"]').click();
-    await page.locator('#friends').getByText('Priya Shah').first().click();
-    const sheet = page.locator('#sheet');
-    await expect(sheet.locator('#sTitle')).toHaveText('Priya Shah');
-    // Nothing noted yet, so there's no line about it.
-    await expect(sheet.locator('#caughtText')).toBeHidden();
-    await expect(sheet).not.toContainText('No catch-ups noted yet');
-    await sheet.locator('#reachToday').click();
-    await expect(sheet.locator('#caughtText')).toHaveText('Last checked in today.');
+    await page.locator('#friends').getByText('Tom Nguyen').first().click();
+    const card = page.locator('#caughtBox');
+    await expect(card).toBeVisible();
+    for (const line of ['Last caught up', 'Last checked in', 'No catch-ups']) await expect(card).not.toContainText(line);
+    await card.locator('#reachToday').click();
+    await expect(toast(page)).toContainText('Tom');
+    await expect(card).not.toContainText('Last checked in');
   });
 
   test('on a friend’s page, the day comes first and starts on today', async ({ page }) => {
