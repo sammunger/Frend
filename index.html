@@ -2961,11 +2961,14 @@ function tlText(x,fid){
 }
 const TLF={g:'all',f:'all'},TLX=new Set();
 const TLGROUPS={together:['catch','regular','idea','plan','trip','met'],checkins:['reach','them'],notes:['note','news','thanks','day','bday','tough']};
-function tlChips(key){return [['all','All'],['together','Together'],['checkins','Check-ins'],['notes','Notes']].map(([k,l])=>'<button type="button" class="chip" data-tlf="'+k+'" aria-pressed="'+(TLF[key]===k)+'">'+l+'</button>').join('')}
+const TL_CONTACT=['reach','them'];
+const tlMain=()=>tlEntries(null).filter(x=>!TL_CONTACT.includes(x.k));
+function tlChips(key){return [['all','All'],['together','Together'],['checkins','Check-ins'],['notes','Notes']].filter(([k])=>key==='f'||k!=='checkins').map(([k,l])=>'<button type="button" class="chip" data-tlf="'+k+'" aria-pressed="'+(TLF[key]===k)+'">'+l+'</button>').join('')}
 function weekOf(d){const t=parse(d),m=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7));return ymd(m)}
 function tlHtml(fid){
-  const key=fid?'f':'g',flt=TLF[key];$(fid?'fTlF':'tlF').innerHTML=tlChips(key);
-  let all=tlEntries(fid);if(flt!=='all')all=all.filter(x=>TLGROUPS[flt].includes(x.k));
+  const key=fid?'f':'g';let flt=TLF[key];$(fid?'fTlF':'tlF').innerHTML=tlChips(key);
+  if(!fid&&flt==='checkins'){TLF.g=flt='all'}
+  let all=fid?tlEntries(fid):tlMain();if(flt!=='all')all=all.filter(x=>TLGROUPS[flt].includes(x.k));
   const T=today(),nowId=fid?'fTlNow':'tlNow',reg=TLREG[key]=[];
   // in Everything, a week's check-ins sit together on one line until you open them
   if(flt==='all'){
@@ -2975,7 +2978,7 @@ function tlHtml(fid){
       out.push(x)});
     all=out;
   }
-  if(!all.length)return '<li class="muted" style="padding:10px 0 10px 26px">'+(flt!=='all'?'Nothing to show here yet.':fid?'Nothing yet. Catch-ups, plans, big days and notes will build a story here.':'Your timeline fills up as you log catch-ups and check-ins, plan time together and note the little things.')+'</li>';
+  if(!all.length)return '<li class="muted" style="padding:10px 0 10px 26px">'+(flt!=='all'?'Nothing to show here yet.':fid?'Nothing yet. Catch-ups, plans, big days and notes will build a story here.':'Your timeline fills up as you catch up, plan time together and note the little things.')+'</li>';
   let h='',mon='',now=false,yr='';
   const marker=()=>'<li class="tlnow" id="'+nowId+'"><span>Today · '+esc(fmtDay(parse(T)))+'</span></li>';
   all.forEach(x=>{
@@ -3015,7 +3018,7 @@ function tlRefresh(fid){if(fid){$('fTlList').innerHTML=tlHtml(fid)}else renderTi
 function tlScroll(id){requestAnimationFrame(()=>{const n=$(id);if(!n)return;const box=id==='tlNow'?$('tlBox'):null;if(box){box.scrollTop+=n.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight/3}else n.scrollIntoView({block:'center'})})}
 function sizeTl(force){if(view!=='timeline'&&!force)return;const box=$('tlBox'),top=box.getBoundingClientRect().top,nav=document.querySelector('.tabs').getBoundingClientRect().top;box.style.height=Math.max(260,Math.floor(nav-top-4))+'px'}
 addEventListener('resize',sizeTl);
-function renderTimelineView(){$('tlList').innerHTML=tlHtml(null);$('tlF').hidden=!tlEntries(null).length}
+function renderTimelineView(){$('tlList').innerHTML=tlHtml(null);$('tlF').hidden=!tlMain().length}
 function refreshFriendTl(){if(!$('veil').hidden&&draft&&!$('fTime').hidden){$('fTlList').innerHTML=tlHtml(draft.id);storyHead(friendById(draft.id))}}
 
 /* editing an entry */
@@ -4851,7 +4854,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='61';
+const APP_VERSION='62';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
