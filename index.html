@@ -410,8 +410,8 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
 
 
   <section id="bdaySec">
-    <div class="sec-h"><h2>Coming up</h2><button class="btn quiet k" data-act="newPlan">Plan a catch-up</button></div>
-    <ul id="bdays" class="list"></ul>
+    <div class="sec-h"><h2>The week ahead</h2></div>
+    <ul id="bdays" class="tl wkl"></ul>
     <button id="icsBtn" class="btn quiet sm" style="margin-top:4px" hidden>Add birthdays and big days to my calendar</button>
   </section>
   <section id="bkSec" hidden><div id="bkCard" class="sug"></div></section>
@@ -710,6 +710,18 @@ label.jrow{cursor:pointer}
 .tle.fut .dot{background:var(--bg);box-shadow:inset 0 0 0 3px var(--dc),0 0 0 3px var(--bg)}
 .tle:active{opacity:.6}
 .tlnow{display:flex;align-items:center;gap:8px;margin:16px 0 8px;scroll-margin:120px}
+.k-trip{--dc:#5fb3ae}
+.k-mem{--dc:light-dark(#b9b2a6,#6d665c)}
+#bdaySec .sec-h{margin-bottom:4px}
+.wkl{margin-top:2px}
+#bdaySec #icsBtn{margin:2px 0 0 18px;padding-inline:8px}
+.wkl .tle .tx span b{display:inline;font-weight:700;color:var(--ink)}
+.wkl .tle time{font-weight:700}
+.wkl .tle.now time{color:var(--coral)}
+.wkl .wkq{padding:6px 0 8px 26px;color:var(--soft)}
+.wkl .wkall{display:flex;align-items:center;gap:12px;width:100%;padding:8px 0 2px;background:none;border:0;font:inherit;font-weight:800;font-size:15px;color:var(--soft);text-align:start}
+.wkl .wkall .dot{flex:none;width:14px;height:14px;display:grid;place-items:center;position:relative;z-index:1;background:var(--bg);border-radius:50%}
+.wkl .wkall .dot svg{width:12px;height:12px}
 .tlnow::after{content:'';flex:1;height:2px;background:var(--coral);border-radius:2px}
 .tlnow span{background:var(--coral);color:var(--on-coral);font-weight:800;font-size:13px;padding:4px 12px;border-radius:999px;position:relative;z-index:1}
 .seg button{font-size:15px}
@@ -3543,12 +3555,30 @@ function upcoming(){
   return out.filter(x=>x.n.days<=45).sort((a,b)=>a.n.days-b.n.days);
 }
 function renderBdays(){
-  const up=upcoming();$('bdaySec').hidden=!S.friends.length;
+  const up=upcoming().filter(x=>x.n.days<=7);$('bdaySec').hidden=!S.friends.length;
   $('icsBtn').hidden=!canSave()||!S.friends.some(f=>f.birthday||f.days.length);
-  $('bdays').innerHTML=up.length?up.map(({f,n,sub,label,trip,plan,day})=>plan?planItem(plan,n):trip?'<li><button class="item" data-act="tripEdit" data-tid="'+esc(trip.id)+'"><span class="av trip"><svg aria-hidden="true"><use href="#mark"/></svg></span><span class="t"><span class="n">Trip to '+esc(trip.place)+'</span><span class="s">'+(()=>{const k=friendsIn(trip.place,trip.geo).length;return k?k+NB+(k===1?'friend':'friends')+' there':'Add friends who live there'})()+'</span></span><span class="when"><b>'+esc(fmtDay(n.date))+'</b><br>'+(tripPhase(trip)==='active'?'now':inDays(n.days))+'</span></button></li>':'<li><button class="item" '+(day?'data-act="dayEdit" data-id="'+esc(f.id)+'" data-did="'+esc(day.id)+'"':'data-act="bdayOpen" data-id="'+esc(f.id)+'"')+'>'+avatar(f)+'<span class="t"><span class="n">'+esc(f.name)+'</span><span class="s">'+esc(sub)+'</span></span><span class="when"><b>'+esc(fmtDay(n.date))+'</b><br>'+inDays(n.days)+'</span></button></li>').join('')
-    :'<li class="muted" style="padding:14px 2px">Nothing in the next six weeks.</li>';
+  $('bdays').innerHTML=weekRows(up);
 }
 
+
+/* The week ahead on Home: what's coming in the next seven days, with the one thing worth thinking about now
+   (a gift idea, a booking, who'll be around). The same dots and colours as the Timeline. */
+function weekRows(up){
+  const when=n=>n.days<=0?'Today':n.days===1?'Tomorrow':dfmt(n.date,{weekday:'short',day:'numeric'});
+  const row=(k,n,act,t,sub)=>'<li><button type="button" class="tle k-'+k+(n.days>0?' fut':' now')+'" '+act+'><span class="dot"></span><span class="tx"><b>'+esc(t)+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</span><time>'+esc(when(n))+'</time></button></li>';
+  const h=up.map(x=>{
+    const {f,n,trip,plan,day,label}=x;
+    if(plan){const fs=plan.ids.map(friendById).filter(Boolean);return row('plan',n,'data-act="planOpen" data-pid="'+esc(plan.id)+'"',plan.what||'Catch-up','With '+esc(namesOf(plan.ids))+(plan.time?' · '+esc(fmtTime(plan.time)):''))}
+    if(trip){const k=friendsIn(trip.place,trip.geo).length;return row('trip',n,'data-act="tripEdit" data-tid="'+esc(trip.id)+'"','Trip to '+trip.place,k?k+NB+(k===1?'friend':'friends')+' there':'')}
+    const nm=first(f.name);
+    if(day)return row('day',n,'data-act="dayEdit" data-id="'+esc(f.id)+'" data-did="'+esc(day.id)+'"',day.text.trim(),esc(nm));
+    if(label==='Remembering')return row('mem',n,'data-act="bdayOpen" data-id="'+esc(f.id)+'"','Remembering '+nm,'Their birthday');
+    const gift=(f.gift||'').split('\n')[0].trim();
+    return row('bday',n,(n.days>0?'data-act="giftOpen"':'data-act="bdaySay"')+' data-id="'+esc(f.id)+'"',nm+'’s birthday',gift?'Gift idea: <b>'+esc(gift)+'</b>':n.days>0?'Any gift ideas?':'Say happy birthday');
+  }).join('');
+  return (h||'<li class="wkq">A quiet week ahead. <button type="button" class="nlink" data-act="newPlan">Plan a catch-up?</button></li>')+
+    '<li><button type="button" class="wkall" data-act="seeTl"><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Everything on Timeline</button></li>';
+}
 function reflectionToday(){
   if(!S.meta.salt)S.meta.salt=uid();
   const rand=seeded(hash('reflect|'+S.meta.salt)),perm=REFLECT.map((_,i)=>i);
@@ -4503,6 +4533,9 @@ document.addEventListener('click',e=>{
   else if(a==='addNamed')openSheet(null,nameCase($('q').value.trim().replace(/\s+/g,' ')));
   else if(a==='open'){if(!$('veil').hidden&&draft&&draft.id===b.dataset.id){$('sheet').scrollTop=0;return}const wasOpen=!$('veil').hidden;if(wasOpen){closeVeil('veil');draft=null}openSheet(b.dataset.id);if(!wasOpen){nameGlide(b);emblemGlide(b)}}
   else if(a==='bdayOpen'){openSheet(b.dataset.id);fTab('about')}
+  else if(a==='seeTl'){show('timeline')}
+  else if(a==='giftOpen'){openSheet(b.dataset.id);fTab('notes');setTimeout(()=>{const g=$('fGift');if(g)g.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'})},420)}
+  else if(a==='bdaySay'){const f=friendById(b.dataset.id);if(f)openComposer('friend',f,'birthday')}
   else if(a==='dayEdit'){const f=friendById(b.dataset.id),d=f&&f.days.find(x=>x.id===b.dataset.did);if(d)openEntry({d:d.date,k:'day',ids:[f.id],what:d.text,src:{t:'day',fid:f.id,id:d.id}})}
   else if(a==='tripEdit'){editTrip(b.dataset.tid)}
   else if(a==='giftOpen'){openSheet(b.dataset.id);fTab('notes');setTimeout(()=>{$('fGift').scrollIntoView({block:'center'});$('fGift').focus()},250)}
@@ -4871,7 +4904,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='68';
+const APP_VERSION='69';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
