@@ -260,11 +260,21 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
 .brief li b{color:#f3efe9}
 .think .ftip{margin:0 0 18px;padding:12px 16px;background:rgba(255,255,255,.12);border-radius:18px;max-width:30em}
 .think.calm{padding-bottom:84px}
-.ci{background:var(--card);border-radius:30px;padding:20px}
+.ci{background:light-dark(#e3f2f0,#162a2c);border-radius:30px;padding:20px}
+.ci .spark{background:light-dark(#f6fbfa,#10201f)}
+.ci .done{display:flex;align-items:center;gap:10px;margin:2px 0 0;min-width:0}
+.ci .done h3{margin:0;min-width:0;overflow-wrap:anywhere}
+.ci .done .hname{color:inherit}
+.tickc{flex:none;width:30px;height:30px;border-radius:50%;background:var(--sun);display:grid;place-items:center}
+.tickc svg{width:18px;height:18px}
+.tickc path{fill:none;stroke:#191714;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ci .ciother{gap:7px;padding-inline:12px 15px;background:light-dark(#f6fbfa,#10201f)}
+.ci .ciother svg{width:15px;height:15px;margin-inline-end:6px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.ci.calm .lbl{padding-inline-end:140px}
 .ci .lbl{margin:0 0 4px;color:light-dark(#b8431c,#ff9a73)}
 .ci h3{font-size:clamp(30px,9vw,38px);margin-bottom:6px}
 .ci .since{margin:0 0 10px;color:var(--soft)}
-.ci .spark{margin:0 0 16px;padding:12px 16px;background:var(--bg);border-radius:18px}
+.ci .spark{margin:0 0 16px;padding:12px 16px;border-radius:18px}
 .ci .row.fill .btn{font-size:16px;padding-inline:12px}
 .ci .row.sec{margin-top:6px;gap:0;justify-content:space-between;flex-wrap:nowrap}
 .ci .row.sec .btn{padding-inline:8px;font-size:16px;white-space:nowrap}
@@ -3150,7 +3160,11 @@ function renderCheckin(){
   const tgt=ciTarget(),doneIds=ciToday().filter(id=>friendById(id));
   if(S.meta.ciDone===today()){
     const ws=(doneIds.length?doneIds:[S.meta.ciWho]).filter(id=>friendById(id));box.classList.add('calm');
-    box.innerHTML='<p class="k lbl">Today’s check-in'+(tgt>1?'s':'')+'</p><p><b>'+(ws.length?'You checked in with '+esc(namesOf(ws))+'.':'Checked in for today.')+'</b> Small, regular contact keeps friendships warm.</p><button class="btn" data-act="ciMore">Check in with someone else</button>'+ciNewHtml(true);return;
+    const who=ws.length?namesOf(ws):'Done for today';
+    box.innerHTML='<p class="k lbl">Today’s check-in'+(tgt>1?'s':'')+'</p>'+
+      '<div class="done"><h3'+(who.length>15?' class="long"':'')+'>'+(ws.length===1?'<button type="button" class="hname" data-act="open" data-id="'+esc(ws[0])+'">'+esc(who)+'</button>':esc(who))+'</h3><span class="tickc" role="img" aria-label="Checked in"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg></span></div>'+
+      '<div class="ctools"><button type="button" class="btn sm ciother" data-act="ciMore" aria-label="Check in with someone else"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Someone else</button></div>'+
+      ciNewHtml(true);return;
   }
   if(S.meta.snooze===today()){
     box.classList.add('calm');
@@ -3190,13 +3204,13 @@ function ciNewHtml(open){
   const f=friendById(ciDraft.fid),nm=first(f.name),saved=ciNewSaved();
   if(!open)return '<button type="button" class="btn quiet ciopen" data-act="ciNewOpen">Anything new from '+esc(ids.length>1?namesOf(ids):nm)+'?</button>';
   const kd=LKINDS.find(x=>x[0]===ciDraft.kind)||LKINDS[0];
-  return '<div class="cinew"><p><b>'+(ids.length>1?'Anything new?':'Anything new from '+esc(nm)+'?')+'</b> <em class="muted" style="font-style:normal;font-weight:600">(optional)</em></p>'+
+  return '<div class="cinew"><p><b>'+(ids.length>1?'Anything new?':'Anything new from '+esc(nm)+'?')+'</b></p>'+
     (ids.length>1?'<select id="ciNewFor" class="in-t" aria-label="About">'+ids.map(id=>'<option value="'+esc(id)+'"'+(id===ciDraft.fid?' selected':'')+'>'+esc(friendById(id).name)+'</option>').join('')+'</select>':'')+
     '<select id="ciNewKind" class="in-t" aria-label="What kind">'+LKINDS.map(([k,l])=>'<option value="'+k+'"'+(k===kd[0]?' selected':'')+'>'+l+'</option>').join('')+'</select>'+
     '<div class="addrow"><input id="ciNewText" class="in-t" maxlength="200" aria-label="What’s new" placeholder="'+esc(kd[2])+'" value="'+esc(ciDraft.text)+'"><button type="button" class="btn" data-act="ciNewAdd">Add</button></div>'+
     '<div class="dayrow"'+(kd[0]==='day'?'':' hidden')+'><input type="date" id="ciNewDate" class="in-t" aria-label="Date of the big day" value="'+esc(ciDraft.date)+'"><label class="check"><input type="checkbox" id="ciNewYearly"'+(ciDraft.yearly?' checked':'')+'> Every year</label></div>'+
     (saved.length?'<ul class="litems">'+saved.map(it=>{const g=friendById(it.fid);return '<li><span>'+esc(it.text)+'<em>'+esc((ids.length>1?first(g.name)+' · ':'')+(LKINDS.find(x=>x[0]===it.kind)||LKINDS[0])[1])+'</em></span></li>'}).join('')+'</ul>':'')+
-    '<small>Heard back? Add it here any time today.</small></div>';
+    '</div>';
 }
 function ciNewAdd(){
   const d=ciDraft,f=friendById(d.fid);if(!f)return;
@@ -4857,7 +4871,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='67';
+const APP_VERSION='68';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}

@@ -17,7 +17,11 @@ test.describe('Today’s check-in, in two steps', () => {
     // No sheet asks "Anything new?" before they've had a chance to reply.
     await expect(page.locator('#lveil')).toBeHidden();
     await expect(toast(page)).toContainText('Checked in with');
-    await expect(card).toContainText('You checked in with ' + who.split(' ')[0]);
+    // Done: the name with a tick, a small way to check in with someone else, and nothing more to read.
+    await expect(card.locator('.done h3')).toHaveText(who.split(' ')[0]);
+    await expect(card.getByRole('img', { name: 'Checked in' })).toBeVisible();
+    await expect(card.getByRole('button', { name: 'Check in with someone else' })).toBeVisible();
+    await expect(card).not.toContainText('Heard back');
     const data = await saved(page);
     const f = data.friends.find(x => x.name === who);
     expect(f.lastReach).toBe(TODAY);
