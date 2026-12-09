@@ -787,8 +787,9 @@ button.ytag{border:0;color:inherit;font:inherit;font-weight:700;font-size:15px;c
 .hold-t.holding::after{transform:scaleX(1);transition:transform .6s linear}
 .x.hold-t{border-radius:50%}
 .hold-t.held::after{transform:scaleX(1);opacity:.45;transition:opacity .2s}
-.clr{position:fixed;z-index:100000;width:30px;height:30px;border:0;border-radius:50%;background:color-mix(in srgb,var(--soft) 22%,transparent);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
-.clr svg{width:14px;height:14px}
+.clr{position:absolute;z-index:3;margin:0;width:30px;height:30px;border:0;border-radius:50%;background:color-mix(in srgb,var(--soft) 22%,transparent);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0;line-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.clr::before{content:"";position:absolute;inset:-5px}
+.clr svg{display:block;width:14px;height:14px;flex:none}
 .clr[hidden]{display:none}
 input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-right:42px}
 .pk-q{padding-right:34px}
@@ -1901,24 +1902,28 @@ document.addEventListener('click',e=>{
   e.preventDefault();e.stopPropagation();
 },true);
 
-/* A small x clears whatever you are typing. */
+/* A small x clears whatever you are typing.
+   It sits inside the field's own box, so it scrolls with the field and never drifts when the iPhone
+   keyboard moves the page. It is centred in the field, as far from the right edge as from the top. */
 (function(){
   const btn=document.createElement('button');btn.type='button';btn.className='clr';btn.hidden=true;btn.setAttribute('aria-label','Clear text');
   btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
-  document.body.appendChild(btn);let cur=null;
+  let cur=null;const D=30;
   const ok=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&['text','search',''].includes((el.getAttribute('type')||'').toLowerCase())))&&!el.readOnly&&!el.disabled;
   const place=()=>{
-    if(!cur||!ok(cur)||document.activeElement!==cur||!cur.value){btn.hidden=true;return}
-    const r=cur.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight){btn.hidden=true;return}
-    btn.style.left=(r.right-38)+'px';btn.style.top=(cur.tagName==='TEXTAREA'?r.top+8:r.top+r.height/2-15)+'px';btn.hidden=false;
+    if(!cur||!ok(cur)||document.activeElement!==cur||!cur.value||!cur.isConnected){btn.hidden=true;return}
+    const box=cur.closest('.pk-field')||cur,r=box.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight){btn.hidden=true;return}
+    if(btn.previousElementSibling!==cur)cur.after(btn);
+    btn.hidden=false;btn.style.left=btn.style.top='0px';
+    const o=btn.getBoundingClientRect(),area=cur.tagName==='TEXTAREA'?46:r.height,inset=Math.max(6,Math.min(14,(area-D)/2));
+    btn.style.left=(r.right-inset-D-o.left)+'px';btn.style.top=(r.top+(area-D)/2-o.top)+'px';
   };
   document.addEventListener('focusin',e=>{cur=ok(e.target)?e.target:null;place()});
   document.addEventListener('focusout',()=>setTimeout(place,0));
   document.addEventListener('input',e=>{if(e.target===cur)place()},true);
-  document.addEventListener('scroll',()=>{if(cur)place()},true);
   addEventListener('resize',()=>{if(cur)place()});
   btn.addEventListener('pointerdown',e=>e.preventDefault());
-  btn.addEventListener('click',()=>{if(!cur)return;cur.value='';cur.dispatchEvent(new Event('input',{bubbles:true}));cur.focus();place()});
+  btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(!cur)return;cur.value='';cur.dispatchEvent(new Event('input',{bubbles:true}));cur.focus();place()});
   setInterval(()=>{if(cur&&!btn.hidden)place()},400);
 })();
 
@@ -4851,7 +4856,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='61';
+const APP_VERSION='62';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
