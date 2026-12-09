@@ -513,7 +513,7 @@ textarea.in-t{min-height:80px;resize:vertical}
 .caught .when{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 .caught .when label{font-weight:800;font-size:15px;color:var(--soft)}
 .caught .when input[type=date]{flex:1 1 9.5em;width:auto;min-width:9.5em}
-.caught .when .btn{flex:none}
+.caught .when .rel{flex:none;min-width:5.2em;font-weight:800;font-size:15px;color:var(--soft)}
 .dayrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:8px}
 .foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:24px}
 .danger{color:#c2452d}
@@ -820,7 +820,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     <span id="sEm" class="av em sem" aria-hidden="true" hidden></span><h2 id="sTitle" class="tapname">Add a friend</h2><p id="sSub" class="muted" style="margin:-2px 0 12px;font-size:15px" hidden></p>
     <div id="caughtBox" class="caught">
       <p id="caughtText"></p><p id="sideNote" class="muted" style="font-size:15px" hidden></p>
-      <div class="when"><label for="caughtDate">When?</label><input type="date" id="caughtDate" class="in-t"><button type="button" class="btn sm quiet" id="caughtReset" hidden>Today</button></div>
+      <div class="when"><label for="caughtDate">When?</label><input type="date" id="caughtDate" class="in-t"><span id="caughtRel" class="rel" aria-live="polite">Today</span></div>
       <div class="row fill"><button type="button" class="btn pri" id="caughtToday">Caught up</button><button type="button" class="btn" id="reachToday">Checked in</button><button type="button" class="btn" id="msgBtn">Message</button></div>
     </div>
     <div class="tabs2" id="fTabs" role="group" aria-label="Show"><button type="button" data-ftab="notes" aria-pressed="true">Notes</button><button type="button" data-ftab="time" aria-pressed="false" id="fTimeTab">Story</button><button type="button" data-ftab="about" aria-pressed="false">Details</button></div>
@@ -3824,7 +3824,7 @@ function openSheet(id,name){
   const uniq=k=>[...new Map(S.friends.map(f=>(f[k]||'').trim()).filter(Boolean).map(v=>[gkey(v),v])).values()].sort();
   drawMetQ();drawIntQ();$('fTier').value=draft.tier||'good';tierHint();$('fGift').value=draft.gift||'';
   ['caughtDate','noteIn','ideaIn','dayText','dayDate','thanksIn'].forEach(k=>$(k).value='');$('dayYearly').checked=false;
-  $('caughtDate').max=today();$('caughtDate').value=today();$('caughtReset').hidden=true;
+  $('caughtDate').max=today();$('caughtDate').value=today();caughtForUi();
   $('caughtBox').hidden=!f;$('delBtn').hidden=!f;$('fCancel').hidden=!!f;$('fSubmit').textContent=f?'Done':'Add friend';$('fSaved').textContent='';
   fTab(f?'notes':'about');$('fTimeTab').hidden=!f;
   renderDraft();openVeil('veil');fLoading=false;
@@ -3905,7 +3905,8 @@ $('sheet').addEventListener('submit',e=>{
 function caughtDay(){const v=$('caughtDate').value;return v&&v<today()?v:today()}
 function caughtForUi(){
   const el=$('caughtDate');if(!el.value)el.value=today();
-  $('caughtReset').hidden=caughtDay()===today();
+  const d=caughtDay(),n=daysBetween(d,today());
+  $('caughtRel').textContent=n<=0?'Today':n===1?'Yesterday':n<7?dfmt(parse(d),{weekday:'long'}):cap1(ago(d));
 }
 function caughtLog(kind){
   const before=snapS(),d=caughtDay();
@@ -3915,7 +3916,6 @@ function caughtLog(kind){
 }
 $('caughtToday').onclick=()=>caughtLog('catch');
 $('reachToday').onclick=()=>caughtLog('reach');
-$('caughtReset').onclick=()=>{$('caughtDate').value=today();caughtForUi()};
 function tierHint(){
   const t=TIERS.find(x=>x.k===$('fTier').value)||TIERS[2];
   const same=S.friends.filter(f=>f.id!==(draft&&draft.id)&&tierOf(f).k===t.k).length+1;
@@ -4855,7 +4855,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='63';
+const APP_VERSION='64';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
