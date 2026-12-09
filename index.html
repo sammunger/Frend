@@ -258,6 +258,9 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
 .brief ul{margin:4px 0 0;padding:12px 16px 12px 30px;background:rgba(255,255,255,.1);border-radius:18px}
 .brief li{margin-bottom:6px}
 .brief li b{color:#f3efe9}
+.brief li.bmore{margin:10px 0 0;padding-top:8px;border-top:1px solid rgba(255,255,255,.14);list-style:none;margin-inline-start:-14px}
+.brief .bmore button{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0;background:none;border:0;font:inherit;font-weight:800;color:var(--sun);cursor:pointer}
+.brief .bmore svg{width:16px;height:16px}
 .think .ftip{margin:0 0 18px;padding:12px 16px;background:rgba(255,255,255,.12);border-radius:18px;max-width:30em}
 .think.calm{padding-bottom:84px}
 .ci{background:light-dark(#e3f2f0,#162a2c);border-radius:30px;padding:20px}
@@ -2171,7 +2174,7 @@ function renderThink(){
     :['Make time before '+endDay+'. A coffee, a walk or a meal is plenty.','Anything works before '+endDay+': a coffee, a walk or a meal at one of your places.','Keep it simple. An hour together before '+endDay+' is plenty.'][tv%3];
   box.innerHTML=ridge()+'<p class="k lbl">'+esc(lbl)+'</p><h3'+(f.name.length>15?' class="long"':'')+'><button type="button" class="hname" data-act="open" data-id="'+esc(f.id)+'" aria-label="'+esc(f.name)+', open notes">'+esc(f.name)+'<svg class="nchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3><p class="since">'+esc(since)+'</p>'+theirTimeHtml(f)+'<p class="ftip">'+esc(tip)+'</p>'+briefFor(f)+
     (x.pend.length>1?'<p class="alsowk">Also this week: '+x.pend.slice(1).map(id=>'<button type="button" data-act="fswap" data-id="'+esc(id)+'">'+esc(first(friendById(id).name))+'</button>').join(' and ')+'</p>':'')+
-    '<div class="row fill"><button class="btn pri" data-act="caught" data-id="'+esc(f.id)+'">Caught up</button></div><div class="row fill" style="margin-top:8px">'+(pl?'<button class="btn" data-act="planOpen" data-pid="'+esc(pl.id)+'">See plan</button>':'<button class="btn" data-act="plan" data-id="'+esc(f.id)+'">Plan it</button>')+'<button class="btn" data-act="ideas" data-id="'+esc(f.id)+'">Catch-up ideas</button></div>'+
+    '<div class="row fill"><button class="btn pri" data-act="caught" data-id="'+esc(f.id)+'">Caught up</button>'+(pl?'<button class="btn" data-act="planOpen" data-pid="'+esc(pl.id)+'">See plan</button>':'<button class="btn" data-act="plan" data-id="'+esc(f.id)+'">Plan it</button>')+'</div>'+
     '<div class="ctools">'+(fo.order.length>1?'<button type="button" class="icb" data-act="fnext" aria-label="Someone else" title="Someone else"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'')+'<button type="button" class="icb" data-act="fskip" aria-label="Not this '+P.unit+'" title="Not this '+P.unit+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
 }
 
@@ -2715,7 +2718,8 @@ function briefFor(f){
   if(f.interests.length)add('Loves',f.interests.join(', '));
   const open=f.ideas.filter(i=>!i.done).slice(0,2);if(open.length)add('Ideas',open.map(i=>i.text).join('; '));
   if(f.thanks.length)add('You appreciate',f.thanks[f.thanks.length-1].text);
-  return '<details class="brief"><summary>Before you catch up</summary><ul>'+(li.length?li.join(''):'<li>Nothing noted yet. Ask what’s new, then note it afterwards with the + button.</li>')+'</ul></details>';
+  return '<details class="brief"><summary>Before you catch up</summary><ul>'+(li.length?li.join(''):'<li>Nothing noted yet. Ask what’s new, then note it afterwards.</li>')+
+    '<li class="bmore"><button type="button" data-act="ideas" data-id="'+esc(f.id)+'">Catch-up ideas<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li></ul></details>';
 }
 
 /* ---------- moving to a new city ---------- */
@@ -4904,7 +4908,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='69';
+const APP_VERSION='70';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
