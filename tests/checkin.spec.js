@@ -1,0 +1,65 @@
+const { test, expect, seed, book, saved, open, toast, TODAY } = require('./support');
+
+const friends = () => [
+  { id: 'f-priya', name: 'Priya Shah', tier: 'close', met: 'Uni' },
+  { id: 'f-tom', name: 'Tom Nguyen', tier: 'good' },
+  { id: 'f-ana', name: 'Ana Lima', tier: 'good' },
+];
+
+test.describe('Today’s check-in, in two steps', () => {
+  test('Checked in is noted straight away, and anything new can be added later', async ({ page }) => {
+    await seed(page, book(friends(), { meta: { seenIntro: true, seenSetup: true, settings: { checkin: 'daily' } } }));
+    await open(page);
+    const card = page.locator('#ci');
+    const who = (await card.locator('h3').innerText()).trim();
+    await card.locator('[data-act="reached"]').click();
+
+    // No sheet asks "Anything new?" before they've had a chance to reply.
+    await expect(page.locator('#lveil')).toBeHidden();
+    await expect(toast(page)).toContainText('Checked in with');
+    await expect(card).toContainText('You checked in with ' + who.split(' ')[0]);
+    const data = await saved(page);
+    const f = data.friends.find(x => x.name === who);
+    expect(f.lastReach).toBe(TODAY);
+    expect(data.events).toEqual([expect.objectContaining({ type: 'reach', ids: [f.id], date: TODAY })]);
+    expect(data.meta.ciDone).toBe(TODAY);
+
+    // Later that day, after hearing back, the field is still on the card.
+    await page.reload();
+    const first = who.split(' ')[0];
+    await expect(card).toContainText('Anything new from ' + first + '?');
+    await card.locator('#ciNewKind').selectOption('news');
+    await card.locator('#ciNewText').fill('Got the job');
+    await card.locator('[data-act="ciNewAdd"]').click();
+    await expect(toast(page)).toContainText('Saved to ' + first);
+    await expect(card.locator('.litems')).toContainText('Got the job');
+    const g = (await saved(page)).friends.find(x => x.id === f.id);
+    expect(g.news).toEqual([expect.objectContaining({ text: 'Got the job', date: TODAY })]);
+  });
+
+  test('the field quietly goes the next day', async ({ page }) => {
+    const fr = friends();
+    fr[0].lastReach = '2026-12-07'; fr[0].reaches = ['2026-12-07'];
+    await seed(page, book(fr, { meta: { seenIntro: true, seenSetup: true, settings: { checkin: 'daily' }, ciDone: '2026-12-07', ciWho: 'f-priya', ciLog: { date: '2026-12-07', ids: ['f-priya'] } } }));
+    await open(page);
+    await expect(page.locator('#ci [data-act="reached"]')).toBeVisible();
+    await expect(page.locator('#ci .cinew, #ci .ciopen')).toHaveCount(0);
+  });
+
+  test('with two a day, the first person’s field waits behind a quiet button', async ({ page }) => {
+    await seed(page, book(friends(), { meta: { seenIntro: true, seenSetup: true, settings: { checkin: 'twice' } } }));
+    await open(page);
+    const card = page.locator('#ci');
+    const who = (await card.locator('h3').innerText()).trim();
+    await card.locator('[data-act="reached"]').click();
+    await expect(card.locator('h3')).not.toHaveText(who);
+    const btn = card.locator('[data-act="ciNewOpen"]');
+    await expect(btn).toHaveText('Anything new from ' + who.split(' ')[0] + '?');
+    await btn.click();
+    await expect(card.locator('#ciNewText')).toBeFocused();
+    await card.locator('#ciNewText').fill('Training for a half marathon');
+    await card.locator('#ciNewText').press('Enter');
+    const f = (await saved(page)).friends.find(x => x.name === who);
+    expect(JSON.stringify(f.notes)).toContain('Training for a half marathon');
+  });
+});
