@@ -820,7 +820,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
   <form id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle" autocomplete="off">
     <span id="sEm" class="av em sem" aria-hidden="true" hidden></span><h2 id="sTitle" class="tapname">Add a friend</h2><p id="sSub" class="muted" style="margin:-2px 0 12px;font-size:15px" hidden></p>
     <div id="caughtBox" class="caught">
-      <p id="caughtText"></p><p id="sideNote" class="muted" style="font-size:15px" hidden></p>
+      <p id="sideNote" class="muted" style="font-size:15px" hidden></p>
       <div class="when"><label for="caughtDate">When?</label><input type="date" id="caughtDate" class="in-t"><span id="caughtRel" class="rel" aria-live="polite">Today</span></div>
       <div class="row fill"><button type="button" class="btn pri" id="caughtToday">Caught up</button><button type="button" class="btn" id="reachToday">Checked in</button><button type="button" class="btn" id="msgBtn">Message</button></div>
     </div>
@@ -892,7 +892,6 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
   <form id="csheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="cTitle" autocomplete="off">
     <h2 id="cTitle">New circle</h2>
     <div id="cActions" class="caught">
-      <p id="cCaught"></p>
       <div class="row fill"><button type="button" class="btn pri" id="cCaughtBtn">Caught up together</button><button type="button" class="btn" id="cMsgBtn">Message them</button></div>
     </div>
     <label class="f" style="margin-top:14px"><span>Circle name</span><input id="cName" class="in-t" required maxlength="50" placeholder="Uni mates, church crew, the hiking group…"></label>
@@ -3837,7 +3836,6 @@ function openSheet(id,name){
 }
 const delBtn=(k,i)=>'<button type="button" class="x" data-del="'+k+'" data-i="'+i+'" aria-label="Remove">×</button>';
 function renderDraft(){
-  $('caughtText').textContent=(draft.last?'Last caught up '+ago(draft.last):'No catch-ups noted yet')+(draft.lastReach?' \u00b7 last checked in '+ago(draft.lastReach):'')+(draft.lastTheirs?' \u00b7 they reached out '+ago(draft.lastTheirs):'')+'.';
   const cut90=addDays(today(),-90),mine=(draft.reaches||[]).filter(d=>d>=cut90).length,theirs=(draft.theirs||[]).filter(d=>d>=cut90).length;
   $('sideNote').hidden=!(S.meta.usesTheirs&&mine>=4&&theirs===0);
   $('sideNote').textContent='Lately it has mostly been you reaching out. That is okay, life gets busy. Just something to notice.';
@@ -3964,7 +3962,6 @@ $('cDay').addEventListener('click',e=>{const b=e.target.closest('[data-cday]');i
 $('cNext').addEventListener('change',e=>{const v=e.target.value;if(!v)return;cdraft.sched.anchor=v;cdraft.sched.day=parse(v).getDay();renderSched()});
 const cPeopleHtml=(ms,rm)=>ms.map(f=>rm?'<li><div class="item"><button type="button" class="item-main" data-cfriend="'+esc(f.id)+'">'+avatar(f)+'<span class="t"><span class="n">'+esc(f.name)+'</span>'+(f.place?'<span class="s">'+esc(f.place)+'</span>':'')+'</span></button><button type="button" class="x" data-cout="'+esc(f.id)+'" aria-label="Take '+esc(first(f.name))+' out of this circle">\u00d7</button></div></li>':'<li><button type="button" class="item" data-cfriend="'+esc(f.id)+'">'+avatar(f)+'<span class="t"><span class="n">'+esc(f.name)+'</span>'+(f.place?'<span class="s">'+esc(f.place)+'</span>':'')+'</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>').join('');
 function renderCDraft(){
-  $('cCaught').textContent=cdraft.last?'You last got together '+ago(cdraft.last)+'.':'No group catch-ups noted yet.';
   const fs=S.friends.slice().sort((a,b)=>a.name.localeCompare(b.name));
   $('cAutoNote').hidden=!cdraft.auto;
   if(cdraft.auto){
@@ -4860,7 +4857,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='65';
+const APP_VERSION='67';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
