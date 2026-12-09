@@ -106,14 +106,17 @@ test.describe('Small touches on Home', () => {
 });
 
 test.describe('Seasons and evenings', () => {
-  test('November brings jacarandas to the Home hills', async ({ page }) => {
-    await guard(page);
-    await page.clock.setFixedTime(new Date('2026-11-12T10:00:00+10:00'));
-    await seed(page, book(friends()));
-    await open(page);
-    await expect(page.locator('#think .season circle').first()).toBeAttached();
-    expect(await page.locator('#think .season circle[fill="#9b7fd6"]').count()).toBeGreaterThan(5);
-  });
+  // The hills keep to the day itself: the sun by day, the moon and stars by night. No seasonal decorations.
+  for (const when of ['2026-11-12T10:00:00+10:00', '2026-12-09T15:00:00+10:00', '2026-07-10T07:00:00+10:00']) {
+    test('the Home hills stay plain on ' + when.slice(0, 10), async ({ page }) => {
+      await guard(page);
+      await page.clock.setFixedTime(new Date(when));
+      await seed(page, book(friends()));
+      await open(page);
+      await expect(page.locator('#think .ridge .sun')).toBeAttached();
+      await expect(page.locator('#think .ridge .season, #think .ridge .lights, #think .ridge .drift')).toHaveCount(0);
+    });
+  }
 
   test('after 8 pm the page warms and the greeting quietens', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-08T21:00:00+10:00'));

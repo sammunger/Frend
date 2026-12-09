@@ -189,8 +189,6 @@ section{margin-top:28px}
 .think .ridge{overflow:visible}
 .think .sky{position:absolute;inset:0;z-index:-2;pointer-events:none;transition:opacity .6s}
 .sky-night{background:linear-gradient(#082f35,rgba(8,47,53,0) 75%)}
-.sky-storm{background:linear-gradient(rgba(6,30,34,.35),rgba(6,30,34,0) 70%)}
-.think:has(.lights){padding-bottom:78px}
 /* a whisper of paper grain over the Home art */
 .think::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.09;mix-blend-mode:soft-light;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 /* after a catch-up the sky answers once: the sun lifts and glows, or the stars and lights shimmer */
@@ -207,14 +205,7 @@ section{margin-top:28px}
 .ridge .far{transform:translate(calc(var(--farx,0)*1px),calc(var(--far,0)*1px))}
 .ridge .mid{transform:translate(calc(var(--midx,0)*1px),calc(var(--mid,0)*1px))}
 .ridge .tw{animation:twinkle 3.5s ease-in-out infinite}
-.ridge .drift{animation:drift 24s ease-in-out infinite alternate}
 @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
-@keyframes drift{from{transform:translateX(-6px)}to{transform:translateX(10px)}}
-.ridge .leaf{transform-box:fill-box;animation:leaf 9s ease-in-out infinite}
-.ridge .fog{animation:drift 30s ease-in-out infinite alternate}
-.ridge .fall circle{animation:leaf 11s ease-in-out infinite}
-.ridge .fall circle:nth-child(2){animation-delay:-3s}.ridge .fall circle:nth-child(3){animation-delay:-6s}.ridge .fall circle:nth-child(4){animation-delay:-8s}
-@keyframes leaf{0%{transform:translate(0,0);opacity:0}10%{opacity:1}80%{opacity:1}100%{transform:translate(14px,34px);opacity:0}}
 /* evening: after 8 pm the page warms and dims a touch, and motion eases off */
 html.evening{--bg:light-dark(#f8f2ea,#131210);--card:light-dark(#f3ebe1,#1d1b18)}
 html.evening .think{filter:saturate(.92) brightness(.96)}
@@ -1484,19 +1475,14 @@ const REFLECT=[
 const AVC=['#ffc94a','#ffb199','#9fd3d1','#e8d5b5','#c9b8e8','#b8dba2'];
 const LS='tend-book-v1';
 /* ---------- the hills on Home live through the day ----------
-   The sun crosses the sky from dawn to dusk, a moon and stars come out at night, fairy lights hang
-   there through December, and a summer afternoon sometimes brings a storm cloud. Drawn fresh each time. */
+   The sun crosses the sky from dawn to dusk, and a moon and stars come out at night. Drawn fresh each time. */
 const RG_HZ=[69.5,73.8,68.8,68.8,72.9,69.3,64.8,59.5,53.4,47.5,42];
 const RG_STARS=[[34,30],[78,44],[128,28],[176,40],[232,30],[340,30],[378,48],[106,56]];
-const RG_BULBS=['#ff6a3d','#ffc94a','#9fd3d1','#f3efe9','#b8dba2'];
 function ridgeScene(d){
   d=d||new Date();const h=d.getHours()+d.getMinutes()/60,mo=d.getMonth(),ds=ymd(d);
   const night=h<5.5||h>=19.5,phase=night?'night':h<7.5?'dawn':h<16.5?'day':'eve';
   const seed=[...ds].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
-  // seasons follow the hemisphere you live in; Frend assumes the south until it knows your home
-  const hg=(S.meta.travel||{}).homeGeo||gOf((S.meta.travel||{}).home||''),south=!hg||hg.lat<0,sm=south?mo:(mo+6)%12;
-  const season=sm===10&&south&&(!hg||hg.cc==='AU')?'jacaranda':sm===8?'wattle':sm===9?'blossom':sm>=2&&sm<=4?'autumn':sm>=5&&sm<=7?'winter':'summer';
-  return {phase,night,season,seed,evening:h>=20||h<5,t:night?0:(h-5.5)/14,xmas:mo===11,storm:!night&&(mo===11||mo<2)&&h>=13&&h<19&&seed%3===0};
+  return {phase,night,seed,evening:h>=20||h<5,t:night?0:(h-5.5)/14};
 }
 function ridge(d){
   const sc=ridgeScene(d),{phase,night,t}=sc,f=n=>Math.round(n*10)/10;
@@ -1505,38 +1491,17 @@ function ridge(d){
   const sy=f(hzx+5-36*Math.sin(Math.PI*t));
   const glow={dawn:['#ffb38a',.6,70],day:['#ffe7a3',.2,46],eve:['#ff9a5c',.55,70],night:['#f3efe9',.14,34]}[phase];
   let g='<defs><radialGradient id="rgGlow"><stop offset="0" stop-color="'+glow[0]+'" stop-opacity="'+glow[1]+'"/><stop offset="1" stop-color="'+glow[0]+'" stop-opacity="0"/></radialGradient>'+
-    '<filter id="rgFog" x="-10%" y="-100%" width="120%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>'+(night?'<mask id="rgMoon"><circle cx="300" cy="40" r="10" fill="#fff"/><circle cx="305" cy="36" r="9" fill="#000"/></mask>':'')+'</defs><g class="far">';
+    (night?'<mask id="rgMoon"><circle cx="300" cy="40" r="10" fill="#fff"/><circle cx="305" cy="36" r="9" fill="#000"/></mask>':'')+'</defs><g class="far">';
   // at night, a few warmer stars: one for each friend you were in touch with this month. No count, no gaps.
   if(night){const mo0=today().slice(0,7),seen=new Set();(S.friends||[]).forEach(fr=>{if([...(fr.history||[]),...(fr.reaches||[]),...(fr.theirs||[])].some(x=>x&&x.slice(0,7)===mo0))seen.add(fr.id)});
     g+=[...seen].slice(0,24).map((id,i)=>{let hx=hash('star|'+id),x=14+hx%372,y=8+(hx>>>9)%44;if(Math.abs(x-300)<20&&y>22)x=(x+60)%372+14;return '<circle class="tw mine" style="animation-delay:'+(i*.9%4).toFixed(1)+'s" cx="'+x+'" cy="'+y+'" r="1.5" fill="#ffe7a3"/>'}).join('')}
   if(night)g+=RG_STARS.map(([x,y],i)=>'<circle class="tw" style="animation-delay:'+(i*.7%3.5).toFixed(1)+'s" cx="'+x+'" cy="'+y+'" r="'+(i%3?1.2:1.7)+'" fill="#f3efe9"/>').join('');
   g+=night?'<circle class="glow" cx="300" cy="40" r="34" fill="url(#rgGlow)"/><g class="moon"><circle cx="300" cy="40" r="10" fill="#f3efe9" mask="url(#rgMoon)"/></g>'
-    :'<circle class="glow" cx="'+f(sx)+'" cy="'+sy+'" r="'+glow[2]+'" fill="url(#rgGlow)"/><circle class="sun" cx="'+f(sx)+'" cy="'+sy+'" r="13" fill="'+(phase==='eve'?'#ffb547':'#ffc94a')+'"'+(sc.storm?' opacity=".8"':'')+'/>';
-  const dim=night,storm=sc.storm?'<g class="drift"><path d="M138 60l-4 9M150 60l-4 9M162 60l-4 9M174 60l-4 9" stroke="#b9c8cb" stroke-width="1.7" stroke-linecap="round" opacity=".75"/><g fill="#8fa3a8"><circle cx="140" cy="48" r="11"/><circle cx="157" cy="40" r="15"/><circle cx="176" cy="47" r="11"/><rect x="129" y="48" width="58" height="12" rx="6"/></g><path d="M146 36a15 15 0 0 1 24-4" fill="none" stroke="#c4d2d5" stroke-width="2" stroke-linecap="round" opacity=".8"/></g>':'';
-  g+='<path d="M-24 100C30 50 120 40 190 66s150-8 210-24l30-5v63z" fill="'+(dim?'#11535b':'#155e66')+'"/>'+storm+'</g>'+
+    :'<circle class="glow" cx="'+f(sx)+'" cy="'+sy+'" r="'+glow[2]+'" fill="url(#rgGlow)"/><circle class="sun" cx="'+f(sx)+'" cy="'+sy+'" r="13" fill="'+(phase==='eve'?'#ffb547':'#ffc94a')+'"/>';
+  const dim=night;
+  g+='<path d="M-24 100C30 50 120 40 190 66s150-8 210-24l30-5v63z" fill="'+(dim?'#11535b':'#155e66')+'"/></g>'+
     '<path d="M195.74 100A62 62 0 0 1 304.26 100z" fill="'+(dim?'#e85d35':'#ff6a3d')+'"/><path d="M265.74 100A62 62 0 0 1 374.26 100z" fill="'+(dim?'#8cc3c1':'#9fd3d1')+'"/><path d="M265.74 100A62 62 0 0 1 285 78.82 62 62 0 0 1 304.26 100z" fill="'+(dim?'#eab53f':'#ffc94a')+'"/>';
-  g+=seasonArt(sc,sc.seed);
-  if(sc.xmas){
-    const q=(a,b,c,u)=>[(1-u)*(1-u)*a[0]+2*(1-u)*u*b[0]+u*u*c[0],(1-u)*(1-u)*a[1]+2*(1-u)*u*b[1]+u*u*c[1]];
-    const A=[-4,30],B=[100,50],C=[200,34],D=[300,18],E=[404,32];let i=0,b='';
-    for(const [p0,p1,p2] of [[A,B,C],[C,D,E]])for(const u of [.12,.32,.52,.72,.92]){const [x,y]=q(p0,p1,p2,u);b+='<circle class="tw" style="animation-delay:'+(i*.45%2.7).toFixed(2)+'s" cx="'+f(x)+'" cy="'+f(y+3)+'" r="2.6" fill="'+RG_BULBS[i++%RG_BULBS.length]+'"/>'}
-    g+='<g class="lights mid"><path d="M-4 30Q100 50 200 34T404 32" fill="none" stroke="#f3efe9" stroke-opacity=".35" stroke-width="1"/>'+b+'</g>';
-  }
-  return '<div class="sky sky-'+phase+(sc.storm?' sky-storm':'')+'" aria-hidden="true"></div><svg class="ridge" viewBox="0 0 400 100" aria-hidden="true">'+g+'</svg>';
-}
-/* The seasons on the hills: jacarandas in November, wattle in September, blossom in October, falling leaves
-   in autumn and a low fog in winter. Small, drawn fresh, and still with Reduce Motion. */
-function seasonArt(sc,seed){
-  const f=n=>Math.round(n*10)/10;let x=seed||1;const r=()=>{x=(x*1103515245+12345)>>>0;return (x>>>8)/16777216};
-  const dots=(cx,cy,rad,n,cols,size)=>{let o='';for(let i=0;i<n;i++){const a=r()*Math.PI*2,d=Math.sqrt(r())*rad;o+='<circle cx="'+f(cx+Math.cos(a)*d)+'" cy="'+f(cy+Math.sin(a)*d*.62)+'" r="'+f(size*(.7+r()*.6))+'" fill="'+cols[i%cols.length]+'"/>'}return o};
-  // a little tree standing on the far hill: trunk, two branches, then a canopy of blossom
-  const tree=(tx,ty,k,cols)=>'<path d="M'+tx+' '+(ty+1)+'V'+f(ty-12*k)+'M'+tx+' '+f(ty-6*k)+'l-'+f(6*k)+'-'+f(6*k)+'M'+tx+' '+f(ty-8*k)+'l'+f(7*k)+'-'+f(5*k)+'" stroke="#062226" stroke-width="'+f(2.4*k)+'" stroke-linecap="round" fill="none"/>'+dots(tx,ty-13*k,12*k,Math.round(34*k),cols,2.2*k);
-  const op=sc.night?' opacity=".55"':'';
-  const P={jacaranda:['#9b7fd6','#b49ae6','#8a6cc9'],wattle:['#ffd23f','#f6c21c','#ffe27a'],blossom:['#ffd1dc','#ffb8c9','#fff0f3']}[sc.season];
-  if(P)return '<g class="season far"'+op+'>'+tree(80,57,1.15,P)+tree(126,54,.75,P)+(sc.season==='jacaranda'?'<g class="fall">'+dots(92,64,10,4,['#b49ae6'],1.3)+'</g>':'')+'</g>';
-  if(sc.season==='autumn'){let o='';for(let i=0;i<7;i++){const lx=f(30+r()*330),ly=f(10+r()*40);o+='<ellipse class="leaf" style="animation-delay:'+(i*1.3).toFixed(1)+'s" cx="'+lx+'" cy="'+ly+'" rx="3.4" ry="1.8" fill="'+['#e08a3c','#c8642a','#e9b14a'][i%3]+'" transform="rotate('+Math.round(r()*90)+' '+lx+' '+ly+')"/>'}return '<g class="season"'+op+'>'+o+'</g>'}
-  if(sc.season==='winter'&&sc.phase!=='eve'){const k=sc.phase==='dawn'?1:.55;return '<g class="season far" filter="url(#rgFog)"><rect class="fog" x="-30" y="56" width="460" height="16" rx="8" fill="#f3efe9" opacity="'+f(.3*k)+'"/><rect class="fog" style="animation-delay:-9s" x="-50" y="70" width="480" height="12" rx="6" fill="#f3efe9" opacity="'+f(.24*k)+'"/></g>'}
-  return '';
+  return '<div class="sky sky-'+phase+'" aria-hidden="true"></div><svg class="ridge" viewBox="0 0 400 100" aria-hidden="true">'+g+'</svg>';
 }
 function refreshRidges(){document.querySelectorAll('.think').forEach(b=>{const r=b.querySelector(':scope>.ridge'),k=b.querySelector(':scope>.sky');if(!r)return;const t=document.createElement('div');t.innerHTML=ridge();if(k)k.remove();r.replaceWith(...t.childNodes)})}
 setInterval(refreshRidges,10*60*1000);
@@ -4908,7 +4873,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='70';
+const APP_VERSION='71';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
