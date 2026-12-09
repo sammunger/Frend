@@ -91,4 +91,30 @@ test.describe('Logging a catch-up', () => {
 
     await expect.poll(async () => (await saved(page)).friends.find(x => x.id === 'f-tom').last).toBe(TODAY);
   });
+
+  test('on a friend’s page, the day comes first and starts on today', async ({ page }) => {
+    await page.locator('.tab[data-v="friends"]').click();
+    await page.locator('#friends').getByText('Tom Nguyen').first().click();
+    const sheet = page.locator('#sheet');
+    const when = sheet.locator('#caughtDate'), rel = sheet.locator('#caughtRel');
+    await expect(when).toHaveValue(TODAY);
+    await expect(rel).toHaveText('Today');
+    // The day sits above the buttons, so it reads in order: when, then what happened.
+    const [dy, by] = await Promise.all([when.boundingBox(), sheet.locator('#reachToday').boundingBox()]);
+    expect(dy.y).toBeLessThan(by.y);
+
+    // Beside the date, the day is said plainly.
+    const pick = async d => { await when.fill(d); await when.dispatchEvent('change'); };
+    await pick('2026-12-07');
+    await expect(rel).toHaveText('Yesterday');
+    await pick('2026-11-20');
+    await expect(rel).toHaveText(/weeks ago/);
+    await pick('2026-12-05');
+    await expect(rel).toHaveText('Saturday');
+    await sheet.locator('#reachToday').click();
+    await expect.poll(async () => (await saved(page)).friends.find(x => x.id === 'f-tom').lastReach).toBe('2026-12-05');
+    // Ready for the next one: back to today.
+    await expect(when).toHaveValue(TODAY);
+    await expect(rel).toHaveText('Today');
+  });
 });
