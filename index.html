@@ -270,6 +270,12 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
 .ci .row.sec .btn{padding-inline:8px;font-size:16px;white-space:nowrap}
 .ci.calm{padding:18px 20px}
 .ci.calm p{margin:0 0 12px}
+.ci .cinew{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.ci.calm .cinew p,.ci .cinew p{margin:0 0 8px}
+.ci .cinew select{margin-bottom:8px}
+.ci .cinew small{display:block;color:var(--soft);font-size:14px;margin-top:6px}
+.ci .cinew .litems{margin:8px 0 0}
+.ci .ciopen{margin-top:10px;width:100%;justify-content:flex-start;padding-inline:4px}
 </style>
 <div id="home">
   <div class="hello"><h2 id="greet">Hello!</h2><p id="greetSub">Who's on your mind today?</p></div>
@@ -2517,7 +2523,7 @@ $('suLkBk').onclick=()=>SP.go(0);
    After the first people are added, and from the tour: the real Home dims and a spotlight moves
    across the parts people most often wonder about. A stop whose card isn't showing is left out. */
 const COACH=[
-  {t:()=>$('ci'),card:1,k:'Today’s check-in',h:'A quick hello.',p:'Someone to say hi to today, with an idea to start. Tap Message to write one, or Checked in once you’ve been in touch. If today isn’t the day, let it pass.'},
+  {t:()=>$('ci'),card:1,k:'Today’s check-in',h:'A quick hello.',p:'Someone to say hi to today, with an idea to start. Tap Message to write one, then Checked in once you’ve been in touch. Anything they tell you can be added on the card later that day. If today isn’t the day, let it pass.'},
   {t:()=>$('think'),card:1,k:'Catch-up',h:'Time together.',p:'Someone to make real time for: a coffee, a walk or a long call. Tap their name for notes and ideas. If now isn’t the time, that’s fine. Nothing piles up.'},
   {t:()=>$('addBtn'),k:'The + button',h:'Seen someone? Tap +.',p:'Note a catch-up or a quick hello in seconds, even one Frend didn’t suggest, so no one comes up again too soon. Plan the next catch-up or add a friend here too.'},
   {t:()=>document.querySelector('.tab[data-v="friends"]'),k:'Friends',h:'Everyone in one place.',p:'Each friend’s notes, birthday and how close you are. Closer friends come up more often. Circles group people you know together, like work or church.'},
@@ -3134,7 +3140,7 @@ function renderCheckin(){
   const tgt=ciTarget(),doneIds=ciToday().filter(id=>friendById(id));
   if(S.meta.ciDone===today()){
     const ws=(doneIds.length?doneIds:[S.meta.ciWho]).filter(id=>friendById(id));box.classList.add('calm');
-    box.innerHTML='<p class="k lbl">Today’s check-in'+(tgt>1?'s':'')+'</p><p><b>'+(ws.length?'You checked in with '+esc(namesOf(ws))+'.':'Checked in for today.')+'</b> Small, regular contact keeps friendships warm.</p><button class="btn" data-act="ciMore">Check in with someone else</button>';return;
+    box.innerHTML='<p class="k lbl">Today’s check-in'+(tgt>1?'s':'')+'</p><p><b>'+(ws.length?'You checked in with '+esc(namesOf(ws))+'.':'Checked in for today.')+'</b> Small, regular contact keeps friendships warm.</p><button class="btn" data-act="ciMore">Check in with someone else</button>'+ciNewHtml(true);return;
   }
   if(S.meta.snooze===today()){
     box.classList.add('calm');
@@ -3147,8 +3153,58 @@ function renderCheckin(){
   const {list}=ciList();
   box.innerHTML='<p class="k lbl">Today’s check-in'+(tgt>1?'s · '+Math.min(doneIds.length+1,tgt)+' of '+tgt:'')+(toughOn(f)?' · go gently':f.met?' · '+esc(f.met):'')+'</p><h3'+(f.name.length>15?' class="long"':'')+'><button type="button" class="hname" data-act="open" data-id="'+esc(f.id)+'" aria-label="'+esc(f.name)+', open notes">'+esc(f.name)+'<svg class="nchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3><p class="since">'+esc(since)+'</p>'+theirTimeHtml(f)+'<p class="spark">'+esc(sp.text)+'</p>'+
     '<div class="row fill"><button class="btn pri" data-act="say" data-id="'+esc(f.id)+'">Message</button><button class="btn" data-act="reached" data-id="'+esc(f.id)+'">Checked in</button></div>'+
-    '<div class="ctools">'+(list.length>1?'<button type="button" class="icb" data-act="next" aria-label="Someone else" title="Someone else"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'')+'<button type="button" class="icb" data-act="snooze" aria-label="Not today" title="Not today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
+    '<div class="ctools">'+(list.length>1?'<button type="button" class="icb" data-act="next" aria-label="Someone else" title="Someone else"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'')+'<button type="button" class="icb" data-act="snooze" aria-label="Not today" title="Not today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>'+ciNewHtml(ciNewShow);
 }
+/* Checked in: noted straight away. What they say back can be added on the card any time today. */
+function ciReached(id){
+  const f=friendById(id);if(!f)return;
+  const before=snapS(),ciNow=isCheckinDay()?ciCurrent():null;
+  logReach(f,today());
+  S.events.push({id:uid(),type:'reach',ids:[id],date:today(),what:''});if(S.events.length>1500)S.events=S.events.slice(-1500);
+  if(ciNow&&ciNow.id===id)ciMark(id);else ciSync();
+  ciDraft={fid:id,kind:'note',text:'',date:'',yearly:false};ciNewShow=false;
+  persist();render();tickBurst('reach');
+  toastUndo(notedMsg('reach',[id],today())+ciMoreNote(),before);
+}
+/* Who today's "Anything new?" is for: everyone checked in with today. It quietly goes at day's end. */
+let ciDraft={fid:null,kind:'note',text:'',date:'',yearly:false},ciNewShow=false;
+function ciNewWho(){
+  let ids=ciToday().filter(id=>friendById(id));
+  if(!ids.length&&S.meta.ciDone===today()&&S.meta.ciWho&&friendById(S.meta.ciWho)){const f=friendById(S.meta.ciWho);if(contactOf(f)===today())ids=[f.id]}
+  return ids;
+}
+const ciNewSaved=()=>{const N=S.meta.ciNew;return N&&N.date===today()?N.items.filter(it=>friendById(it.fid)):[]};
+function ciNewHtml(open){
+  const ids=ciNewWho();if(!ids.length)return '';
+  if(!ids.includes(ciDraft.fid))ciDraft={fid:ids[ids.length-1],kind:'note',text:'',date:'',yearly:false};
+  const f=friendById(ciDraft.fid),nm=first(f.name),saved=ciNewSaved();
+  if(!open)return '<button type="button" class="btn quiet ciopen" data-act="ciNewOpen">Anything new from '+esc(ids.length>1?namesOf(ids):nm)+'?</button>';
+  const kd=LKINDS.find(x=>x[0]===ciDraft.kind)||LKINDS[0];
+  return '<div class="cinew"><p><b>'+(ids.length>1?'Anything new?':'Anything new from '+esc(nm)+'?')+'</b> <em class="muted" style="font-style:normal;font-weight:600">(optional)</em></p>'+
+    (ids.length>1?'<select id="ciNewFor" class="in-t" aria-label="About">'+ids.map(id=>'<option value="'+esc(id)+'"'+(id===ciDraft.fid?' selected':'')+'>'+esc(friendById(id).name)+'</option>').join('')+'</select>':'')+
+    '<select id="ciNewKind" class="in-t" aria-label="What kind">'+LKINDS.map(([k,l])=>'<option value="'+k+'"'+(k===kd[0]?' selected':'')+'>'+l+'</option>').join('')+'</select>'+
+    '<div class="addrow"><input id="ciNewText" class="in-t" maxlength="200" aria-label="What’s new" placeholder="'+esc(kd[2])+'" value="'+esc(ciDraft.text)+'"><button type="button" class="btn" data-act="ciNewAdd">Add</button></div>'+
+    '<div class="dayrow"'+(kd[0]==='day'?'':' hidden')+'><input type="date" id="ciNewDate" class="in-t" aria-label="Date of the big day" value="'+esc(ciDraft.date)+'"><label class="check"><input type="checkbox" id="ciNewYearly"'+(ciDraft.yearly?' checked':'')+'> Every year</label></div>'+
+    (saved.length?'<ul class="litems">'+saved.map(it=>{const g=friendById(it.fid);return '<li><span>'+esc(it.text)+'<em>'+esc((ids.length>1?first(g.name)+' · ':'')+(LKINDS.find(x=>x[0]===it.kind)||LKINDS[0])[1])+'</em></span></li>'}).join('')+'</ul>':'')+
+    '<small>Heard back? Add it here any time today.</small></div>';
+}
+function ciNewAdd(){
+  const d=ciDraft,f=friendById(d.fid);if(!f)return;
+  const t=(d.text||'').trim();if(!t){const el=$('ciNewText');if(el)el.focus();return}
+  if(d.kind==='day'&&!d.date){const el=$('ciNewDate');if(el)el.focus();toast('Pick the date of the big day.');return}
+  const before=snapS(),it={kind:d.kind,text:t,fid:f.id};if(d.kind==='day'){it.date=d.date;it.yearly=!!d.yearly}
+  saveLearned(f,it,today());
+  if(!S.meta.ciNew||S.meta.ciNew.date!==today())S.meta.ciNew={date:today(),items:[]};
+  S.meta.ciNew.items.push({fid:f.id,kind:d.kind,text:t});
+  d.text='';d.date='';d.yearly=false;ciNewShow=true;
+  persist();render();tap('light');toastUndo('Saved to '+first(f.name)+'’s notes.',before);
+}
+$('ci').addEventListener('input',e=>{const el=e.target;if(el.id==='ciNewText')ciDraft.text=el.value;else if(el.id==='ciNewDate')ciDraft.date=el.value;else if(el.id==='ciNewYearly')ciDraft.yearly=el.checked});
+$('ci').addEventListener('change',e=>{const el=e.target;
+  if(el.id==='ciNewKind'){ciDraft.kind=el.value;renderCheckin();const t=$('ciNewText');if(t)t.focus()}
+  else if(el.id==='ciNewFor'){ciDraft.fid=el.value;renderCheckin()}
+  else if(el.id==='ciNewYearly')ciDraft.yearly=el.checked});
+$('ci').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ciNewText'){e.preventDefault();ciNewAdd()}});
 
 /* ---------- settings ---------- */
 const SET_OPTS={nm:[['early','6:30 to 8:30 am'],['mid','7:30 to 9:30 am'],['late','9 to 11 am']],ne:[['early','4 to 6 pm'],['eve','5:30 to 8 pm'],['late','7:30 to 9:30 pm']],np:[['names','Names only'],['details','Names and details'],['private','Keep it private']],focus:[['auto',''],['month','One a month'],['fortnight','One a fortnight'],['week','One a week'],['week2','Two a week'],['week3','Three a week'],['off','Off']],weekStart:[[1,'Monday'],[0,'Sunday'],[6,'Saturday']],checkin:[['auto',''],['mwf','Three a week'],['weekdays','Weekdays'],['daily','One a day'],['twice','Two a day'],['three','Three a day'],['off','Off']]};
@@ -4435,7 +4491,9 @@ document.addEventListener('click',e=>{
   else if(a==='next'){advanceCheckin(false);renderCheckin()}
   else if(a==='snooze'){S.meta.snooze=today();persist();renderCheckin()}
   else if(a==='unsnooze'){S.meta.snooze='';persist();renderCheckin()}
-  else if(a==='reached')openLog('reach',[b.dataset.id]);
+  else if(a==='reached')ciReached(b.dataset.id);
+  else if(a==='ciNewOpen'){ciNewShow=true;renderCheckin();const t=$('ciNewText');if(t)t.focus()}
+  else if(a==='ciNewAdd')ciNewAdd();
   else if(a==='ciMore'){S.meta.ciDone='';advanceCheckin(true);persist();renderCheckin()}
   else if(a==='fswap'){const x=focusNow();if(x){x.fo.picks=[b.dataset.id].concat(x.fo.picks.filter(id=>id!==b.dataset.id));persist();renderThink()}}
   else if(a==='fnext'){const x=focusNow();if(x&&x.pend.length){const cur=x.pend[0],fo=x.fo;fo.gone=[...new Set(fo.gone.concat(cur))];
@@ -4505,6 +4563,16 @@ $('qveil').addEventListener('click',e=>{
 /* ---------- log a catch-up or check-in, with anything new ---------- */
 const LKINDS=[['note','Something to remember','Started a new job'],['news','Good news','Got the job'],['tough','A tough time','Lost a grandparent'],['day','A big day','Moving house'],['interest','New interest','Bouldering'],['idea','Idea for next time','Try the new ramen place'],['thanks','Something I appreciated','You always make time for me.']];
 let logCtx=null;
+/* Something new about a friend, from the log sheet or today's check-in card. */
+function saveLearned(f,it,date){
+  if(it.kind==='note')f.notes.push({id:uid(),text:it.text,date:today()});
+  else if(it.kind==='day')f.days.push({id:uid(),text:it.text,date:it.date,yearly:it.yearly});
+  else if(it.kind==='interest')addInterests(f,it.text);
+  else if(it.kind==='idea')f.ideas.push({id:uid(),text:it.text,done:null});
+  else if(it.kind==='thanks')f.thanks.push({id:uid(),text:it.text,date:today()});
+  else if(it.kind==='news')(f.news=f.news||[]).push({id:uid(),text:it.text,date:date||today()});
+  else if(it.kind==='tough')f.tough={since:today(),until:addDays(today(),28),note:it.text};
+}
 function openLog(type,ids,date,x){
   x=x||{};
   logCtx={type,ids:ids.slice(),date:date||(type==='plan'?nextFree():today()),items:[],kind:'note',forId:ids[0]||null,planId:x.planId||null,edit:!!x.edit,reg:x.reg||null,circle:x.circle||null};
@@ -4576,16 +4644,7 @@ $('lSave').onclick=()=>{
   if(!logAddItem())return;
   const before=snapS(),ciNow=isCheckinDay()?ciCurrent():null;
   for(const id of c.ids){const f=friendById(id);if(!f)continue;if(c.type==='catch')logCatch(f,c.date);else if(c.type==='them'){logTheirs(f,c.date);S.meta.usesTheirs=true}else logReach(f,c.date)}
-  for(const it of c.items){
-    const f=friendById(it.fid);if(!f)continue;
-    if(it.kind==='note')f.notes.push({id:uid(),text:it.text,date:today()});
-    else if(it.kind==='day')f.days.push({id:uid(),text:it.text,date:it.date,yearly:it.yearly});
-    else if(it.kind==='interest')addInterests(f,it.text);
-    else if(it.kind==='idea')f.ideas.push({id:uid(),text:it.text,done:null});
-    else if(it.kind==='thanks')f.thanks.push({id:uid(),text:it.text,date:today()});
-    else if(it.kind==='news')(f.news=f.news||[]).push({id:uid(),text:it.text,date:c.date});
-    else if(it.kind==='tough')f.tough={since:today(),until:addDays(today(),28),note:it.text};
-  }
+  for(const it of c.items){const f=friendById(it.fid);if(f)saveLearned(f,it,c.date)}
   const what=c.type==='catch'?$('lWhat').value.trim():'';
   const ev={id:uid(),type:c.type,ids:c.ids.slice(),date:c.date,what};if(c.type==='catch'&&c.photo){ev.photo='p'+uid();phPut(ev.photo,c.photo)}
   S.events.push(ev);if(S.events.length>1500)S.events=S.events.slice(-1500);
@@ -4792,7 +4851,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='60';
+const APP_VERSION='61';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
