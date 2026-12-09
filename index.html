@@ -507,9 +507,13 @@ textarea.in-t{min-height:80px;resize:vertical}
 .caught .row.fill{flex-wrap:nowrap;gap:6px}
 .caught .row.fill .btn{padding-inline:10px;font-size:15px;white-space:nowrap}
 .another input[type=date]{min-width:9.5em}
-#caughtFor{margin:8px 0 0;font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}#caughtFor b{color:var(--ink)}
+
 .another{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;font-size:15px;color:var(--soft)}
 .another input[type=date]{flex:1 1 9.5em;width:auto}
+.caught .when{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.caught .when label{font-weight:800;font-size:15px;color:var(--soft)}
+.caught .when input[type=date]{flex:1 1 9.5em;width:auto;min-width:9.5em}
+.caught .when .btn{flex:none}
 .dayrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:8px}
 .foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:24px}
 .danger{color:#c2452d}
@@ -816,9 +820,8 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     <span id="sEm" class="av em sem" aria-hidden="true" hidden></span><h2 id="sTitle" class="tapname">Add a friend</h2><p id="sSub" class="muted" style="margin:-2px 0 12px;font-size:15px" hidden></p>
     <div id="caughtBox" class="caught">
       <p id="caughtText"></p><p id="sideNote" class="muted" style="font-size:15px" hidden></p>
+      <div class="when"><label for="caughtDate">When?</label><input type="date" id="caughtDate" class="in-t"><button type="button" class="btn sm quiet" id="caughtReset" hidden>Today</button></div>
       <div class="row fill"><button type="button" class="btn pri" id="caughtToday">Caught up</button><button type="button" class="btn" id="reachToday">Checked in</button><button type="button" class="btn" id="msgBtn">Message</button></div>
-      <label class="another">Another day?<input type="date" id="caughtDate" class="in-t"></label>
-      <p id="caughtFor" class="muted" hidden></p>
     </div>
     <div class="tabs2" id="fTabs" role="group" aria-label="Show"><button type="button" data-ftab="notes" aria-pressed="true">Notes</button><button type="button" data-ftab="time" aria-pressed="false" id="fTimeTab">Story</button><button type="button" data-ftab="about" aria-pressed="false">Details</button></div>
     <div id="fPanels">
@@ -3821,7 +3824,7 @@ function openSheet(id,name){
   const uniq=k=>[...new Map(S.friends.map(f=>(f[k]||'').trim()).filter(Boolean).map(v=>[gkey(v),v])).values()].sort();
   drawMetQ();drawIntQ();$('fTier').value=draft.tier||'good';tierHint();$('fGift').value=draft.gift||'';
   ['caughtDate','noteIn','ideaIn','dayText','dayDate','thanksIn'].forEach(k=>$(k).value='');$('dayYearly').checked=false;
-  $('caughtDate').max=today();$('caughtFor').hidden=true;
+  $('caughtDate').max=today();$('caughtDate').value=today();$('caughtReset').hidden=true;
   $('caughtBox').hidden=!f;$('delBtn').hidden=!f;$('fCancel').hidden=!!f;$('fSubmit').textContent=f?'Done':'Add friend';$('fSaved').textContent='';
   fTab(f?'notes':'about');$('fTimeTab').hidden=!f;
   renderDraft();openVeil('veil');fLoading=false;
@@ -3898,23 +3901,21 @@ $('sheet').addEventListener('submit',e=>{
   const isNew=i<0,nm=first(draft.name),before=S.circles.length;if(isNew&&$('q').value.trim())$('q').value='';persist();closeVeil('veil');draft=null;render();
   geocodeAll();const made=S.circles.length-before;if(isNew||made>0)toast((isNew?nm+' added.':'')+(made>0?' New circle'+(made>1?'s':'')+' made for you.':''));if(isNew)setupMaybe(S.friends.length-1);
 });
-/* "Another day?" sets the day; Caught up and Checked in then record it for that day. */
+/* "When?" comes first and starts on today; Caught up and Checked in then note it for that day. */
 function caughtDay(){const v=$('caughtDate').value;return v&&v<today()?v:today()}
 function caughtForUi(){
-  const d=caughtDay(),el=$('caughtFor');
-  if(d===today()){el.hidden=true;return}
-  el.innerHTML='<span>Tap Caught up or Checked in to note it for <b>'+esc(dfmt(parse(d),{weekday:'long',day:'numeric',month:'long'}))+'</b>.</span><button type="button" class="btn sm quiet" id="caughtReset">Today instead</button>';
-  el.hidden=false;
+  const el=$('caughtDate');if(!el.value)el.value=today();
+  $('caughtReset').hidden=caughtDay()===today();
 }
 function caughtLog(kind){
   const before=snapS(),d=caughtDay();
   if(kind==='catch')logCatch(draft,d);else logReach(draft,d);
-  $('caughtDate').value='';caughtForUi();renderDraft();refreshFriendTl();
+  $('caughtDate').value=today();caughtForUi();renderDraft();refreshFriendTl();
   toastUndo(notedMsg(kind,[draft.id],d),before);
 }
 $('caughtToday').onclick=()=>caughtLog('catch');
 $('reachToday').onclick=()=>caughtLog('reach');
-$('caughtFor').addEventListener('click',e=>{if(e.target.closest('#caughtReset')){$('caughtDate').value='';caughtForUi()}});
+$('caughtReset').onclick=()=>{$('caughtDate').value=today();caughtForUi()};
 function tierHint(){
   const t=TIERS.find(x=>x.k===$('fTier').value)||TIERS[2];
   const same=S.friends.filter(f=>f.id!==(draft&&draft.id)&&tierOf(f).k===t.k).length+1;
@@ -3924,7 +3925,7 @@ $('fTier').addEventListener('change',tierHint);
 $('fTough').addEventListener('change',e=>{draft.tough=e.target.checked?{since:today(),until:addDays(today(),28),note:$('toughNote').value.trim()}:null;renderDraft()});
 $('toughLen').addEventListener('click',e=>{const b=e.target.closest('[data-tw]');if(!b||!draft.tough)return;draft.tough.until=addDays(draft.tough.since,7*Number(b.dataset.tw));renderDraft()});
 $('toughNote').addEventListener('input',e=>{if(draft.tough)draft.tough.note=e.target.value.trim()});
-$('caughtDate').addEventListener('change',e=>{const v=e.target.value;if(v&&v>today()){e.target.value='';toast('Pick today or an earlier day.')}caughtForUi()});
+$('caughtDate').addEventListener('change',e=>{const v=e.target.value;if(v&&v>today()){e.target.value=today();toast('Pick today or an earlier day.')}caughtForUi()});
 $('msgBtn').onclick=()=>{collectDraft();openComposer('friend',draft)};
 $('delBtn').onclick=()=>{
   autosaveFriend();const before=snapS(),nm=first(draft.name),id=editing;S.friends=S.friends.filter(x=>x.id!==id);
@@ -4854,7 +4855,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='62';
+const APP_VERSION='63';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
