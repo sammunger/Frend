@@ -92,6 +92,18 @@ test.describe('Logging a catch-up', () => {
     await expect.poll(async () => (await saved(page)).friends.find(x => x.id === 'f-tom').last).toBe(TODAY);
   });
 
+  test('a friend’s page only says what has happened', async ({ page }) => {
+    await page.locator('.tab[data-v="friends"]').click();
+    await page.locator('#friends').getByText('Priya Shah').first().click();
+    const sheet = page.locator('#sheet');
+    await expect(sheet.locator('#sTitle')).toHaveText('Priya Shah');
+    // Nothing noted yet, so there's no line about it.
+    await expect(sheet.locator('#caughtText')).toBeHidden();
+    await expect(sheet).not.toContainText('No catch-ups noted yet');
+    await sheet.locator('#reachToday').click();
+    await expect(sheet.locator('#caughtText')).toHaveText('Last checked in today.');
+  });
+
   test('on a friend’s page, the day comes first and starts on today', async ({ page }) => {
     await page.locator('.tab[data-v="friends"]').click();
     await page.locator('#friends').getByText('Tom Nguyen').first().click();
