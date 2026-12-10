@@ -60,11 +60,11 @@ test.describe('This week’s catch-up card', () => {
     await expect(page.locator('#think')).not.toContainText(/months? ago|weeks? ago|No catch-ups/);
   });
 
-  test('with nothing noted yet, there’s no line at all', async ({ page }) => {
+  test('with nothing noted yet, it’s your first catch-up in Frend', async ({ page }) => {
     await seed(page, book([{ id: 'f-ana', name: 'Ana Lima', tier: 'close' }]));
     await open(page);
     await expect(page.locator('#think h3')).toContainText('Ana');
-    await expect(page.locator('#think .since')).toHaveCount(0);
+    await expect(page.locator('#think .since')).toHaveText('Your first catch-up in Frend.');
   });
 });
 

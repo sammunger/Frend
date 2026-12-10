@@ -95,5 +95,17 @@ test.describe('Today’s check-in, in two steps', () => {
     const label = page.locator('#ci .lbl');
     await expect(label).toHaveText('Today’s check-in');
   });
+
+  test('says gently when you were last in touch, or that this is the first', async ({ page }) => {
+    await seed(page, book(['Tom Nguyen', 'Mia Chen'].map((name, i) => ({ id: 'f-' + i, name, tier: 'close', lastReach: '2026-10-03', reaches: ['2026-10-03'] })), { meta: { seenIntro: true, seenSetup: true, settings: { checkin: 'daily' } } }));
+    await open(page);
+    await expect(page.locator('.ci .since')).toHaveText('Last in touch in October.');
+  });
+
+  test('with nothing noted yet, it’s your first check-in in Frend', async ({ page }) => {
+    await seed(page, book([{ id: 'f-ana', name: 'Ana Lima', tier: 'close' }, { id: 'f-mia', name: 'Mia Chen', tier: 'close' }], { meta: { seenIntro: true, seenSetup: true, settings: { checkin: 'daily' } } }));
+    await open(page);
+    await expect(page.locator('.ci .since')).toHaveText('Your first check-in in Frend.');
+  });
 });
 
