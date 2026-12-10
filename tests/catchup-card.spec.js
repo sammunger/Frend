@@ -14,7 +14,7 @@ test.describe('This week’s catch-up card', () => {
     const card = page.locator('#think');
     await expect(card.locator('.row .btn')).toHaveText(['Caught up', 'Plan it']);
     await expect(card.locator('.ftip')).toHaveText(/^(Maybe|How about) .+\?$/);
-    for (const gone of ['You last caught up', 'Before you catch up', 'Make time before', 'Also this week'])
+    for (const gone of ['Before you catch up', 'Make time before', 'Also this week'])
       await expect(card).not.toContainText(gone);
   });
 
@@ -48,4 +48,23 @@ test.describe('This week’s catch-up card', () => {
     await expect(card.locator('h3 .hname')).toContainText(name);
     await expect(card.locator('h3 .hname')).not.toHaveText(first);
   });
+
+  test('when you were last together is said gently, never as a growing count', async ({ page }) => {
+    const fr = [
+      { id: 'f-tom', name: 'Tom Nguyen', tier: 'close', last: '2026-09-01', history: ['2026-09-01'] },
+    ];
+    await seed(page, book(fr));
+    await open(page);
+    const since = page.locator('#think .since');
+    await expect(since).toHaveText('Last together in September.');
+    await expect(page.locator('#think')).not.toContainText(/months? ago|weeks? ago|No catch-ups/);
+  });
+
+  test('with nothing noted yet, there’s no line at all', async ({ page }) => {
+    await seed(page, book([{ id: 'f-ana', name: 'Ana Lima', tier: 'close' }]));
+    await open(page);
+    await expect(page.locator('#think h3')).toContainText('Ana');
+    await expect(page.locator('#think .since')).toHaveCount(0);
+  });
 });
+
