@@ -35,20 +35,27 @@ test.describe('Today’s reflection', () => {
     await expect(page.locator('#reflectChips .pkc')).toHaveText(['Mia Chen', 'Tom Nguyen']);
   });
 
-  test('picking someone starts a message, then the greeting quietly notes it', async ({ page }) => {
+  test('picking someone is the reflection; a message is there if you want it', async ({ page }) => {
     await at(page, '2026-12-08');
     await seed(page, book(people(), { meta: SALT }));
     await open(page);
     await page.locator('#greetQ').click();
     await page.locator('#reflectChips .pkc', { hasText: 'Tom Nguyen' }).click();
+    await expect(page.locator('#mveil')).toBeHidden();
+    await expect(page.locator('#greetSub')).toHaveText('You thought of Tom today.');
+    await expect(page.locator('#greetQ')).toBeHidden();
+    await expect(page.locator('#greetMsg')).toHaveText('Message Tom');
+    expect((await saved(page)).meta.reflected).toBe('2026-12-08');
+
+    await page.locator('#greetMsg').click();
     await expect(page.locator('#mveil')).toBeVisible();
     await expect(page.locator('#mText')).toHaveValue(/^Hey Tom!/);
     await page.keyboard.press('Escape');
+    await expect(page.locator('#greetMsg')).toBeHidden();
     await expect(page.locator('#greetSub')).toHaveText('You thought of Tom today.');
-    await expect(page.locator('#greetQ')).toBeHidden();
   });
 
-  test('a thank-you asks what you appreciate, and keeps it on their profile', async ({ page }) => {
+  test('a thank-you asks what you appreciate, keeps it on their profile, and stops there', async ({ page }) => {
     await at(page, '2026-12-09');
     await seed(page, book(people(), { meta: SALT }));
     await open(page);
@@ -58,19 +65,22 @@ test.describe('Today’s reflection', () => {
     await expect(page.locator('#gpThanksIn')).toBeFocused();
     await page.locator('#gpThanksIn').fill('Always makes time for me');
     await page.locator('#gpSave').click();
-    await expect(page.locator('#mveil')).toBeVisible();
+    await expect(page.locator('#mveil')).toBeHidden();
+    await expect(page.locator('#greetSub')).toHaveText('You thought of Tom today.');
+    await expect(page.locator('#greetMsg')).toBeVisible();
     const tom = (await saved(page)).friends.find(f => f.id === 'f-tom');
     expect(tom.thanks.map(t => t.text)).toEqual(['Always makes time for me']);
   });
 
-  test('a thank-you can skip straight to the message', async ({ page }) => {
+  test('a thank-you can be skipped without saving anything', async ({ page }) => {
     await at(page, '2026-12-09');
     await seed(page, book(people(), { meta: SALT }));
     await open(page);
     await page.locator('#greetQ').click();
     await page.locator('#reflectChips .pkc', { hasText: 'Tom Nguyen' }).click();
     await page.locator('#gpSkip').click();
-    await expect(page.locator('#mveil')).toBeVisible();
+    await expect(page.locator('#mveil')).toBeHidden();
+    await expect(page.locator('#greetSub')).toHaveText('You thought of Tom today.');
     expect((await saved(page)).friends.find(f => f.id === 'f-tom').thanks).toEqual([]);
   });
 

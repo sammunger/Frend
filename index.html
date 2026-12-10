@@ -306,6 +306,7 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
 </style>
 <div id="home">
   <div class="hello"><h2 id="greet">Hello!</h2><p id="greetSub">Who's on your mind today?</p>
+    <button type="button" id="greetMsg" class="btn sm greetmsg" hidden></button>
     <button type="button" id="greetQ" class="greetq" aria-expanded="false" aria-controls="greetPick" hidden><span id="greetQt"></span><span class="gqchev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
     <div id="greetPick" class="greetpick" hidden>
       <div id="gpWho"><p class="rhint">A short message often means more than we expect.</p><div id="reflectChips"></div></div>
@@ -313,7 +314,7 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
         <label class="rhint" for="gpThanksIn" id="gpThanksL"></label>
         <input id="gpThanksIn" class="in-t" maxlength="160" placeholder="Always makes time for me">
         <p class="gpnote" id="gpNote"></p>
-        <div class="row"><button type="button" class="btn pri sm" id="gpSave">Save and message</button><button type="button" class="btn sm" id="gpSkip">Just message</button></div>
+        <div class="row"><button type="button" class="btn pri sm" id="gpSave">Save</button><button type="button" class="btn sm" id="gpSkip">Skip</button></div>
       </div>
     </div></div>
   <section id="thinkSec" aria-live="polite" style="margin-top:22px">
@@ -415,6 +416,7 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
 .greetpick .rhint{display:block;margin:0 0 8px;font-size:15px;font-weight:700;color:var(--soft)}
 .greetpick .in-t{margin:0}
 .gpnote{margin:6px 0 10px;font-size:14px;color:var(--soft)}
+.greetmsg{margin-top:10px}
 .foot-links{display:flex;justify-content:center;gap:18px;margin-top:32px}
 .why{display:block;margin:0;background:none;border:0;color:var(--soft);font-weight:800;text-decoration:underline;text-underline-offset:3px;min-height:44px}
 </style>
@@ -3716,12 +3718,13 @@ function renderFriends(){
 const reflectLive=()=>S.friends.filter(f=>!['memory','break'].includes(fMode(f)));
 function greetLine(v){
   const h=new Date().getHours(),eve=h>=20||h<5,sub=$('greetSub');
-  let txt=v==='home'?(eve?'A quiet moment to think of someone.':'Who\u2019s on your mind today?'):'All the good people in your life.',ask=false;
+  let txt=v==='home'?(eve?'A quiet moment to think of someone.':'Who\u2019s on your mind today?'):'All the good people in your life.',ask=false,msg=null;
   if(v==='home'&&reflectLive().length){
-    if(S.meta.reflected===today()){const f=friendById(S.meta.reflectedWho);if(f)txt='You thought of '+first(f.name)+' today.'}
+    if(S.meta.reflected===today()){const f=friendById(S.meta.reflectedWho);if(f){txt='You thought of '+first(f.name)+' today.';msg=S.meta.reflectedMsg?null:f}}
     else ask=true;
   }
   sub.textContent=txt;sub.hidden=ask;$('greetQ').hidden=!ask;
+  const mb=$('greetMsg');mb.hidden=!msg;if(msg){mb.textContent='Message '+first(msg.name);mb.dataset.id=msg.id}
   if(ask){const q=reflectionToday()[0];if($('greetQt').textContent!==q)$('greetQt').textContent=q}else greetPickOpen(false);
 }
 function greetPickOpen(on){
@@ -4826,16 +4829,20 @@ function reflectWith(fid){
     $('gpThanksL').textContent='What do you appreciate about '+n+'?';$('gpNote').textContent='Kept on '+n+'’s profile, under What you appreciate.';
     $('gpThanksIn').value='';$('gpWho').hidden=true;$('gpThanks').hidden=false;setTimeout(()=>$('gpThanksIn').focus(),40);return;
   }
-  reflectSend(f);
+  reflectDone(f);
 }
-function reflectSend(f){
+function reflectDone(f){
+  S.meta.reflected=today();S.meta.reflectedWho=f.id;S.meta.reflectedMsg=false;persist();greetPickOpen(false);greetLine('home');
+}
+$('greetMsg').onclick=()=>{
+  const f=friendById($('greetMsg').dataset.id);if(!f)return;
   let [,occ,starter]=reflectionToday();
   if(occ==='plan'&&!awayInfo(f).inPerson){starter=REMOTE_PLAN[hash(f.id+today())%REMOTE_PLAN.length];occ='hi'}
-  S.meta.reflected=today();S.meta.reflectedWho=f.id;persist();greetPickOpen(false);greetLine('home');
+  S.meta.reflectedMsg=true;persist();greetLine('home');
   openComposer('friend',f,occ,null,starter);
-}
-$('gpSave').onclick=()=>{const f=friendById(gpFid);if(!f)return;const t=$('gpThanksIn').value.trim();if(t)saveLearned(f,{kind:'thanks',text:t},today());reflectSend(f)};
-$('gpSkip').onclick=()=>{const f=friendById(gpFid);if(f)reflectSend(f)};
+};
+$('gpSave').onclick=()=>{const f=friendById(gpFid);if(!f)return;const t=$('gpThanksIn').value.trim();if(t)saveLearned(f,{kind:'thanks',text:t},today());reflectDone(f);if(t)toast('Kept on '+first(f.name)+'’s profile.')};
+$('gpSkip').onclick=()=>{const f=friendById(gpFid);if(f)reflectDone(f)};
 $('gpThanksIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('gpSave').click()}});
 
 /* ---------- calendar export ---------- */
@@ -5017,7 +5024,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='80';
+const APP_VERSION='81';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
