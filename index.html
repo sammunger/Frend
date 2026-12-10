@@ -3218,10 +3218,11 @@ $('ci').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ciNewT
 const SET_OPTS={nm:[['early','6:30 to 8:30 am'],['mid','7:30 to 9:30 am'],['late','9 to 11 am']],ne:[['early','4 to 6 pm'],['eve','5:30 to 8 pm'],['late','7:30 to 9:30 pm']],np:[['names','Names only'],['details','Names and details'],['private','Keep it private']],focus:[['auto',''],['month','One a month'],['fortnight','One a fortnight'],['week','One a week'],['week2','Two a week'],['week3','Three a week'],['off','Off']],weekStart:[[1,'Monday'],[0,'Sunday'],[6,'Saturday']],checkin:[['auto',''],['mwf','Three a week'],['weekdays','Weekdays'],['daily','One a day'],['twice','Two a day'],['three','Three a day'],['off','Off']]};
 function renderSettings(){
   const s=settings(),pc=pace(),rec=pc.rec,cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
-  const autoL={focus:'Recommended ('+FO_WORD[rec.fo]+')',checkin:'Recommended ('+CI_WORD[rec.ci]+')'};
+  const autoL={focus:'Auto',checkin:'Auto'};
   const menu=(k,id)=>{$(id).innerHTML=SET_OPTS[k].map(([v,l])=>'<option value="'+v+'"'+(String(s[k])===String(v)?' selected':'')+'>'+(v==='auto'?autoL[k]:l)+'</option>').join('')};
   const chips=(k,id)=>{$(id).innerHTML=SET_OPTS[k].map(([v,l])=>'<button type="button" class="chip" data-setk="'+k+'" data-setv="'+v+'" aria-pressed="'+(String(s[k])===String(v))+'">'+(v==='auto'?autoL[k]:l)+'</button>').join('')};
-  $('paceWhy').textContent=rec.n?'Recommended for your '+rec.n+' friend'+(rec.n===1?'':'s')+(rec.cov?' ('+rec.cov+' you see at regular groups count already)':'')+'. Turn it up or down to suit. Everyone comes up in turn.':'Frend recommends a pace once you add friends.';
+  const FO_AUTO={month:'one catch-up a month',fortnight:'one catch-up a fortnight',week:'one catch-up a week',week2:'two catch-ups a week',week3:'three catch-ups a week'},CI_AUTO={mwf:'a check-in three days a week',weekdays:'a check-in each weekday',daily:'a check-in every day',twice:'two check-ins a day',three:'three check-ins a day'};
+  $('paceWhy').textContent=rec.n?'Auto suits the pace to your '+rec.n+NB+'friend'+(rec.n===1?'':'s')+(rec.cov?' ('+rec.cov+' you see at regular groups are already covered)':'')+' and adjusts as that changes. Right now that’s '+FO_AUTO[rec.fo]+' and '+CI_AUTO[rec.ci]+'. Everyone comes up in turn.':'Auto sets the pace once you’ve added some friends.';
   const bOn=busyOn();$('busyState').hidden=!bOn;$('busyState').textContent=bOn?'On until '+fmtDay(parse(S.meta.busy.until))+'.':'';$('busyEndBtn').hidden=!bOn;
   $('busyDate').min=addDays(today(),1);$('busyDate').value=bOn?S.meta.busy.until:'';
   lockUi();$('setXmas').checked=!S.meta.xmasOff;$('setTaps').checked=s.taps!=='off';$('setSounds').checked=s.sounds==='on';$('setOtd').checked=!(S.meta.otd&&S.meta.otd.off);menu('focus','setFocus');chips('weekStart','setWeek');menu('checkin','setCi');menu('nm','setNm');menu('ne','setNe');menu('np','setNp');nudgeUi();
@@ -4877,7 +4878,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='75';
+const APP_VERSION='76';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
