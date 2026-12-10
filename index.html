@@ -723,6 +723,7 @@ label.jrow{cursor:pointer}
 .xem{display:flex;align-items:center;margin:0 0 14px}
 .xe{position:relative;flex:none;border-radius:50%;box-shadow:0 0 0 3px var(--xbg)}
 .xe+.xe{margin-left:-8px}
+.xe.on{z-index:1}
 .xe .av{width:38px;height:38px}
 .xe .xt{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;background:var(--sun);color:#191714;display:grid;place-items:center;box-shadow:0 0 0 2px var(--xbg)}
 .xe .xt svg{width:11px;height:11px}
@@ -5037,7 +5038,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='84';
+const APP_VERSION='85';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
