@@ -306,16 +306,9 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
 </style>
 <div id="home">
   <div class="hello"><h2 id="greet">Hello!</h2><p id="greetSub">Who's on your mind today?</p>
-    <button type="button" id="greetMsg" class="btn sm greetmsg" hidden></button>
     <button type="button" id="greetQ" class="greetq" aria-expanded="false" aria-controls="greetPick" hidden><span id="greetQt"></span><span class="gqchev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
     <div id="greetPick" class="greetpick" hidden>
-      <div id="gpWho"><p class="rhint">A short message often means more than we expect.</p><div id="reflectChips"></div></div>
-      <div id="gpThanks" hidden>
-        <label class="rhint" for="gpThanksIn" id="gpThanksL"></label>
-        <input id="gpThanksIn" class="in-t" maxlength="160" placeholder="Always makes time for me">
-        <p class="gpnote" id="gpNote"></p>
-        <div class="row"><button type="button" class="btn pri sm" id="gpSave">Save</button><button type="button" class="btn sm" id="gpSkip">Skip</button></div>
-      </div>
+      <div id="reflectChips"></div>
     </div></div>
   <section id="thinkSec" aria-live="polite" style="margin-top:22px">
     <div id="think" class="think"></div>
@@ -413,10 +406,7 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
 .greetq[aria-expanded=true] .gqchev{transform:rotate(180deg)}
 .greetq:active #greetQt{opacity:.7}
 .greetpick{margin:12px 0 2px}
-.greetpick .rhint{display:block;margin:0 0 8px;font-size:15px;font-weight:700;color:var(--soft)}
-.greetpick .in-t{margin:0}
-.gpnote{margin:6px 0 10px;font-size:14px;color:var(--soft)}
-.greetmsg{margin-top:10px}
+
 .foot-links{display:flex;justify-content:center;gap:18px;margin-top:32px}
 .why{display:block;margin:0;background:none;border:0;color:var(--soft);font-weight:800;text-decoration:underline;text-underline-offset:3px;min-height:44px}
 </style>
@@ -746,6 +736,7 @@ label.jrow{cursor:pointer}
 .k-day{--dc:#e3955a}
 .k-bday{--dc:#f2b632}
 .k-tough{--dc:#a48fd0}
+.k-refl{--dc:#ee8fa6}
 .k-plan{--dc:#8f75c7}
 .tle.fut .dot{background:var(--bg);box-shadow:inset 0 0 0 3px var(--dc),0 0 0 3px var(--bg)}
 .tle:active{opacity:.6}
@@ -1593,7 +1584,7 @@ function nextDay(d){
 let S={friends:[],circles:[],meta:{},updated:0};
 function norm(s){
   s=Object.assign({friends:[],circles:[],meta:{},plans:[],events:[],updated:0},s);
-  s.friends=(s.friends||[]).map(f=>Object.assign({interests:[],notes:[],ideas:[],days:[],thanks:[],history:[],gift:'',met:'',place:'',geo:null,birthday:'',rhythm:0,last:null,lastReach:null,reaches:[],lastTheirs:null,theirs:[],news:[],tough:null},f)).map(f=>{if(!f.tier){const r=f.rhythm||0;f.tier=r>0&&r<=7?'inner':r>0&&r<=30?'close':r>90?'wider':'good'}return f});
+  s.friends=(s.friends||[]).map(f=>Object.assign({interests:[],notes:[],ideas:[],days:[],thanks:[],reflects:[],history:[],gift:'',met:'',place:'',geo:null,birthday:'',rhythm:0,last:null,lastReach:null,reaches:[],lastTheirs:null,theirs:[],news:[],tough:null},f)).map(f=>{if(!f.tier){const r=f.rhythm||0;f.tier=r>0&&r<=7?'inner':r>0&&r<=30?'close':r>90?'wider':'good'}return f});
   s.circles=(s.circles||[]).map(c=>Object.assign({members:[],ideas:[],last:null,sched:null,sessions:{}},c));
   const cut=ymd(new Date(Date.now()-60*864e5));
   s.trips=(s.trips||[]).filter(t=>t.end>=cut).map(t=>Object.assign({told:[]},t));
@@ -2969,6 +2960,7 @@ function tlEntries(fid){
     f.notes.forEach(n=>n.date&&out.push({d:n.date,k:'note',ids:[f.id],what:n.text,src:{t:'note',fid:f.id,id:n.id}}));
     (f.news||[]).forEach(n=>n.date&&out.push({d:n.date,k:'news',ids:[f.id],what:n.text,src:{t:'news',fid:f.id,id:n.id}}));
     f.thanks.forEach(n=>n.date&&out.push({d:n.date,k:'thanks',ids:[f.id],what:n.text,src:{t:'thanks',fid:f.id,id:n.id}}));
+    if(fid)(f.reflects||[]).forEach(n=>n.date&&out.push({d:n.date,k:'refl',ids:[f.id],what:n.text,src:{t:'refl',fid:f.id,id:n.id}}));
     f.days.forEach(x=>{if(!x.date)return;const src={t:'day',fid:f.id,id:x.id};
       if(x.yearly){const y=Number(T.slice(0,4));[y-1,y,y+1].forEach(yy=>{const d=yy+x.date.slice(4);if(d>=x.date)out.push({d,k:'day',ids:[f.id],what:x.text,fut:d>=T,src})})}
       else out.push({d:x.date,k:'day',ids:[f.id],what:x.text,fut:x.date>=T,src})});
@@ -2979,7 +2971,7 @@ function tlEntries(fid){
   Object.values(syn).forEach(x=>out.push(x));
   for(const pl of S.plans||[]){if(pl.date>=T&&inv(pl.ids)&&pl.ids.some(id=>friendById(id)))out.push({d:pl.date,k:'plan',ids:pl.ids,what:pl.what,time:pl.time,fut:true,src:{t:'plan',id:pl.id}})}
   if(!fid)S.trips.forEach(t=>t.start&&out.push({d:t.start,k:'trip',ids:[],what:t.place,fut:t.start>T,src:{t:'trip',id:t.id}}));
-  const ord=['catch','regular','idea','reach','them','news','day','note','thanks','tough','met','trip','bday','plan'];
+  const ord=['catch','regular','idea','reach','them','news','day','note','thanks','refl','tough','met','trip','bday','plan'];
   return out.filter(x=>x.d>=lo&&x.d<=hi&&(x.fut||x.d<=T)).sort((a,b)=>a.d.localeCompare(b.d)||(!!a.fut-!!b.fut)||ord.indexOf(a.k)-ord.indexOf(b.k));
 }
 function tlText(x,fid){
@@ -2994,6 +2986,7 @@ function tlText(x,fid){
     case 'day':return [fid?'Big day':'Big day for '+one,x.what];
     case 'note':return [fid?'Noted':'Noted for '+one,x.what];
     case 'thanks':return [fid?'Something you appreciated':'Appreciated '+one,x.what];
+    case 'refl':return [fid?'Came to mind':one+' came to mind',x.what];
     case 'tough':return [fid?'A tough time began':'A tough time for '+one,x.what];
     case 'met':return [fid?'You met':'You met '+one,''];
     case 'trip':return ['Trip to '+x.what,''];
@@ -3003,7 +2996,7 @@ function tlText(x,fid){
   return ['',''];
 }
 const TLF={g:'all',f:'all'},TLX=new Set();
-const TLGROUPS={together:['catch','regular','idea','plan','trip','met'],checkins:['reach','them'],notes:['note','news','thanks','day','bday','tough']};
+const TLGROUPS={together:['catch','regular','idea','plan','trip','met'],checkins:['reach','them'],notes:['note','news','thanks','refl','day','bday','tough']};
 const TL_CONTACT=['reach','them'];
 const tlMain=()=>tlEntries(null).filter(x=>!TL_CONTACT.includes(x.k));
 function tlChips(key){return [['all','All'],['together','Together'],['checkins','Check-ins'],['notes','Notes']].filter(([k])=>key==='f'||k!=='checkins').map(([k,l])=>'<button type="button" class="chip" data-tlf="'+k+'" aria-pressed="'+(TLF[key]===k)+'">'+l+'</button>').join('')}
@@ -3140,8 +3133,8 @@ function covered(type,fid,date,ex){
 function unlog(type,f,date,ex){if(!f||covered(type,f.id,date,ex))return;const k=ARR[type];f[k]=(f[k]||[]).filter(x=>x!==date);if(f[LASTK[type]]===date)f[LASTK[type]]=f[k].length?f[k][f[k].length-1]:null}
 function relog(type,f,date){if(f)({catch:logCatch,reach:logReach,them:logTheirs})[type](f,date)}
 function commitDraft(){collectDraft();const i=S.friends.findIndex(x=>x.id===draft.id);if(i>=0){S.friends[i]=draft;persist();draft=JSON.parse(JSON.stringify(S.friends[i]))}}
-const EK={catch:['Catch-up','What did you do?'],reach:['Check-in',''],them:['They reached out',''],regular:['Regular catch-up','What did you do?'],idea:['Did together','What did you do?'],note:['Something to remember','What to remember'],news:['Good news','The news'],thanks:['Something you appreciated','What you appreciate'],day:['Big day','What is happening']};
-const ITEMARR={idea:'ideas',note:'notes',news:'news',thanks:'thanks',day:'days'};
+const EK={catch:['Catch-up','What did you do?'],reach:['Check-in',''],them:['They reached out',''],regular:['Regular catch-up','What did you do?'],idea:['Did together','What did you do?'],note:['Something to remember','What to remember'],news:['Good news','The news'],thanks:['Something you appreciated','What you appreciate'],refl:['Came to mind',''],day:['Big day','What is happening']};
+const ITEMARR={idea:'ideas',note:'notes',news:'news',thanks:'thanks',day:'days',refl:'reflects'};
 let ectx=null;
 function openEntry(x){
   const s=x.src,inSheet=!$('veil').hidden&&draft;
@@ -3718,18 +3711,17 @@ function renderFriends(){
 const reflectLive=()=>S.friends.filter(f=>!['memory','break'].includes(fMode(f)));
 function greetLine(v){
   const h=new Date().getHours(),eve=h>=20||h<5,sub=$('greetSub');
-  let txt=v==='home'?(eve?'A quiet moment to think of someone.':'Who\u2019s on your mind today?'):'All the good people in your life.',ask=false,msg=null;
+  let txt=v==='home'?(eve?'A quiet moment to think of someone.':'Who\u2019s on your mind today?'):'All the good people in your life.',ask=false;
   if(v==='home'&&reflectLive().length){
-    if(S.meta.reflected===today()){const f=friendById(S.meta.reflectedWho);if(f){txt='You thought of '+first(f.name)+' today.';msg=S.meta.reflectedMsg?null:f}}
+    if(S.meta.reflected===today()){const f=friendById(S.meta.reflectedWho);if(f)txt='You thought of '+first(f.name)+' today.'}
     else ask=true;
   }
   sub.textContent=txt;sub.hidden=ask;$('greetQ').hidden=!ask;
-  const mb=$('greetMsg');mb.hidden=!msg;if(msg){mb.textContent='Message '+first(msg.name);mb.dataset.id=msg.id}
   if(ask){const q=reflectionToday()[0];if($('greetQt').textContent!==q)$('greetQt').textContent=q}else greetPickOpen(false);
 }
 function greetPickOpen(on){
   const p=$('greetPick');if(!p)return;
-  if(on){pickerClear('reflectChips');pickerRender('reflectChips');$('gpWho').hidden=false;$('gpThanks').hidden=true}
+  if(on){pickerClear('reflectChips');pickerRender('reflectChips')}
   p.hidden=!on;$('greetQ').setAttribute('aria-expanded',String(on));
 }
 /* Who comes to mind first depends on the question: someone having a tough time, someone with news, someone far away. */
@@ -3871,7 +3863,7 @@ function mergeFriends(keep,drop){
   const a=friendById(keep),b=friendById(drop);if(!a||!b||a===b)return false;
   const uq=(arr,k)=>{const seen=new Set();return arr.filter(x=>{const v=k(x);if(seen.has(v))return false;seen.add(v);return true})};
   a.notes=uq(a.notes.concat(b.notes),x=>x.text+'|'+x.date);a.ideas=uq(a.ideas.concat(b.ideas),x=>(x.text||'').toLowerCase());
-  a.days=uq(a.days.concat(b.days),x=>x.text+'|'+x.date);a.thanks=uq(a.thanks.concat(b.thanks),x=>x.text);
+  a.days=uq(a.days.concat(b.days),x=>x.text+'|'+x.date);a.thanks=uq(a.thanks.concat(b.thanks),x=>x.text);a.reflects=uq((a.reflects||[]).concat(b.reflects||[]),x=>x.date+'|'+x.text);
   a.interests=[...new Set(a.interests.concat(b.interests))];a.news=(a.news||[]).concat(b.news||[]);
   for(const k of ['reaches','history','theirs'])a[k]=[...new Set((a[k]||[]).concat(b[k]||[]))].sort();
   for(const k of ['last','lastReach','lastTheirs'])if(b[k]&&(!a[k]||b[k]>a[k]))a[k]=b[k];
@@ -4820,30 +4812,13 @@ $('q').addEventListener('input',renderFriends);
 $('q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=$('flist').querySelector('.qadd');const q=$('q').value.trim().toLowerCase();if(b&&!S.friends.some(f=>f.name.toLowerCase().includes(q))){e.preventDefault();$('q').blur();b.click()}});
 $('greetQ').onclick=()=>greetPickOpen($('greetPick').hidden);
 pickerInit('reflectChips',{tokens:false,onAdd:fid=>reflectWith(fid),suggest:reflectSuggest,placeholder:'Find them'});
-/* Thank-you questions ask one small thing first: what you appreciate about them. Naming it is what makes thanks land. */
-let gpFid=null;
+/* Whoever comes to mind gets a quiet line on their timeline: the question, and the day. Messaging is up to you. */
 function reflectWith(fid){
-  const f=friendById(fid);if(!f)return;
-  if(reflectionToday()[1]==='thanks'){
-    gpFid=fid;const n=first(f.name);
-    $('gpThanksL').textContent='What do you appreciate about '+n+'?';$('gpNote').textContent='Kept on '+n+'’s profile, under What you appreciate.';
-    $('gpThanksIn').value='';$('gpWho').hidden=true;$('gpThanks').hidden=false;setTimeout(()=>$('gpThanksIn').focus(),40);return;
-  }
-  reflectDone(f);
+  const f=friendById(fid);if(!f)return;const q=reflectionToday()[0],T=today();
+  f.reflects=f.reflects||[];if(!f.reflects.some(x=>x.date===T&&x.text===q))f.reflects.push({id:uid(),date:T,text:q});
+  S.meta.reflected=T;S.meta.reflectedWho=f.id;persist();greetPickOpen(false);greetLine('home');
+  toast('Noted on '+first(f.name)+'’s timeline.');
 }
-function reflectDone(f){
-  S.meta.reflected=today();S.meta.reflectedWho=f.id;S.meta.reflectedMsg=false;persist();greetPickOpen(false);greetLine('home');
-}
-$('greetMsg').onclick=()=>{
-  const f=friendById($('greetMsg').dataset.id);if(!f)return;
-  let [,occ,starter]=reflectionToday();
-  if(occ==='plan'&&!awayInfo(f).inPerson){starter=REMOTE_PLAN[hash(f.id+today())%REMOTE_PLAN.length];occ='hi'}
-  S.meta.reflectedMsg=true;persist();greetLine('home');
-  openComposer('friend',f,occ,null,starter);
-};
-$('gpSave').onclick=()=>{const f=friendById(gpFid);if(!f)return;const t=$('gpThanksIn').value.trim();if(t)saveLearned(f,{kind:'thanks',text:t},today());reflectDone(f);if(t)toast('Kept on '+first(f.name)+'’s profile.')};
-$('gpSkip').onclick=()=>{const f=friendById(gpFid);if(f)reflectDone(f)};
-$('gpThanksIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('gpSave').click()}});
 
 /* ---------- calendar export ---------- */
 let dl=null;
@@ -5024,7 +4999,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='81';
+const APP_VERSION='82';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}

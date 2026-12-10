@@ -1,10 +1,10 @@
-const { test, expect, seed, book, open, saved } = require('./support');
+const { test, expect, seed, book, open, saved, toast } = require('./support');
 
 // Today's reflection lives in the greeting: every day, never a card.
 // With this salt the days fall on known questions (the order is fixed per book):
 //   Fri 4 Dec  "Who might be carrying more than they let on?"   brings to mind someone having a tough time
 //   Tue 8 Dec  "What’s a favourite memory with a friend? …"      a message straight away
-//   Wed 9 Dec  "Who’s been generous with their time …?"         a thank-you, so it asks what you appreciate first
+//   Wed 9 Dec  "Who’s been generous with their time …?"         a thank-you question
 const SALT = { seenIntro: true, seenSetup: true, salt: 'test-salt' };
 const at = (page, day) => page.clock.setFixedTime(new Date(day + 'T10:00:00+10:00'));
 const people = () => [
@@ -31,57 +31,62 @@ test.describe('Today’s reflection', () => {
     await expect(page.locator('#greetQ')).toContainText('carrying more than they let on');
     await page.locator('#greetQ').click();
     await expect(page.locator('#greetQ')).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator('#greetPick')).toContainText('A short message often means more than we expect.');
     await expect(page.locator('#reflectChips .pkc')).toHaveText(['Mia Chen', 'Tom Nguyen']);
   });
 
-  test('picking someone is the reflection; a message is there if you want it', async ({ page }) => {
+  test('picking someone puts a quiet line on their timeline, and that’s all', async ({ page }) => {
     await at(page, '2026-12-08');
     await seed(page, book(people(), { meta: SALT }));
     await open(page);
     await page.locator('#greetQ').click();
     await page.locator('#reflectChips .pkc', { hasText: 'Tom Nguyen' }).click();
+    await expect(toast(page)).toContainText('Noted on Tom’s timeline.');
     await expect(page.locator('#mveil')).toBeHidden();
     await expect(page.locator('#greetSub')).toHaveText('You thought of Tom today.');
     await expect(page.locator('#greetQ')).toBeHidden();
-    await expect(page.locator('#greetMsg')).toHaveText('Message Tom');
-    expect((await saved(page)).meta.reflected).toBe('2026-12-08');
-
-    await page.locator('#greetMsg').click();
-    await expect(page.locator('#mveil')).toBeVisible();
-    await expect(page.locator('#mText')).toHaveValue(/^Hey Tom!/);
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#greetMsg')).toBeHidden();
-    await expect(page.locator('#greetSub')).toHaveText('You thought of Tom today.');
-  });
-
-  test('a thank-you asks what you appreciate, keeps it on their profile, and stops there', async ({ page }) => {
-    await at(page, '2026-12-09');
-    await seed(page, book(people(), { meta: SALT }));
-    await open(page);
-    await page.locator('#greetQ').click();
-    await page.locator('#reflectChips .pkc', { hasText: 'Tom Nguyen' }).click();
-    await expect(page.locator('#gpThanksL')).toHaveText('What do you appreciate about Tom?');
-    await expect(page.locator('#gpThanksIn')).toBeFocused();
-    await page.locator('#gpThanksIn').fill('Always makes time for me');
-    await page.locator('#gpSave').click();
-    await expect(page.locator('#mveil')).toBeHidden();
-    await expect(page.locator('#greetSub')).toHaveText('You thought of Tom today.');
-    await expect(page.locator('#greetMsg')).toBeVisible();
+    await expect(page.locator('#greetMsg')).toHaveCount(0);
     const tom = (await saved(page)).friends.find(f => f.id === 'f-tom');
-    expect(tom.thanks.map(t => t.text)).toEqual(['Always makes time for me']);
+    expect(tom.reflects.map(x => [x.date, x.text])).toEqual([['2026-12-08', 'What’s a favourite memory with a friend? Who was there?']]);
+    expect(tom.notes).toEqual([]);
+    expect(tom.reaches).toEqual([]);
+
+    await page.locator('.tab[data-v="friends"]').click();
+    await page.locator('#flist').getByText('Tom Nguyen').click();
+    const entry = page.locator('#fTlList .tle.k-refl');
+    await expect(entry).toContainText('Came to mind');
+    await expect(entry).toContainText('What’s a favourite memory with a friend? Who was there?');
   });
 
-  test('a thank-you can be skipped without saving anything', async ({ page }) => {
+  test('thank-you questions work the same way: one tap, nothing to fill in', async ({ page }) => {
     await at(page, '2026-12-09');
     await seed(page, book(people(), { meta: SALT }));
     await open(page);
     await page.locator('#greetQ').click();
     await page.locator('#reflectChips .pkc', { hasText: 'Tom Nguyen' }).click();
-    await page.locator('#gpSkip').click();
-    await expect(page.locator('#mveil')).toBeHidden();
     await expect(page.locator('#greetSub')).toHaveText('You thought of Tom today.');
-    expect((await saved(page)).friends.find(f => f.id === 'f-tom').thanks).toEqual([]);
+    await expect(page.locator('#mveil')).toBeHidden();
+    const tom = (await saved(page)).friends.find(f => f.id === 'f-tom');
+    expect(tom.reflects).toHaveLength(1);
+    expect(tom.thanks).toEqual([]);
+  });
+
+  test('it stays off the main Timeline, and can be removed from theirs', async ({ page }) => {
+    const tom = { id: 'f-tom', name: 'Tom Nguyen', tier: 'close', reflects: [{ id: 'r1', date: '2026-12-01', text: 'Who do you miss?' }] };
+    await seed(page, book([tom], { meta: SALT }));
+    await open(page);
+    await page.locator('.tab[data-v="timeline"]').click();
+    await expect(page.locator('#tlList')).not.toContainText('came to mind');
+    await page.locator('.tab[data-v="friends"]').click();
+    await page.locator('#flist').getByText('Tom Nguyen').click();
+    await page.locator('#fTlList .tle.k-refl').click();
+    await expect(page.locator('#eTitle')).toHaveText('Came to mind');
+    // Remove is press-and-hold, like everywhere else.
+    await page.locator('#eDel').hover();
+    await page.mouse.down();
+    await page.waitForTimeout(800);
+    await page.mouse.up();
+    await expect(page.locator('#fTlList .tle.k-refl')).toHaveCount(0);
+    expect((await saved(page)).friends[0].reflects).toEqual([]);
   });
 
   test('with no friends yet, the greeting stays simple', async ({ page }) => {
