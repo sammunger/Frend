@@ -3159,7 +3159,7 @@ function renderCheckin(){
   const c=contactOf(f),since=c?'Last in touch '+whenLast(c)+'.':'';
   const sp=sparkFor(f);currentSpark={id:f.id,...sp};
   const {list}=ciList(),others=ciOthers(f,list,tgt,doneIds),toolsW=10+40+(list.length>1?40:0)+38*others.length;
-  box.innerHTML='<p class="k lbl" style="padding-inline-end:'+toolsW+'px">Today’s check-in'+(tgt>1?'s':'')+(toughOn(f)?' · go gently':f.met?' · '+esc(f.met):'')+'</p><h3'+(f.name.length>15?' class="long"':'')+'><button type="button" class="hname" data-act="open" data-id="'+esc(f.id)+'" aria-label="'+esc(f.name)+', open notes">'+esc(f.name)+'<svg class="nchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+theirTimeMini(f)+'</h3>'+(since?'<p class="since">'+esc(since)+'</p>':'')+'<p class="spark">'+esc(sp.text)+'</p>'+
+  box.innerHTML='<p class="k lbl" style="padding-inline-end:'+toolsW+'px">Today’s check-in'+(tgt>1?'s':'')+(toughOn(f)?' · go gently':'')+'</p><h3'+(f.name.length>15?' class="long"':'')+'><button type="button" class="hname" data-act="open" data-id="'+esc(f.id)+'" aria-label="'+esc(f.name)+', open notes">'+esc(f.name)+'<svg class="nchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+theirTimeMini(f)+'</h3>'+(since?'<p class="since">'+esc(since)+'</p>':'')+'<p class="spark">'+esc(sp.text)+'</p>'+
     '<div class="row fill"><button class="btn pri" data-act="say" data-id="'+esc(f.id)+'">Message</button><button class="btn" data-act="reached" data-id="'+esc(f.id)+'">Checked in</button></div>'+
     '<div class="ctools">'+others.map(id=>{const g=friendById(id);return '<button type="button" class="icb emb" data-act="ciswap" data-id="'+esc(id)+'" aria-label="Also today: '+esc(g.name)+'" title="'+esc(first(g.name))+'">'+avatar(g)+'</button>'}).join('')+(list.length>1?'<button type="button" class="icb" data-act="next" aria-label="Someone else" title="Someone else"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'')+'<button type="button" class="icb" data-act="snooze" aria-label="Not today" title="Not today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>'+ciNewHtml(ciNewShow);
 }
@@ -4877,7 +4877,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='74';
+const APP_VERSION='75';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}

@@ -88,5 +88,12 @@ test.describe('Today’s check-in, in two steps', () => {
     await open(page);
     await expect(page.locator('#ci .ctools .emb')).toHaveCount(0);
   });
+
+  test('the title doesn’t say how you know them', async ({ page }) => {
+    await seed(page, book([{ id: 'f-priya', name: 'Priya Shah', tier: 'close', met: 'Uni' }, { id: 'f-tom', name: 'Tom Nguyen', tier: 'good', met: 'Church' }], { meta: { seenIntro: true, seenSetup: true, settings: { checkin: 'daily' } } }));
+    await open(page);
+    const label = page.locator('#ci .lbl');
+    await expect(label).toHaveText('Today’s check-in');
+  });
 });
 
