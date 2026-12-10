@@ -429,7 +429,7 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
       <div class="row" id="tvBtns"></div>
     </div>
   </section>
-  <section id="xmasSec" hidden><div id="xmasCard" class="sug"></div></section>
+  <section id="xmasSec" hidden><div id="xmasCard" class="sug xc"></div></section>
   <section id="sugSec" hidden><div id="sug" class="sug"></div></section>
   <section id="yearSec" hidden><div id="yearCard" class="sug"></div></section>
   <section id="otdSec" hidden><div id="otdCard" class="sug otd"></div></section>
@@ -697,7 +697,28 @@ label.jrow{cursor:pointer}
 .xrow .top .n{flex:1;font-weight:800}
 .xrow .chips{margin:6px 0 0}
 .xrow .gift{font-size:14px;color:var(--soft);margin-top:4px}
-.xrow.done .n{text-decoration:line-through;color:var(--soft)}
+.xrow.done .seg,.xrow.done .xg,.xrow.done .gift{opacity:.45}
+.xrow .top .av{flex:none;width:34px;height:34px}
+.xtick{position:relative;flex:none;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
+.xtick input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.xtick span{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line);display:grid;place-items:center;color:transparent;transition:background .2s,color .2s,box-shadow .2s}
+.xtick span svg{width:16px;height:16px}
+.xtick input:checked+span{background:var(--sun);color:#191714;box-shadow:none}
+.xtick input:focus-visible+span{outline:3px solid var(--sea);outline-offset:2px}
+.xseg{grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 0;padding:3px}
+.xseg button{min-height:36px;font-size:15px}
+.xg{margin:8px 0 0;align-items:center}
+.xc{background:light-dark(#fff3d6,#2c2514);overflow:hidden;padding-bottom:16px}
+.xc .gh{margin:0 0 10px}
+.xc>p{font-size:16px;margin:0 0 12px;max-width:26ch}
+.xart{position:absolute;right:-6px;bottom:-2px;width:120px;height:64px;pointer-events:none}
+.xem{display:flex;align-items:center;margin:0 0 14px}
+.xe{position:relative;flex:none;border-radius:50%;box-shadow:0 0 0 3px light-dark(#fff3d6,#2c2514)}
+.xe+.xe{margin-left:-8px}
+.xe .av{width:38px;height:38px}
+.xe .xt{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;background:var(--sun);color:#191714;display:grid;place-items:center;box-shadow:0 0 0 2px light-dark(#fff3d6,#2c2514)}
+.xe .xt svg{width:11px;height:11px}
+.xmore{margin-left:8px;font-weight:800;color:var(--soft);font-size:15px}
 .ytag{display:inline-block;background:var(--card);border-radius:999px;padding:4px 12px;margin:0 6px 6px 0;font-weight:700;font-size:15px}
 .tabs2{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card);border-radius:999px;padding:4px;margin:14px 0 6px}
 .tabs2 button{min-height:40px;border:0;border-radius:999px;background:none;font-weight:800;color:var(--soft)}
@@ -2759,13 +2780,15 @@ function xData(){S.xmas=S.xmas||{};return S.xmas[xYear()]=S.xmas[xYear()]||{}}
 function renderXmasCard(){
   const sec=$('xmasSec');if(!xOn()||!S.friends.length||S.meta.xmasOff||S.meta.xmasHide===xYear()){sec.hidden=true;return}
   const x=S.xmas&&S.xmas[xYear()]||{},ids=Object.keys(x).filter(id=>friendById(id)),done=ids.filter(id=>x[id].done).length;
-  $('xmasCard').innerHTML='<p class="k">Christmas</p><p>'+(ids.length?(done===ids.length?'Everyone on your list is sorted. Merry Christmas!':done+' of '+ids.length+' sorted on your Christmas list.'):'Who would you like to send a message, card or gift to this year?')+'</p><button class="btn sm" data-act="xmas">'+(ids.length?'Open your list':'Start a list')+'</button><div class="ctools"><button type="button" class="icb" data-act="xmasHide" aria-label="Not for me this year" title="Not for me this year"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
+  const XART='<svg class="xart" viewBox="0 0 120 64" aria-hidden="true"><path d="M86 6l2.6 5.4 5.9.9-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.9z" fill="#ffc94a"/><circle cx="52" cy="14" r="1.6" fill="#ffc94a" opacity=".7"/><circle cx="108" cy="26" r="1.3" fill="#ffc94a" opacity=".6"/><path d="M0 64A44 44 0 0 1 88 64z" fill="#ff6a3d"/><path d="M48 64A40 40 0 0 1 128 64z" fill="#9fd3d1"/><path d="M22 64A40 40 0 0 1 96 64z" fill="#0e4a52" opacity=".9"/></svg>';
+  const em=ids.slice(0,6).map(id=>{const f=friendById(id),d=x[id].done;return '<span class="xe'+(d?' on':'')+'" title="'+esc(f.name)+(d?', sorted':'')+'">'+avatar(f)+(d?'<span class="xt">'+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'+'</span>':'')+'</span>'}).join('')+(ids.length>6?'<span class="xmore">+'+(ids.length-6)+'</span>':'');
+  $('xmasCard').innerHTML=XART+'<div class="gh"><span class="gic coral" aria-hidden="true">'+gIcon('gift')+'</span><h3>Christmas</h3></div>'+(ids.length?'<div class="xem" role="img" aria-label="'+esc(done+' of '+ids.length+' sorted')+'">'+em+'</div>'+(done===ids.length?'<p>All sorted. Merry Christmas!</p>':''):'<p>Who would you love to send a message, card or gift to this year?</p>')+'<button class="btn sm" data-act="xmas">'+(ids.length?'Open your list':'Start a list')+'</button><div class="ctools"><button type="button" class="icb" data-act="xmasHide" aria-label="Not for me this year" title="Not for me this year"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
   sec.hidden=false;
 }
 function renderXmas(){
   const x=xData(),ids=Object.keys(x).filter(id=>friendById(id));
   const how=[['message','Message'],['card','Card'],['gift','Gift']];
-  $('xList').innerHTML=ids.length?ids.map(id=>{const f=friendById(id),e=x[id];return '<li class="xrow'+(e.done?' done':'')+'"><div class="top"><label class="check" style="min-height:40px"><input type="checkbox" data-xdone="'+esc(id)+'"'+(e.done?' checked':'')+' aria-label="Done"></label><button type="button" class="n nlink" data-act="open" data-id="'+esc(id)+'">'+esc(f.name)+'</button>'+(e.how==='message'&&!e.done?'<button type="button" class="btn sm" data-xmsg="'+esc(id)+'">Write</button>':'')+'<button type="button" class="x" data-xrm="'+esc(id)+'" aria-label="Remove">×</button></div><div class="chips">'+how.map(([k,l])=>'<button type="button" class="chip" data-xhow="'+esc(id)+'|'+k+'" aria-pressed="'+(e.how===k)+'">'+l+'</button>').join('')+'</div>'+(e.how==='gift'?'<button type="button" class="gift" data-act="giftOpen" data-id="'+esc(id)+'">'+(f.gift?'Gift ideas: '+esc(f.gift.split('\n')[0])+' \u00b7 <u>change</u>':'No gift ideas saved yet. <u>Add some</u>')+'</button>':'')+'</li>'}).join('')
+  $('xList').innerHTML=ids.length?ids.map(id=>{const f=friendById(id),e=x[id],gifts=(f.gift||'').split('\n').map(s=>s.trim()).filter(Boolean);return '<li class="xrow'+(e.done?' done':'')+'"><div class="top"><label class="xtick"><input type="checkbox" data-xdone="'+esc(id)+'"'+(e.done?' checked':'')+' aria-label="Sorted for '+esc(f.name)+'"><span>'+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'+'</span></label>'+avatar(f)+'<button type="button" class="n nlink" data-act="open" data-id="'+esc(id)+'">'+esc(f.name)+'</button>'+(e.how==='message'&&!e.done?'<button type="button" class="btn sm" data-xmsg="'+esc(id)+'">Write</button>':'')+'<button type="button" class="x" data-xrm="'+esc(id)+'" aria-label="Remove">×</button></div><div class="seg xseg" role="group" aria-label="How">'+how.map(([k,l])=>'<button type="button" data-xhow="'+esc(id)+'|'+k+'" aria-pressed="'+(e.how===k)+'">'+l+'</button>').join('')+'</div>'+(e.how==='gift'?(gifts.length?'<div class="gchips xg">'+gifts.slice(0,4).map(g=>'<span>'+esc(g)+'</span>').join('')+'<button type="button" class="glink" data-act="giftOpen" data-id="'+esc(id)+'">Edit</button></div>':'<button type="button" class="gift" data-act="giftOpen" data-id="'+esc(id)+'">No gift ideas saved yet. <u>Add some</u></button>'):'')+'</li>'}).join('')
     :'<li class="muted" style="border:0">No one yet. Add people below.</li>';
   const rest=S.friends.filter(f=>!x[f.id]).sort((a,b)=>TIERS.findIndex(t=>t.k===tierOf(a).k)-TIERS.findIndex(t=>t.k===tierOf(b).k)||a.name.localeCompare(b.name));
   pickerRender('xAdd');
@@ -4999,7 +5022,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='82';
+const APP_VERSION='83';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
