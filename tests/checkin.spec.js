@@ -66,4 +66,27 @@ test.describe('Today’s check-in, in two steps', () => {
     const f = (await saved(page)).friends.find(x => x.name === who);
     expect(JSON.stringify(f.notes)).toContain('Training for a half marathon');
   });
+
+  test('with two a day, the other person shows as an emblem in the corner, like the catch-up card', async ({ page }) => {
+    await seed(page, book(friends(), { meta: { seenIntro: true, seenSetup: true, settings: { checkin: 'twice' } } }));
+    await open(page);
+    const card = page.locator('#ci');
+    await expect(card.locator('.lbl')).toHaveText(/^Today’s check-ins/);
+    await expect(card.locator('.lbl')).not.toContainText('of 2');
+    const other = card.locator('.ctools .emb');
+    await expect(other).toHaveCount(1);
+    const name = (await other.getAttribute('title')).trim();
+    await other.click();
+    await expect(card.locator('h3 .hname')).toContainText(name);
+    // Once one is done, the last one has no one else to show.
+    await card.locator('[data-act="reached"]').click();
+    await expect(card.locator('.ctools .emb')).toHaveCount(0);
+  });
+
+  test('with one a day, there are no emblems', async ({ page }) => {
+    await seed(page, book(friends(), { meta: { seenIntro: true, seenSetup: true, settings: { checkin: 'daily' } } }));
+    await open(page);
+    await expect(page.locator('#ci .ctools .emb')).toHaveCount(0);
+  });
 });
+

@@ -619,6 +619,7 @@ label.jrow{cursor:pointer}
 @media (prefers-reduced-motion:reduce){#intro.leaving,#setup.leaving{animation:none;opacity:0}.idots button{transition:none}}
 .icb.emb{opacity:1;width:36px;height:36px;margin-top:2px}
 .icb.emb .av{width:28px;height:28px;box-shadow:0 0 0 2px rgba(255,255,255,.75)}
+.ci .icb.emb .av{box-shadow:0 0 0 2px light-dark(#fff,rgba(255,255,255,.6))}
 .pp{position:relative}
 .pp-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--bg);border:2px solid var(--line);border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.14);padding:4px;max-height:280px;overflow-y:auto}
 .pp-list[hidden]{display:none}
@@ -3117,6 +3118,13 @@ function ciCurrent(){
   for(let k=0;k<list.length;k++){const id=list[(st+k)%list.length],f=friendById(id);if(f&&!ciRecent(f)){pick=id;break}}
   d.cur=pick||list[st];d.i=list.indexOf(d.cur);return friendById(d.cur);
 }
+/* With more than one check-in a day, who else is still to come today: the next in turn, not yet in touch. */
+function ciOthers(f,list,tgt,doneIds){
+  const want=Math.min(2,tgt-doneIds.length-1);if(want<1||!f)return [];
+  const out=[],i=Math.max(0,list.indexOf(f.id));
+  for(let k=1;k<list.length&&out.length<want;k++){const id=list[(i+k)%list.length],g=friendById(id);if(g&&id!==f.id&&!doneIds.includes(id)&&!ciRecent(g))out.push(id)}
+  return out;
+}
 function advanceCheckin(skipDone){
   const {d,list}=ciList();if(!list.length)return;
   let i=d.cur?list.indexOf(d.cur):-1;if(i<0)i=((d.i||0)%list.length+list.length)%list.length;
@@ -3145,10 +3153,10 @@ function renderCheckin(){
   if(!SIM){const H=S.meta.ciHist=S.meta.ciHist||{};let ch=shownMark('ciShown',f.id,today());if(!(today() in H)){H[today()]=0;for(const k of Object.keys(H))if(daysBetween(k,today())>30)delete H[k];ch=true}if(ch)persist()}
   const c=contactOf(f),since=c?'Last in touch '+ago(c)+'.':'No check-ins noted yet.';
   const sp=sparkFor(f);currentSpark={id:f.id,...sp};
-  const {list}=ciList();
-  box.innerHTML='<p class="k lbl">Today’s check-in'+(tgt>1?'s · '+Math.min(doneIds.length+1,tgt)+' of '+tgt:'')+(toughOn(f)?' · go gently':f.met?' · '+esc(f.met):'')+'</p><h3'+(f.name.length>15?' class="long"':'')+'><button type="button" class="hname" data-act="open" data-id="'+esc(f.id)+'" aria-label="'+esc(f.name)+', open notes">'+esc(f.name)+'<svg class="nchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+theirTimeMini(f)+'</h3><p class="since">'+esc(since)+'</p>'+'<p class="spark">'+esc(sp.text)+'</p>'+
+  const {list}=ciList(),others=ciOthers(f,list,tgt,doneIds),toolsW=10+40+(list.length>1?40:0)+38*others.length;
+  box.innerHTML='<p class="k lbl" style="padding-inline-end:'+toolsW+'px">Today’s check-in'+(tgt>1?'s':'')+(toughOn(f)?' · go gently':f.met?' · '+esc(f.met):'')+'</p><h3'+(f.name.length>15?' class="long"':'')+'><button type="button" class="hname" data-act="open" data-id="'+esc(f.id)+'" aria-label="'+esc(f.name)+', open notes">'+esc(f.name)+'<svg class="nchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+theirTimeMini(f)+'</h3><p class="since">'+esc(since)+'</p>'+'<p class="spark">'+esc(sp.text)+'</p>'+
     '<div class="row fill"><button class="btn pri" data-act="say" data-id="'+esc(f.id)+'">Message</button><button class="btn" data-act="reached" data-id="'+esc(f.id)+'">Checked in</button></div>'+
-    '<div class="ctools">'+(list.length>1?'<button type="button" class="icb" data-act="next" aria-label="Someone else" title="Someone else"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'')+'<button type="button" class="icb" data-act="snooze" aria-label="Not today" title="Not today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>'+ciNewHtml(ciNewShow);
+    '<div class="ctools">'+others.map(id=>{const g=friendById(id);return '<button type="button" class="icb emb" data-act="ciswap" data-id="'+esc(id)+'" aria-label="Also today: '+esc(g.name)+'" title="'+esc(first(g.name))+'">'+avatar(g)+'</button>'}).join('')+(list.length>1?'<button type="button" class="icb" data-act="next" aria-label="Someone else" title="Someone else"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'')+'<button type="button" class="icb" data-act="snooze" aria-label="Not today" title="Not today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>'+ciNewHtml(ciNewShow);
 }
 /* Checked in: noted straight away. What they say back can be added on the card any time today. */
 function ciReached(id){
@@ -4501,6 +4509,7 @@ document.addEventListener('click',e=>{
   else if(a==='caught')openLog('catch',[b.dataset.id]);
   else if(a==='say'){const f=friendById(b.dataset.id);if(f){const sp=currentSpark&&currentSpark.id===f.id?currentSpark:{};openComposer('friend',f,sp.occ,sp.ref,sp.starter)}}
   else if(a==='next'){advanceCheckin(false);renderCheckin()}
+  else if(a==='ciswap'){const {d,list}=ciList(),id=b.dataset.id;if(list.includes(id)){d.cur=id;d.i=list.indexOf(id);persist();renderCheckin()}}
   else if(a==='snooze'){S.meta.snooze=today();persist();renderCheckin()}
   else if(a==='unsnooze'){S.meta.snooze='';persist();renderCheckin()}
   else if(a==='reached')ciReached(b.dataset.id);
@@ -4863,7 +4872,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='72';
+const APP_VERSION='73';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
