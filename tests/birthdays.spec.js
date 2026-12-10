@@ -52,4 +52,13 @@ test.describe('Birthdays card', () => {
     await page.reload();
     await expect(page.locator('#bdSec')).toBeVisible();
   });
+
+  test('in December, Christmas comes first on the shelf, then birthdays', async ({ page }) => {
+    await seed(page, book(people()));
+    await open(page);
+    await expect(page.locator('#xmasSec')).toBeVisible();
+    const order = await page.locator('#also > section:not([hidden])').evaluateAll(els => els.map(e => e.id));
+    expect(order.indexOf('xmasSec')).toBe(0);
+    expect(order.indexOf('bdSec')).toBe(1);
+  });
 });

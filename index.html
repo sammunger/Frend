@@ -429,8 +429,8 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
       <div class="row" id="tvBtns"></div>
     </div>
   </section>
-  <section id="bdSec" hidden><div id="bdCard" class="sug xc bc"></div></section>
   <section id="xmasSec" hidden><div id="xmasCard" class="sug xc"></div></section>
+  <section id="bdSec" hidden><div id="bdCard" class="sug xc bc"></div></section>
   <section id="sugSec" hidden><div id="sug" class="sug"></div></section>
   <section id="yearSec" hidden><div id="yearCard" class="sug xc yc"></div></section>
   <section id="otdSec" hidden><div id="otdCard" class="sug otd"></div></section>
@@ -5065,7 +5065,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='86';
+const APP_VERSION='87';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
