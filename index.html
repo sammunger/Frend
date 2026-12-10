@@ -88,8 +88,8 @@ body.sheet-open #page{transform:scale(.94);border-radius:26px;filter:brightness(
 #yveil .sheet{animation-duration:.66s}
 #yBody>*{animation:rise .6s var(--calm) both}
 #yBody>:nth-child(2){animation-delay:.08s}#yBody>:nth-child(3){animation-delay:.16s}#yBody>:nth-child(4){animation-delay:.24s}#yBody>:nth-child(5){animation-delay:.32s}#yBody>:nth-child(6){animation-delay:.4s}#yBody>:nth-child(n+7){animation-delay:.48s}
-#home.stagger #reflectSec:not([hidden]),#home.stagger #yearSec:not([hidden]){animation-duration:.62s;animation-timing-function:var(--calm)}
-.reflect .q{animation:qin .7s var(--calm) both}
+#home.stagger #yearSec:not([hidden]){animation-duration:.62s;animation-timing-function:var(--calm)}
+.greetq:not([hidden]) #greetQt{animation:qin .7s var(--calm) both}
 @keyframes qin{from{opacity:0;transform:translateY(6px)}}
 /* tabs slide the way you are going */
 .mast{view-transition-name:mast}
@@ -305,7 +305,17 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
 .ci .ciopen{margin-top:10px;width:100%;justify-content:flex-start;padding-inline:4px}
 </style>
 <div id="home">
-  <div class="hello"><h2 id="greet">Hello!</h2><p id="greetSub">Who's on your mind today?</p></div>
+  <div class="hello"><h2 id="greet">Hello!</h2><p id="greetSub">Who's on your mind today?</p>
+    <button type="button" id="greetQ" class="greetq" aria-expanded="false" aria-controls="greetPick" hidden><span id="greetQt"></span><span class="gqchev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+    <div id="greetPick" class="greetpick" hidden>
+      <div id="gpWho"><p class="rhint">A short message often means more than we expect.</p><div id="reflectChips"></div></div>
+      <div id="gpThanks" hidden>
+        <label class="rhint" for="gpThanksIn" id="gpThanksL"></label>
+        <input id="gpThanksIn" class="in-t" maxlength="160" placeholder="Always makes time for me">
+        <p class="gpnote" id="gpNote"></p>
+        <div class="row"><button type="button" class="btn pri sm" id="gpSave">Save and message</button><button type="button" class="btn sm" id="gpSkip">Just message</button></div>
+      </div>
+    </div></div>
   <section id="thinkSec" aria-live="polite" style="margin-top:22px">
     <div id="think" class="think"></div>
   </section>
@@ -395,13 +405,16 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
 .item .s{font-size:15px;color:var(--soft);display:block}
 .when{flex:none;font-size:15px;color:var(--soft);white-space:nowrap;text-align:end;line-height:1.3}
 .when b{color:var(--ink);font-weight:700}
-.reflect{background:var(--sun);color:#191714;border-radius:26px;padding:18px 18px 14px}
-.reflect .k{margin:0;color:#6b4c00}
-.reflect p.q{margin:6px 0 14px;font:600 22px/1.25 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 1}
-.reflect .btn{border-color:#191714;background:transparent;color:#191714}
-.reflect .btn.quiet{border-color:transparent;color:#5c4400}
-.reflect .rhint{margin:16px 0 8px;font-size:15px;font-weight:700;color:#5c4400}
-.reflect .chip{background:#fff6dc;border-color:#e9b630;color:#191714}
+.greetq{display:block;margin:6px 0 0;padding:2px 0;border:0;background:none;text-align:left;cursor:pointer;color:var(--ink)}
+#greetQt{font:italic 500 20px/1.3 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100}
+.gqchev{display:inline-grid;place-items:center;vertical-align:-3px;width:22px;height:22px;margin-left:6px;border-radius:50%;background:var(--coral);color:var(--on-coral);transition:transform .25s var(--spring)}
+.gqchev svg{width:14px;height:14px}
+.greetq[aria-expanded=true] .gqchev{transform:rotate(180deg)}
+.greetq:active #greetQt{opacity:.7}
+.greetpick{margin:12px 0 2px}
+.greetpick .rhint{display:block;margin:0 0 8px;font-size:15px;font-weight:700;color:var(--soft)}
+.greetpick .in-t{margin:0}
+.gpnote{margin:6px 0 10px;font-size:14px;color:var(--soft)}
 .foot-links{display:flex;justify-content:center;gap:18px;margin-top:32px}
 .why{display:block;margin:0;background:none;border:0;color:var(--soft);font-weight:800;text-decoration:underline;text-underline-offset:3px;min-height:44px}
 </style>
@@ -426,18 +439,6 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
   </section>
   <section id="xmasSec" hidden><div id="xmasCard" class="sug"></div></section>
   <section id="sugSec" hidden><div id="sug" class="sug"></div></section>
-  <section id="reflectSec" hidden>
-    <div class="reflect">
-      <p class="k">Today’s reflection</p>
-      <p class="q" id="reflectText"></p>
-      <div class="row"><button class="btn" id="reflectPick">Someone comes to mind</button></div>
-      <div class="ctools"><button type="button" class="icb" id="reflectDone" aria-label="Not today" title="Not today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-      <div id="reflectPeople" hidden>
-        <p class="rhint">Who is it? Frend will start a message you can make your own.</p>
-        <div id="reflectChips"></div>
-      </div>
-    </div>
-  </section>
   <section id="yearSec" hidden><div id="yearCard" class="sug"></div></section>
   <section id="otdSec" hidden><div id="otdCard" class="sug otd"></div></section>
   <section id="gapSec" hidden><div id="gapCard" class="sug"></div></section>
@@ -817,8 +818,8 @@ button.ytag{border:0;color:inherit;font:inherit;font-weight:700;font-size:15px;c
 .icb{width:40px;height:40px;border-radius:50%;border:0;background:none;color:inherit;opacity:.7;display:grid;place-items:center;cursor:pointer}
 .icb:hover,.icb:active{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
 .icb svg{width:20px;height:20px}
-.ci,.travel,.sug,.reflect{position:relative}
-.think .k.lbl,.ci .k.lbl,.travel>.k,.sug>.k,.reflect>.k{padding-inline-end:84px}
+.ci,.travel,.sug{position:relative}
+.think .k.lbl,.ci .k.lbl,.travel>.k,.sug>.k{padding-inline-end:84px}
 .nchev{width:.42em;height:.42em;margin-inline-start:.12em;vertical-align:.06em;opacity:.55}
 .btn.icon{width:46px;min-width:46px;padding:0;display:inline-grid;place-items:center}
 .btn.icon svg{width:22px;height:22px}
@@ -1473,51 +1474,41 @@ const SPARKS_NEW=['Ask what’s new with them at the moment.','Ask what’s been
 const SPARKS_MET=['Share a favourite memory from when you first met.','Ask if they’ve heard from anyone else from {met} lately.'];
 const SPARKS_PLACE=['Ask what’s been happening in their part of the world lately.','Ask if they’ve found any new favourite spots lately.'];
 const REFLECT=[
-['Who has made your life a little better lately?','thanks','Hey {n}, random one, but I was just thinking how much better life is with you in it. Thanks for being you.'],
-['Who was there for you when it really counted?','thanks','Hey {n}, I was thinking today about how you were there for me when I needed it. I don’t think I ever properly said thanks, so thank you.'],
-['Which friend always makes you laugh?','hi','Hey {n}! Something reminded me of you today and it gave me a good laugh. How are you going?'],
-['Who taught you something that’s stuck with you?','thanks','Hey {n}, something you taught me came to mind today. Still using it! Thanks for that.'],
-['Who do you feel most like yourself around?','thanks','Hey {n}, just wanted to say I really value our friendship. I always feel like I can be myself around you.'],
-['Whose kindness have you noticed recently?','thanks','Hey {n}, I’ve been thinking about how kind you are. It doesn’t go unnoticed, and it means a lot.'],
-['Who has been a steady presence in your life for years?','thanks','Hey {n}, I was thinking about how long we’ve been friends. I’m really grateful for you.'],
-['Who believed in you before you believed in yourself?','thanks','Hey {n}, I was thinking about how you’ve always backed me. It’s meant more than you know.'],
-['What’s one of your favourite memories with a friend? Who was it with?','hi','Hey {n}! I was just remembering one of our old adventures and it made me smile. Keen to make some new memories soon?'],
-['Think of a trip or adventure you shared. Who was there?','plan','Hey {n}! I was just thinking about our trip together. We need another adventure soon. Keen?'],
-['Which friend do you have the best inside jokes with?','hi','Hey {n}! Was just thinking about one of our old jokes and laughed out loud. How’s things?'],
-['Who have you lost touch with but still think of fondly?','hi','Hey {n}! It’s been way too long. I was thinking of you today and wanted to say hi. How have you been?'],
-['Who was a good friend to you at a different stage of life?','hi','Hey {n}! I was thinking back to the old days and you came to mind. How’s life treating you?'],
-['Which friend would you like to know more deeply?','plan','Hey {n}! Would love to catch up properly soon, just the two of us. Coffee or a walk sometime?'],
-['Who’s going through something big right now?','hi','Hey {n}, I know there’s a lot going on for you at the moment. Just wanted you to know I’m thinking of you. Here if you want to chat.'],
-['Who has something exciting coming up?','hi','Hey {n}! I’ve been thinking about your exciting news. How are you feeling about it all?'],
-['Who might be feeling a bit lonely at the moment?','hi','Hey {n}! Just checking in. How are you really going?'],
-['Who has recently started something new, like a job, a home or a course?','hi','Hey {n}! How’s the new chapter going? Would love to hear all about it.'],
-['Who has a passion you’d love to hear more about?','hi','Hey {n}! I’d love to hear what you’ve been into lately. What’s got you excited at the moment?'],
-['Whose advice would you value on something right now?','hi','Hey {n}, could I pick your brain about something sometime? You always have good perspective.'],
-['Who would love to hear from you this week?','hi','Hey {n}! You came to mind today. How are things with you?'],
-['Who’s working hard on something and could use some encouragement?','hi','Hey {n}, just wanted to say I’m really proud of how hard you’re working. You’ve got this.'],
-['Who deserves to hear that they’re doing a great job?','thanks','Hey {n}, just a reminder that you’re doing a great job. I hope you know that.'],
-['Who has come a long way since you first met?','thanks','Hey {n}, I was thinking about how far you’ve come since we met. It’s really cool to see.'],
-['Whose quiet strength do you admire?','thanks','Hey {n}, I don’t say it enough, but I really admire the way you handle things.'],
-['Who would you love to share a meal with this week?','plan','Hey {n}! Keen to grab a meal together sometime this week?'],
-['Who would enjoy an outdoor adventure with you?','plan','Hey {n}! Keen for a hike or a swim sometime soon?'],
-['Which two of your friends would really get along?','plan','Hey {n}! I’ve got a friend I reckon you’d really get along with. Keen to catch up with both of us sometime?'],
-['Who do you keep saying “we should catch up” to, but never do?','plan','Hey {n}! Let’s actually make that catch-up happen. When are you free?'],
-['Who could you invite to something you’re already doing this week?','plan','Hey {n}! I’ve got something on this week. Want to come along?'],
-['Think of a friend’s laugh. Whose comes to mind first?','hi','Hey {n}! You popped into my head today and it made me smile. How are you?'],
-['Who makes ordinary days better?','thanks','Hey {n}, you make ordinary days better. Just wanted you to know.'],
-['Whose good news made you happy recently?','hi','Hey {n}! Still so happy about your news. How’s it all going?'],
-['Who gave you advice you’re glad you took?','thanks','Hey {n}, remember that advice you gave me? I’m really glad I listened. Thank you!'],
-['Who shows up for other people in a way that inspires you?','thanks','Hey {n}, I’ve noticed how you show up for people. It’s inspiring. Thanks for being that kind of friend.'],
-['Which friend do you feel calm and at ease with?','hi','Hey {n}! I could really do with one of our chats. Free for a call this week?'],
-['Who would love a photo, a song or a link from you today?','hi','Hey {n}! This made me think of you.'],
-['Who are you proud to call a friend?','thanks','Hey {n}, just wanted to say I’m proud to call you a friend.'],
-['Who made you feel welcome when you were new somewhere?','thanks','Hey {n}, I was thinking about how welcoming you were when I was new. It made such a difference. Thank you.'],
-['Who brings out the best in you?','thanks','Hey {n}, I reckon you bring out the best in me. Thanks for that.'],
-['Who might need a laugh today?','hi','Hey {n}! Thought you might need a laugh today.'],
-['Did someone’s birthday or big day slip by? It’s not too late to say something.','hi','Hey {n}! A bit belated, but I didn’t want it to slip by. I hope it was a great day!'],
-['Who has been generous to you with their time, help or a listening ear?','thanks','Hey {n}, thanks for always being so generous with your time. It means a lot.'],
-['Who do you miss?','hi','Hey {n}! I miss you. Can we catch up soon?'],
-['Who would you want to call first with great news?','thanks','Hey {n}, you’re one of the first people I’d want to tell good news to. That says a lot. Grateful for you.']
+['Who made your week a little brighter? What did they do?','thanks','Hey {n}, I was thinking about you this week. You made things a little brighter, and I wanted you to know. Thank you.','thanks'],
+['Whose kindness have you noticed lately?','thanks','Hey {n}, I’ve been thinking about how kind you are. It doesn’t go unnoticed, and it means a lot.','thanks'],
+['Who showed up for you when it really counted?','thanks','Hey {n}, I was thinking about how you showed up for me when it really counted. I don’t think I ever properly said thanks, so thank you.','thanks'],
+['Who really gets you? What do they understand about you?','thanks','Hey {n}, I was thinking about how well you get me. You always seem to know what I need, and I’m really grateful for that.','close'],
+['Who taught you something you still use?','thanks','Hey {n}, something you taught me came to mind today. Still using it! Thanks for that.','long'],
+['Who believed in you before you believed in yourself?','thanks','Hey {n}, I was thinking about how you’ve always backed me. It’s meant more than you know.','long'],
+['Whose quiet strength do you admire?','thanks','Hey {n}, I don’t say it enough, but I really admire the way you handle things.','tough'],
+['Who brings out the best in you?','thanks','Hey {n}, I was thinking about how you bring out the best in me. I’m really grateful for you.','close'],
+['Who’s been generous with their time or a listening ear?','thanks','Hey {n}, thanks for always being so generous with your time. It means a lot.','thanks'],
+['Who would you tell first with great news? Why them?','thanks','Hey {n}, you’re one of the first people I’d want to tell good news to. That says a lot. Grateful for you.','close'],
+['Who makes ordinary days better just by being in them?','thanks','Hey {n}, random one, but life’s better with you in it. Thanks for being you.','close'],
+['Who has been in your corner for years?','thanks','Hey {n}, I was thinking about how long we’ve been friends. I’m really grateful for you.','long'],
+['Who deserves to hear they’re doing a great job?','thanks','Hey {n}, just a reminder that you’re doing a great job. I hope you know that.','change'],
+['Think of a friend you almost never met. What would you have missed?','thanks','Hey {n}, I was thinking about how we met, and how easily it might not have happened. I’m really glad it did.','long'],
+['Who might be carrying more than they let on?','hi','Hey {n}, just thinking of you. No need to reply, but I’m here if you ever want to chat.','tough'],
+['Who might be having a hard week? What would they love to hear?','hi','Hey {n}, I know there’s a lot going on for you. Just wanted you to know I’m thinking of you.','tough'],
+['Who’s in a season of change? How might they be feeling?','hi','Hey {n}! How are you finding the new chapter? Would love to hear how it’s all going.','change'],
+['Who’s far from home or family right now?','hi','Hey {n}! Thinking of you over there. How are you really going?','far'],
+['Who gives a lot to others? Who looks after them?','hi','Hey {n}, you do so much for everyone. Just checking in on you for a change. How are you going?','thanks'],
+['Who might feel a little on the outer at the moment?','hi','Hey {n}! You came to mind today. How are things with you?','quiet'],
+['Who’s waiting on news, like results, an interview or a decision?','hi','Hey {n}, thinking of you while you wait. Fingers crossed. Whatever happens, I’m in your corner.','soon'],
+['Whose year has asked a lot of them?','hi','Hey {n}, what a year you’ve had. Just wanted to say I’m proud of you. How are you going?','change'],
+['Who has good news you could celebrate with them?','hi','Hey {n}! I’ve been thinking about your news. That’s huge, and you’ve worked hard for it. How are you feeling?','news'],
+['Who’s been working hard on something? What have you noticed?','hi','Hey {n}, I’ve noticed how hard you’ve been working. I’m really proud of you. You’ve got this.','change'],
+['Who has something exciting coming up?','hi','Hey {n}! I’ve been thinking about what’s coming up for you. How are you feeling about it all?','soon'],
+['Who crossed your mind recently? They’d likely love to know.','hi','Hey {n}! You crossed my mind today and I wanted to say hi. How are you going?','quiet'],
+['Who from another chapter of life do you still think of fondly?','hi','Hey {n}! I was thinking back to the old days and you came to mind. How’s life treating you?','quiet'],
+['Who would be pleasantly surprised to hear from you?','hi','Hey {n}! It’s been a little while and I was thinking of you. How have you been?','quiet'],
+['Who do you miss?','hi','Hey {n}! I miss you. Can we catch up soon?','quiet'],
+['What’s a favourite memory with a friend? Who was there?','hi','Hey {n}! I was just remembering one of our old adventures and it made me smile. Keen to make some new memories soon?','long'],
+['Who do you laugh with most easily?','hi','Hey {n}! Something reminded me of you today and it gave me a good laugh. How are you going?','close'],
+['Which friend would you love to know more deeply?','plan','Hey {n}! Would love to catch up properly soon, just the two of us. Coffee or a walk sometime?',''],
+['Who has a passion you’d love to hear more about?','hi','Hey {n}! I’d love to hear what you’ve been into lately. What’s got you excited at the moment?',''],
+['Whose advice would you value right now?','hi','Hey {n}, could I pick your brain about something sometime? You always have good perspective.',''],
+['Think of an adventure you shared. Who was there?','plan','Hey {n}! I was just thinking about our trip together. We need another adventure soon. Keen?','long']
 ];
 const AVC=['#ffc94a','#ffb199','#9fd3d1','#e8d5b5','#c9b8e8','#b8dba2'];
 const LS='tend-book-v1';
@@ -3699,13 +3690,7 @@ function renderOtd(){
   $('otdCard').innerHTML='<p class="k" style="color:var(--soft)">'+esc(ago)+'</p>'+(ph?'<img class="otdph" src="'+esc(ph)+'" alt="">':'')+'<p>'+esc(line)+'</p><div class="row">'+(e.ids.length===1?'<button class="btn sm" data-act="open" data-id="'+esc(e.ids[0])+'">See your story</button>':'')+'<button class="btn sm quiet" data-act="otdNo" data-id="'+esc(e.ids[0])+'">Not for '+esc(first((friendById(e.ids[0])||{}).name))+'</button></div><div class="ctools"><button type="button" class="icb" data-act="otdHide" aria-label="Not now" title="Not now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
   sec.hidden=false;
 }
-function renderReflect(){
-  const sec=$('reflectSec');
-  const dow=parse(today()).getDay();
-  if(!S.friends.length||S.meta.reflected===today()||![0,3].includes(dow)){sec.hidden=true;return}
-  $('reflectText').textContent=reflectionToday()[0];
-  $('reflectPeople').hidden=true;$('reflectPick').hidden=false;sec.hidden=false;
-}
+function renderReflect(){if(view==='home')greetLine('home')}
 
 function nameCase(t){return t===t.toLowerCase()?t.replace(/(^|[\s'-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()):t}
 function renderFriends(){
@@ -3728,7 +3713,41 @@ function renderFriends(){
     :'<li class="muted" style="padding:14px 2px">No circles yet. Start one for a group you would love to see more of.</li>';
 }
 
-function greetLine(v){const h=new Date().getHours(),eve=h>=20||h<5;$('greetSub').textContent=v==='home'?(eve?'A quiet moment to think of someone.':'Who\u2019s on your mind today?'):'All the good people in your life.'}
+const reflectLive=()=>S.friends.filter(f=>!['memory','break'].includes(fMode(f)));
+function greetLine(v){
+  const h=new Date().getHours(),eve=h>=20||h<5,sub=$('greetSub');
+  let txt=v==='home'?(eve?'A quiet moment to think of someone.':'Who\u2019s on your mind today?'):'All the good people in your life.',ask=false;
+  if(v==='home'&&reflectLive().length){
+    if(S.meta.reflected===today()){const f=friendById(S.meta.reflectedWho);if(f)txt='You thought of '+first(f.name)+' today.'}
+    else ask=true;
+  }
+  sub.textContent=txt;sub.hidden=ask;$('greetQ').hidden=!ask;
+  if(ask){const q=reflectionToday()[0];if($('greetQt').textContent!==q)$('greetQt').textContent=q}else greetPickOpen(false);
+}
+function greetPickOpen(on){
+  const p=$('greetPick');if(!p)return;
+  if(on){pickerClear('reflectChips');pickerRender('reflectChips');$('gpWho').hidden=false;$('gpThanks').hidden=true}
+  p.hidden=!on;$('greetQ').setAttribute('aria-expanded',String(on));
+}
+/* Who comes to mind first depends on the question: someone having a tough time, someone with news, someone far away. */
+function reflectFit(m){
+  const T=today(),within=(d,n)=>!!d&&daysBetween(d,T)>=0&&daysBetween(d,T)<=n;
+  return f=>{
+    if(m==='tough')return toughOn(f)?3:0;
+    if(m==='news')return (f.news||[]).some(x=>within(x.date,60))?3:0;
+    if(m==='soon')return f.days.some(d=>{const k=nextDay(d);return k&&k.days<=45})?3:0;
+    if(m==='change')return (f.news||[]).some(x=>within(x.date,120))||f.notes.some(x=>within(x.date,120))?2:0;
+    if(m==='far')return theirTime(f)?3:0;
+    if(m==='quiet'){const c=contactOf(f);return !c||daysBetween(c,T)>60?2:0}
+    if(m==='thanks')return f.thanks.length?2:0;
+    if(m==='close'||m==='long')return ['inner','close'].includes(f.tier)?2:0;
+    return 0;
+  };
+}
+function reflectSuggest(){
+  const fit=reflectFit(reflectionToday()[3]||'');
+  return reflectLive().map(f=>({f,s:fit(f)+(['inner','close'].includes(f.tier)?.5:0)})).sort((a,b)=>b.s-a.s||ciRatio(b.f)-ciRatio(a.f)||a.f.name.localeCompare(b.f.name)).map(x=>x.f.id);
+}
 function render(skipView){
   const now=new Date(),h=now.getHours();
   $('date').textContent=fmtDay(now);
@@ -4601,7 +4620,8 @@ function nudgeGo(u){
   const q=new URLSearchParams((u||'').replace(/^#/,''));const go=q.get('go');if(!go)return;
   if(go==='friend'&&friendById(q.get('id'))){openSheet(q.get('id'));return}
   if(go==='trips'){openTravel();return}
-  const sec={ci:'ciSec',regs:'regSec',plancheck:'planSec',focus:'thinkSec',reflect:'reflectSec'}[go]||'ciSec';
+  if(go==='reflect'){if(!$('veil').hidden)closeVeil('veil');if(view!=='home')showNow('home');else render();setTimeout(()=>{if($('greetQ').hidden)return;$('greetQ').scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});greetPickOpen(true)},150);return}
+  const sec={ci:'ciSec',regs:'regSec',plancheck:'planSec',focus:'thinkSec'}[go]||'ciSec';
   if(!$('veil').hidden)closeVeil('veil');
   if(view!=='home')showNow('home');else render();
   setTimeout(()=>{const el=$(sec);if(!el||el.hidden)return;const c=el.querySelector('.card,.reg,#ci')||el;el.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});c.classList.remove('nudged');void c.offsetWidth;c.classList.add('nudged')},120);
@@ -4795,19 +4815,28 @@ $('lSave').onclick=()=>{
 };
 $('q').addEventListener('input',renderFriends);
 $('q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=$('flist').querySelector('.qadd');const q=$('q').value.trim().toLowerCase();if(b&&!S.friends.some(f=>f.name.toLowerCase().includes(q))){e.preventDefault();$('q').blur();b.click()}});
-$('reflectDone').onclick=()=>fold($('reflectSec'),()=>{S.meta.reflected=today();persist();renderReflect()});
-$('reflectPick').onclick=()=>{
-  pickerClear('reflectChips');pickerRender('reflectChips');
-  $('reflectPeople').hidden=false;$('reflectPick').hidden=true;
-};
-pickerInit('reflectChips',{tokens:false,onAdd:fid=>reflectWith(fid),suggest:()=>S.friends.slice().sort((a,b)=>ciRatio(b)-ciRatio(a)||a.name.localeCompare(b.name)).map(f=>f.id),placeholder:'Find them'});
+$('greetQ').onclick=()=>greetPickOpen($('greetPick').hidden);
+pickerInit('reflectChips',{tokens:false,onAdd:fid=>reflectWith(fid),suggest:reflectSuggest,placeholder:'Find them'});
+/* Thank-you questions ask one small thing first: what you appreciate about them. Naming it is what makes thanks land. */
+let gpFid=null;
 function reflectWith(fid){
   const f=friendById(fid);if(!f)return;
+  if(reflectionToday()[1]==='thanks'){
+    gpFid=fid;const n=first(f.name);
+    $('gpThanksL').textContent='What do you appreciate about '+n+'?';$('gpNote').textContent='Kept on '+n+'’s profile, under What you appreciate.';
+    $('gpThanksIn').value='';$('gpWho').hidden=true;$('gpThanks').hidden=false;setTimeout(()=>$('gpThanksIn').focus(),40);return;
+  }
+  reflectSend(f);
+}
+function reflectSend(f){
   let [,occ,starter]=reflectionToday();
   if(occ==='plan'&&!awayInfo(f).inPerson){starter=REMOTE_PLAN[hash(f.id+today())%REMOTE_PLAN.length];occ='hi'}
-  S.meta.reflected=today();persist();renderReflect();
+  S.meta.reflected=today();S.meta.reflectedWho=f.id;persist();greetPickOpen(false);greetLine('home');
   openComposer('friend',f,occ,null,starter);
 }
+$('gpSave').onclick=()=>{const f=friendById(gpFid);if(!f)return;const t=$('gpThanksIn').value.trim();if(t)saveLearned(f,{kind:'thanks',text:t},today());reflectSend(f)};
+$('gpSkip').onclick=()=>{const f=friendById(gpFid);if(f)reflectSend(f)};
+$('gpThanksIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('gpSave').click()}});
 
 /* ---------- calendar export ---------- */
 let dl=null;
@@ -4988,7 +5017,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='79';
+const APP_VERSION='80';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}

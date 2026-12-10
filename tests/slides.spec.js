@@ -36,7 +36,7 @@ test.describe('Sliding between pages', () => {
       await expect(page.locator('#' + v)).toBeVisible();
       await expect(page.locator('.pg-move')).toHaveCount(0);
     }
-    await expect(page.locator('#greetSub')).toHaveText('Who’s on your mind today?');
+    await expect(page.locator('#greetQ')).toBeVisible();
     await page.locator('.tab[data-v="friends"]').click();
     await expect(page.locator('#flist .item')).toHaveCount(4);
   });

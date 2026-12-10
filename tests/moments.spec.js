@@ -123,7 +123,8 @@ test.describe('Seasons and evenings', () => {
 
   test('after 8 pm the page warms and the greeting quietens', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-08T21:00:00+10:00'));
-    await seed(page, book(friends()));
+    // Once you've had today's reflection, the evening greeting is a quiet one.
+    await seed(page, book(friends(), { meta: { seenIntro: true, seenSetup: true, reflected: '2026-12-08' } }));
     await open(page);
     await expect(page.locator('html')).toHaveClass(/evening/);
     await expect(page.locator('#greetSub')).toHaveText('A quiet moment to think of someone.');
