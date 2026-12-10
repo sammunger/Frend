@@ -24,11 +24,10 @@ test.describe('Your story together', () => {
     await expect(sheet.locator('#sEm svg')).toBeVisible();
   });
 
-  test('the Story tab begins with how it started, and marks each year', async ({ page }) => {
+  test('their profile tells how it started, and marks each year', async ({ page }) => {
     await seed(page, book(friends(), { events: events() }));
     await open(page);
     const sheet = await openTom(page);
-    await sheet.locator('#fTimeTab').click();
     await expect(sheet.locator('#fStory h3')).toHaveText('You and Tom');
     await expect(sheet.locator('#fStory')).toContainText('You know each other from Uni.');
     await expect(sheet.locator('#fStory')).toContainText('Your first catch-up in Frend was on Tue 9 Dec 2025.');

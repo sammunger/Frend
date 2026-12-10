@@ -227,10 +227,7 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
 .story{margin:14px 0 4px;padding:16px 18px;border-radius:22px;background:var(--card)}
 .glance{margin-top:6px}
 .gsec{margin:0 0 18px}
-.gsec .gh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}
-.gsec h3{font-size:21px;margin:0}
-.gedit{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--card);color:var(--soft);display:grid;place-items:center;cursor:pointer;padding:0}
-.gedit svg{width:17px;height:17px}
+.gsec h3{font-size:21px;margin:0 0 4px}
 .glist{list-style:none;margin:0;padding:0}
 .glist li{padding:8px 0;border-bottom:1px solid var(--line)}
 .glist li:last-child{border-bottom:0}
@@ -353,8 +350,27 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
 .av.em svg{width:100%;height:100%;display:block}
 /* each friend's space carries a whisper of their own colour, and their emblem sits by their name */
 #sheet.fc{background:linear-gradient(color-mix(in srgb,var(--fc) 22%,var(--bg)),var(--bg) 260px)}
-.sem{position:absolute;top:20px;right:max(18px,env(safe-area-inset-right));width:52px;height:52px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
-#sheet.fc #sTitle,#sheet.fc #sSub{padding-right:64px}
+.phead{display:flex;align-items:center;gap:14px;margin:0 0 14px}
+.sem{flex:none;width:64px;height:64px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.pht{flex:1;min-width:0}
+.pht h2{margin:0;overflow-wrap:anywhere}
+#sSub{margin:3px 0 0;font-size:15px}
+.pedit{flex:none;align-self:flex-start;width:44px;height:44px;border-radius:50%;border:0;padding:0;background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s,transform .2s var(--spring)}
+.pedit:active{transform:scale(.92)}
+.pedit svg{width:19px;height:19px}
+.pedit .ok,.pedit[aria-pressed=true] .pen{display:none}
+.pedit[aria-pressed=true] .ok{display:block}
+.pedit[aria-pressed=true]{background:var(--coral);color:var(--on-coral)}
+.padd{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;margin:14px 0 20px;padding:0 16px;border:0;border-radius:18px;background:var(--card);font:inherit;font-weight:800;font-size:17px;color:var(--ink);cursor:pointer;text-align:left}
+.padd:active{opacity:.75}
+.pplus{flex:none;width:30px;height:30px;border-radius:50%;background:var(--coral);color:var(--on-coral);display:grid;place-items:center}
+.pplus svg{width:16px;height:16px}
+.padd[aria-expanded=true]{border-radius:18px 18px 0 0;margin-bottom:0}
+.padd[aria-expanded=true] .pplus svg{transform:rotate(45deg)}
+.pplus svg{transition:transform .25s var(--spring)}
+.pbox{margin:0 0 20px;padding:4px 16px 16px;border-radius:0 0 18px 18px;background:var(--card)}
+.pbox select{margin-bottom:10px}
+.pbox .dayrow{margin-top:10px}
 .emglide{position:fixed;z-index:200001;margin:0;pointer-events:none;transform-origin:0 0}
 .item .t{flex:1}
 .item .n{font-weight:700;display:block}
@@ -744,11 +760,7 @@ label.jrow{cursor:pointer}
 #sheet>*{flex:none}
 #sheet>.foot{margin-top:auto}
 #fPanels{position:relative}
-#fTabs{position:sticky;top:-12px;z-index:4;box-shadow:0 0 0 10px var(--bg)}
 #fTlF{top:36px;z-index:3}
-.fp-peek{position:absolute!important;left:0;right:0;z-index:1}
-.fp-move{will-change:transform}
-html.fp-on #fPanels{overflow-x:clip}
 .ed:active{opacity:.6}
 li.editing{display:block!important}
 .edrow{display:flex;flex-direction:column;gap:8px;padding:4px 0}
@@ -843,15 +855,21 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
 <!-- Friend sheet -->
 <div id="veil" class="veil" hidden>
   <form id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle" autocomplete="off">
-    <span id="sEm" class="av em sem" aria-hidden="true" hidden></span><h2 id="sTitle" class="tapname">Add a friend</h2><p id="sSub" class="muted" style="margin:-2px 0 12px;font-size:15px" hidden></p>
+    <div class="phead"><span id="sEm" class="av em sem" aria-hidden="true" hidden></span><div class="pht"><h2 id="sTitle">Add a friend</h2><p id="sSub" class="muted" hidden></p></div><button type="button" class="pedit" id="pEdit" aria-pressed="false" aria-label="Edit" hidden><svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     <div id="caughtBox" class="caught">
       <p id="sideNote" class="muted" style="font-size:15px" hidden></p>
       <div class="when"><label for="caughtDate">When?</label><input type="date" id="caughtDate" class="in-t"><span id="caughtRel" class="rel" aria-live="polite">Today</span></div>
       <div class="row fill"><button type="button" class="btn pri" id="caughtToday">Caught up</button><button type="button" class="btn" id="reachToday">Checked in</button><button type="button" class="btn" id="msgBtn">Message</button></div>
     </div>
-    <div class="tabs2" id="fTabs" role="group" aria-label="Show"><button type="button" data-ftab="time" aria-pressed="true" id="fTimeTab">Story</button><button type="button" data-ftab="notes" aria-pressed="false">Notes</button><button type="button" data-ftab="about" aria-pressed="false">Details</button></div>
+    <button type="button" class="padd" id="pAddBtn" aria-expanded="false" aria-controls="pAdd"><span class="pplus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>Add a note</button>
+    <div id="pAdd" class="pbox" hidden>
+      <select id="pKind" class="in-t" aria-label="What kind"></select>
+      <div class="addrow"><input id="pText" class="in-t" maxlength="200" aria-label="What to add"><button type="button" class="btn pri" id="pAddGo">Add</button></div>
+      <div class="dayrow" id="pDayRow" hidden><input type="date" id="pDate" class="in-t" aria-label="Date of the big day"><label class="check"><input type="checkbox" id="pYearly"> Every year</label></div>
+    </div>
     <div id="fPanels">
     <div id="fTime" hidden><div id="fGlance" class="glance"></div><div id="fStory" class="story"></div><h3 id="fTlH" class="gtl">Your time together</h3><div class="chips tlf" id="fTlF" role="group" aria-label="Show" style="margin-top:12px"></div><ul id="fTlList" class="tl"></ul><button type="button" class="btn sm" id="fPlanBtn" style="margin-top:12px">Plan a catch-up</button></div>
+    <div id="fEditor" hidden>
     <div id="fAbout">
     <label class="f"><span>Name</span><input id="fName" class="in-t" maxlength="60" autocapitalize="words"></label>
     <div class="f"><span>Birthday</span>
@@ -872,8 +890,6 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
       <div id="toughBox" hidden><div id="toughLen" class="chips seg" role="group" aria-label="For how long" style="margin:4px 0 4px"></div><p id="toughUntil" class="muted" style="margin:0 0 8px;font-size:14px"></p>
       <input id="toughNote" class="in-t" maxlength="120" placeholder="What is happening (just for you)" aria-label="What is happening"></div>
       <small>Gentler check-ins for a few weeks.</small></div>
-    <div class="f" id="mergeBox" style="margin-top:22px;padding-top:16px;border-top:1px solid var(--line)"><span>Two of the same person?</span><select id="fMerge" class="in-t"></select><small>Combines everything about the other one into this friend.</small>
-      <div id="mergeGoBox" hidden style="margin-top:8px"><button type="button" class="btn sm" id="mergeGo">Merge them</button> <small class="muted">Press and hold</small></div></div>
     </div>
     <div id="fNotes">
     <h3 style="margin-top:4px">Things to remember</h3><small>Tap one to edit. The bulb makes it a catch-up idea.</small>
@@ -902,6 +918,9 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
 
     <h3>Gift ideas</h3><small>Shows with their birthday in Coming up.</small>
     <textarea id="fGift" class="in-t" maxlength="500" aria-label="Gift ideas" style="margin-top:6px"></textarea>
+    </div>
+    <div class="f" id="mergeBox" style="margin-top:22px;padding-top:16px;border-top:1px solid var(--line)"><span>Two of the same person?</span><select id="fMerge" class="in-t"></select><small>Combines everything about the other one into this friend.</small>
+      <div id="mergeGoBox" hidden style="margin-top:8px"><button type="button" class="btn sm" id="mergeGo">Merge them</button> <small class="muted">Press and hold</small></div></div>
     </div>
     </div>
     <div class="foot">
@@ -3021,7 +3040,7 @@ function storyRefresh(){
 }
 function glanceHtml(f){
   const n=first(f.name),li=(t,sub)=>'<li><b>'+esc(t)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</li>';
-  const sec=(title,go,body)=>'<section class="gsec"><div class="gh"><h3>'+esc(title)+'</h3><button type="button" class="gedit" data-goto="'+go+'" aria-label="Edit '+esc(title.toLowerCase())+'">'+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'+'</button></div>'+body+'</section>';
+  const sec=(title,go,body)=>'<section class="gsec"><h3>'+esc(title)+'</h3>'+body+'</section>';
   let h='';
   const now=[];
   if(toughOn(f))now.push(li(f.tough.note||'Going through a tough time','Go gently'+(f.tough.until?' until '+fmtDay(parse(f.tough.until)):'')));
@@ -3030,7 +3049,7 @@ function glanceHtml(f){
   f.days.map(d=>({d,k:nextDay(d)})).filter(x=>x.k&&x.k.days<=60).sort((a,c)=>a.k.days-c.k.days).slice(0,3).forEach(x=>now.push(li(x.d.text,fmtDay(x.k.date)+(x.k.days?', '+inDays(x.k.days):''))));
   if(now.length)h+=sec('Right now','dayText','<ul class="glist">'+now.join('')+'</ul>');
   const notes=f.notes.map((x,i)=>({x,i})).sort((a,c)=>(c.x.date||'').localeCompare(a.x.date||'')||c.i-a.i).map(o=>o.x);
-  if(notes.length)h+=sec('Worth remembering','noteIn','<ul class="glist">'+notes.slice(0,4).map(x=>li(x.text,x.date?'Noted '+whenLast(x.date):'')).join('')+'</ul>'+(notes.length>4?'<button type="button" class="glink" data-goto="noteList">All '+notes.length+NB+'notes</button>':''));
+  if(notes.length)h+=sec('Worth remembering','noteIn','<ul class="glist">'+notes.slice(0,gAll?notes.length:4).map(x=>li(x.text,x.date?'Noted '+whenLast(x.date):'')).join('')+'</ul>'+(notes.length>4&&!gAll?'<button type="button" class="glink" data-gall>All '+notes.length+NB+'notes</button>':''));
   if(f.interests.length)h+=sec(n+' loves','intIn','<div class="gchips">'+f.interests.map(i=>'<span>'+esc(i)+'</span>').join('')+'</div>');
   const ideas=f.ideas.filter(i=>!i.done);
   if(ideas.length)h+=sec('Ideas for next time','ideaIn','<ul class="glist">'+ideas.slice(0,4).map(i=>li(i.text)).join('')+'</ul>');
@@ -3039,15 +3058,15 @@ function glanceHtml(f){
   const th=f.thanks.slice(-2).reverse();
   if(th.length)h+=sec('What you appreciate','thanksIn','<ul class="glist">'+th.map(x=>li(x.text)).join('')+'</ul>');
   const facts=[];if(f.birthday&&!(b&&b.days<=60))facts.push('Birthday '+dfmt(parse('2000-'+f.birthday),{day:'numeric',month:'long'}));
-  const invite='<div class="ginvite"><p>The little things about '+esc(n)+' will gather here: what’s happening for them, what they love, and ideas for next time.</p><button type="button" class="btn sm" data-goto="noteIn">Add a note</button></div>';
+  const invite='<div class="ginvite"><p>The little things about '+esc(n)+' will gather here: what’s happening for them, what they love, and ideas for next time.</p><button type="button" class="btn sm" data-gadd>Add a note</button></div>';
   if(!notes.length&&!f.interests.length&&!ideas.length)h+=invite;
   if(!h)return (facts.length?'<p class="gfacts">'+esc(facts.join(' · '))+'</p>':'')+invite;
   return (facts.length?'<p class="gfacts">'+esc(facts.join(' · '))+'</p>':'')+h;
 }
+let gAll=false;
 $('fGlance').addEventListener('click',e=>{
-  const b=e.target.closest('[data-goto]');if(!b)return;const el=$(b.dataset.goto);if(!el)return;
-  const tab=el.closest('#fAbout')?'about':'notes';fTab(tab);
-  setTimeout(()=>{const t=el.closest('.addrow')||el;t.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'})},360);
+  if(e.target.closest('[data-gall]')){gAll=true;storyRefresh();return}
+  if(e.target.closest('[data-gadd]'))pAddOpen(true);
 });
 function storyHead(f){
   const box=$('fStory');if(!box)return;if(!f){box.innerHTML='';box.hidden=true;return}
@@ -3088,7 +3107,7 @@ function openEntry(x){
   const s=x.src,inSheet=!$('veil').hidden&&draft;
   if(s.t==='plan'){openPlan(s.id);return}
   if(s.t==='trip'){editTrip(s.id);return}
-  if(['bday','tough','met'].includes(s.t)){if(inSheet&&draft.id===s.fid){fTab('about');$('sheet').scrollTop=0;return}openSheet(s.fid);fTab('about');return}
+  if(['bday','tough','met'].includes(s.t)){if(inSheet&&draft.id===s.fid){fEdit(true);$('sheet').scrollTop=0;return}openSheet(s.fid);fEdit(true);return}
   if(inSheet)commitDraft();
   const k=s.t==='ses'?'regular':x.k,[title,lbl]=EK[k]||['',''];
   let pool=null;
@@ -3806,7 +3825,7 @@ function drawMerge(){
 }
 $('fMerge').addEventListener('change',e=>{e.stopPropagation();const g=friendById(e.target.value);$('mergeGoBox').hidden=!g;if(g)$('mergeGo').textContent='Merge '+g.name+' into this friend'});
 $('mergeGo').addEventListener('click',()=>{const drop=$('fMerge').value,keep=draft&&draft.id;if(!drop||!keep)return;autosaveFriend();const before=snapS(),dn=(friendById(drop)||{}).name;
-  if(mergeFriends(keep,drop)){persist();openSheet(keep);fTab('about');render();toastUndo('Merged '+dn+' into '+friendById(keep).name+'.',before)}});
+  if(mergeFriends(keep,drop)){persist();openSheet(keep);render();toastUndo('Merged '+dn+' into '+friendById(keep).name+'.',before)}});
 function autosaveCircle(){
   if(cLoading||!cdraft||$('cveil').hidden)return;const i=S.circles.findIndex(x=>x.id===cdraft.id);if(i<0)return;
   const nm=$('cName').value.trim();if(nm)cdraft.name=nm;
@@ -3822,64 +3841,50 @@ function autosaveCircle(){
 
 let fTlMore=60;
 function pin(el,dir){if(!el||RM.matches)return;el.classList.remove('pin','pin-l','pin-r');void el.offsetWidth;el.classList.add(dir>0?'pin-r':dir<0?'pin-l':'pin')}
-let fTabNow='notes';
-function fTab(t,quiet){
-  const ord=['time','notes','about'],dir=Math.sign(ord.indexOf(t)-ord.indexOf(fTabNow));fTabNow=t;
-  const sh=$('sheet'),tt=$('fTabs').offsetTop;if(sh.scrollTop>tt)sh.scrollTop=tt;
-  document.querySelectorAll('[data-ftab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ftab===t)));
-  if(!quiet)pin(t==='about'?$('fAbout'):t==='time'?$('fTime'):$('fNotes'),dir);
-  $('fAbout').hidden=t!=='about';$('fTime').hidden=t!=='time';if(t==='time'&&draft)storyRefresh();$('fNotes').hidden=t!=='notes';
+let fEditing=false;
+/* A friend's page is their profile. The pencil turns the whole page into edit mode, and back. */
+function fEdit(on,quiet){
+  const f=draft&&friendById(draft.id);if(!f)on=true;fEditing=on;
+  $('fTime').hidden=on;$('fEditor').hidden=!on;
+  $('caughtBox').hidden=on||!f;$('pAddBtn').hidden=on||!f;if(on||!f)pAddOpen(false);
+  $('delBtn').hidden=!f||!on;
+  const pe=$('pEdit');pe.hidden=!f;pe.setAttribute('aria-pressed',String(on));pe.setAttribute('aria-label',on?'Done editing':'Edit '+first(draft.name||'')+'’s profile');
+  if(!on&&f)storyRefresh();
+  if(!quiet)pin(on?$('fEditor'):$('fTime'),0);
 }
-(function(){
-  const PANEL={notes:'fNotes',time:'fTime',about:'fAbout'};let g=null;
-  const order=()=>['time','notes','about'].filter(t=>t!=='time'||!$('fTimeTab').hidden);
-  const scroller=el=>{for(;el&&el.id!=='sheet';el=el.parentElement){if(el.matches('input,textarea,select,[contenteditable],.edrow'))return true;const o=getComputedStyle(el).overflowX;if((o==='auto'||o==='scroll')&&el.scrollWidth>el.clientWidth+2)return true}return false};
-  const sh=$('sheet'),box=$('fPanels');
-  function setup(target,dir){
-    const cur=$(PANEL[fTabNow]),nb=$(PANEL[target]),tt=$('fTabs').offsetTop,used=Math.max(0,sh.scrollTop-tt);
-    if(target==='time'&&draft)storyRefresh();
-    g.cur=cur;g.nb=nb;g.used=used;g.W=box.clientWidth+40;
-    document.documentElement.classList.add('fp-on');
-    nb.hidden=false;nb.classList.add('fp-peek','fp-move');cur.classList.add('fp-move');nb.style.top=used+'px';
-  }
-  function drag(d){if(g.cur)g.cur.style.transform='translate3d('+d+'px,0,0)';if(g.nb)g.nb.style.transform='translate3d('+(g.dir*g.W+d)+'px,0,0)'}
-  function release(k,go){
-    const {cur,nb,dir,W,target,used}=k,t='transform '+(go?.4:.26)+'s cubic-bezier(.32,.72,0,1)';
-    [cur,nb].forEach(el=>{if(el)el.style.transition=t});
-    if(go){cur.style.transform='translate3d('+(-dir*W)+'px,0,0)';nb.style.transform='translate3d(0,0,0)';document.querySelectorAll('[data-ftab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ftab===target)))}
-    else{cur.style.transform='translate3d(0,0,0)';if(nb)nb.style.transform='translate3d('+(dir*W)+'px,0,0)'}
-    setTimeout(()=>{
-      [cur,nb].forEach(el=>{if(!el)return;el.classList.remove('fp-peek','fp-move');el.style.transform=el.style.transition=el.style.top=''});
-      document.documentElement.classList.remove('fp-on');
-      if(go){const st=sh.scrollTop;fTab(target,true);sh.scrollTop=Math.max(0,st-used);if(target==='time')tlScroll('fTlNow')}
-      else if(nb)nb.hidden=true;
-    },go?410:270);
-  }
-  sh.addEventListener('touchstart',e=>{
-    if(e.touches.length!==1||RM.matches||!box.contains(e.target)||scroller(e.target)||!draft){g=null;return}
-    const t=e.touches[0];g={x:t.clientX,y:t.clientY,lock:null,dx:0,s:[[t.clientX,performance.now()]]};
-  },{passive:true});
-  sh.addEventListener('touchmove',e=>{
-    if(!g)return;const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
-    if(!g.lock){if(Math.abs(dx)<9&&Math.abs(dy)<9)return;g.lock=Math.abs(dx)>Math.abs(dy)*1.25?'x':'y';
-      if(g.lock==='y'){g=null;return}
-      const o=order(),dir=dx<0?1:-1;g.dir=dir;g.target=o[o.indexOf(fTabNow)+dir]||null;
-      if(g.target)setup(g.target,dir);else{g.cur=$(PANEL[fTabNow]);g.cur.classList.add('fp-move');g.W=box.clientWidth}
-    }
-    e.preventDefault();
-    let d=dx;if(g.target)d=g.dir>0?Math.min(0,dx):Math.max(0,dx);else d=dx*.22;
-    g.dx=d;g.s.push([t.clientX,performance.now()]);if(g.s.length>6)g.s.shift();drag(d);
-  },{passive:false});
-  const end=()=>{
-    if(!g)return;const k=g;g=null;if(k.lock!=='x')return;
-    const a=k.s[0],b=k.s[k.s.length-1],v=(b[0]-a[0])/Math.max(1,b[1]-a[1]);
-    release(k,!!k.target&&(Math.abs(k.dx)>k.W*.28||(Math.abs(v)>.35&&Math.sign(v)===-k.dir&&Math.abs(k.dx)>24)));
-  };
-  sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end);
-})();
+function fEditAt(id,focus){
+  fEdit(true);const el=$(id);if(!el)return;
+  setTimeout(()=>{(el.closest('.addrow')||el).scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});if(focus)el.focus({preventScroll:true})},60);
+}
+$('pEdit').onclick=()=>{if(fEditing){if(!fDoneEdit())return}else fEdit(true);$('sheet').scrollTop=0};
+function fDoneEdit(){
+  const name=$('fName').value.trim();if(!name){$('fName').focus();toast('Add their name first.');return false}
+  if(!ppValid('fPlace')){ppError('fPlace');return false}
+  if($('intIn').value.trim())addTo('interests');if($('noteIn').value.trim())addTo('notes');if($('ideaIn').value.trim())addTo('ideas');if($('thanksIn').value.trim())addTo('thanks');
+  if($('dayText').value.trim()&&$('dayDate').value)addTo('days');
+  autosaveFriend();fEdit(false);return true;
+}
+/* Add a note: one clear way to add what you notice, the same kinds as the check-in card. */
+function pAddOpen(on){
+  const b=$('pAdd');if(on&&b.hidden===false)return;
+  if(on&&!$('pKind').options.length)$('pKind').innerHTML=LKINDS.map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join('');
+  b.hidden=!on;$('pAddBtn').setAttribute('aria-expanded',String(on));
+  if(on){$('pKind').value='note';$('pText').value='';pKindUi();setTimeout(()=>{$('pText').focus({preventScroll:true});b.scrollIntoView({block:'nearest',behavior:RM.matches?'auto':'smooth'})},40)}
+}
+function pKindUi(){const kd=LKINDS.find(x=>x[0]===$('pKind').value)||LKINDS[0];$('pText').placeholder=kd[2];$('pDayRow').hidden=kd[0]!=='day'}
+$('pAddBtn').onclick=()=>pAddOpen($('pAdd').hidden);
+$('pKind').addEventListener('change',()=>{pKindUi();$('pText').focus()});
+$('pText').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pAdd()}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();pAddOpen(false)}});
+$('pAddGo').onclick=()=>pAdd();
+function pAdd(){
+  const k=$('pKind').value,t=$('pText').value.trim();if(!t){$('pText').focus();return}
+  if(k==='day'&&!$('pDate').value){$('pDate').focus();toast('Pick the date of the big day.');return}
+  const it={kind:k,text:t};if(k==='day'){it.date=$('pDate').value;it.yearly=$('pYearly').checked}
+  saveLearned(draft,it,today());if(k==='gift')$('fGift').value=draft.gift;
+  $('pText').value='';$('pDate').value='';$('pYearly').checked=false;pAddOpen(false);
+  renderDraft();storyRefresh();toast('Added to '+first(draft.name)+'’s profile.');
+}
 $('fPlanBtn').onclick=()=>{if(draft)openLog('plan',[draft.id])};
-$('sTitle').addEventListener('click',()=>{if(!draft||!friendById(draft.id))return;fTab('about');$('sheet').scrollTop=0;$('fName').focus()});
-$('fTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ftab]');if(!b||b.dataset.ftab===fTabNow)return;fTab(b.dataset.ftab)});
 function sSubUi(f){
   const md=f?fMode(f):'',t=f&&(JTIERS.find(x=>x[0]===f.tier)||[])[1];
   const who=md==='memory'?'In memory':md==='break'?'On a break until '+fmtDay(parse(f.breakUntil)):md==='daily'?'You see each other most days':t;
@@ -3903,7 +3908,7 @@ function openSheet(id,name){
   ['caughtDate','noteIn','ideaIn','dayText','dayDate','thanksIn'].forEach(k=>$(k).value='');$('dayYearly').checked=false;
   $('caughtDate').max=today();$('caughtDate').value=today();caughtForUi();
   $('caughtBox').hidden=!f;$('delBtn').hidden=!f;$('fCancel').hidden=!!f;$('fSubmit').textContent=f?'Done':'Add friend';$('fSaved').textContent='';
-  $('fTimeTab').hidden=!f;fTab(f?'time':'about');
+  gAll=false;fEdit(!f,true);$('sheet').scrollTop=0;
   renderDraft();openVeil('veil');fLoading=false;
   if(!f)setTimeout(()=>{if(!$('sheet').contains(document.activeElement))$('fName').focus()},50);
 }
@@ -3968,8 +3973,9 @@ function collectDraft(){
   Object.assign(draft,{name:$('fName').value.trim()||draft.name,birthday:m&&d?m+'-'+d:'',met:$('fMet').value.trim(),place:$('fPlace').value.trim(),geo:ppGeo('fPlace'),tier:$('fTier').value,newSince:$('fNew').checked?(isNew(draft)?draft.newSince:today()):null,gift:$('fGift').value.trim()});
 }
 $('sheet').addEventListener('submit',e=>{
-  e.preventDefault();const name=$('fName').value.trim();if(!name){fTab('about');$('fName').focus();toast('Add their name first.');return}
-  if(!ppValid('fPlace')){fTab('about');ppError('fPlace');return}
+  e.preventDefault();const name=$('fName').value.trim();if(!name){fEdit(true);$('fName').focus();toast('Add their name first.');return}
+  if(!ppValid('fPlace')){fEdit(true);ppError('fPlace');return}
+  if(fEditing&&friendById(draft.id)){fDoneEdit();$('sheet').scrollTop=0;return}
   if($('intIn').value.trim())addTo('interests');if($('noteIn').value.trim())addTo('notes');if($('ideaIn').value.trim())addTo('ideas');if($('thanksIn').value.trim())addTo('thanks');
   if($('dayText').value.trim()&&$('dayDate').value)addTo('days');
   collectDraft();
@@ -4561,13 +4567,13 @@ document.addEventListener('click',e=>{
   if(a==='add')openSheet();
   else if(a==='addNamed')openSheet(null,nameCase($('q').value.trim().replace(/\s+/g,' ')));
   else if(a==='open'){if(!$('veil').hidden&&draft&&draft.id===b.dataset.id){$('sheet').scrollTop=0;return}const wasOpen=!$('veil').hidden;if(wasOpen){closeVeil('veil');draft=null}openSheet(b.dataset.id);if(!wasOpen){nameGlide(b);emblemGlide(b)}}
-  else if(a==='bdayOpen'){openSheet(b.dataset.id);fTab('about')}
+  else if(a==='bdayOpen'){openSheet(b.dataset.id);fEditAt('fDay')}
   else if(a==='seeTl'){show('timeline')}
-  else if(a==='giftOpen'){openSheet(b.dataset.id);fTab('notes');setTimeout(()=>{const g=$('fGift');if(g)g.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'})},420)}
+  else if(a==='giftOpen'){openSheet(b.dataset.id);fEditAt('fGift')}
   else if(a==='bdaySay'){const f=friendById(b.dataset.id);if(f)openComposer('friend',f,'birthday')}
   else if(a==='dayEdit'){const f=friendById(b.dataset.id),d=f&&f.days.find(x=>x.id===b.dataset.did);if(d)openEntry({d:d.date,k:'day',ids:[f.id],what:d.text,src:{t:'day',fid:f.id,id:d.id}})}
   else if(a==='tripEdit'){editTrip(b.dataset.tid)}
-  else if(a==='giftOpen'){openSheet(b.dataset.id);fTab('notes');setTimeout(()=>{$('fGift').scrollIntoView({block:'center'});$('fGift').focus()},250)}
+  else if(a==='giftOpen'){openSheet(b.dataset.id);fEditAt('fGift',true)}
   else if(a==='caught')openLog('catch',[b.dataset.id]);
   else if(a==='say'){const f=friendById(b.dataset.id);if(f){const sp=currentSpark&&currentSpark.id===f.id?currentSpark:{};openComposer('friend',f,sp.occ,sp.ref,sp.starter)}}
   else if(a==='next'){advanceCheckin(false);renderCheckin()}
@@ -4644,7 +4650,7 @@ $('qveil').addEventListener('click',e=>{
 });
 
 /* ---------- log a catch-up or check-in, with anything new ---------- */
-const LKINDS=[['note','Something to remember','Started a new job'],['news','Good news','Got the job'],['tough','A tough time','Lost a grandparent'],['day','A big day','Moving house'],['interest','New interest','Bouldering'],['idea','Idea for next time','Try the new ramen place'],['thanks','Something I appreciated','You always make time for me.']];
+const LKINDS=[['note','Something to remember','Started a new job'],['news','Good news','Got the job'],['tough','A tough time','Lost a grandparent'],['day','A big day','Moving house'],['interest','New interest','Bouldering'],['idea','Idea for next time','Try the new ramen place'],['gift','Gift idea','A new putter'],['thanks','Something I appreciated','You always make time for me.']];
 let logCtx=null;
 /* Something new about a friend, from the log sheet or today's check-in card. */
 function saveLearned(f,it,date){
@@ -4652,6 +4658,7 @@ function saveLearned(f,it,date){
   else if(it.kind==='day')f.days.push({id:uid(),text:it.text,date:it.date,yearly:it.yearly});
   else if(it.kind==='interest')addInterests(f,it.text);
   else if(it.kind==='idea')f.ideas.push({id:uid(),text:it.text,done:null});
+  else if(it.kind==='gift')f.gift=[(f.gift||'').trim(),it.text].filter(Boolean).join('\n');
   else if(it.kind==='thanks')f.thanks.push({id:uid(),text:it.text,date:today()});
   else if(it.kind==='news')(f.news=f.news||[]).push({id:uid(),text:it.text,date:date||today()});
   else if(it.kind==='tough')f.tough={since:today(),until:addDays(today(),28),note:it.text};
@@ -4934,7 +4941,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='77';
+const APP_VERSION='78';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}

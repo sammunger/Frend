@@ -35,7 +35,7 @@ test.describe('The week ahead', () => {
     await page.locator('#bdays .tle', { hasText: 'Ella’s birthday' }).click();
     const sheet = page.locator('#sheet');
     await expect(sheet.locator('#sTitle')).toHaveText('Ella Brown');
-    await expect(sheet.locator('[data-ftab="notes"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(sheet.locator('#pEdit')).toHaveAttribute('aria-pressed', 'true');
     await expect(sheet.locator('#fGift')).toBeInViewport();
   });
 

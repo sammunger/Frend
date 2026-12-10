@@ -29,14 +29,12 @@ test.describe('Upgrading from the first release', () => {
     await page.locator('#friends').getByText('Mia Chen').first().click();
     const sheet = page.locator('#sheet');
     await expect(sheet.locator('#sTitle')).toHaveText('Mia Chen');
-    await sheet.locator('[data-ftab="time"]').click();
     await expect(sheet.locator('#fTlList')).toContainText('Caught up');
-    await sheet.locator('[data-ftab="notes"]').click();
+    await sheet.locator('#pEdit').click();
     await expect(sheet.locator('#noteList')).toContainText('Starting a pottery course');
     await expect(sheet.locator('#ideaList')).toContainText('Dinner at the Thai place');
     await expect(sheet.locator('#dayList')).toContainText('Thesis hand-in');
     await expect(sheet.locator('#thanksList')).toContainText('Always remembers my family');
-    await sheet.locator('[data-ftab="about"]').click();
     // A weekly rhythm becomes the closest tier.
     await expect(sheet.locator('#fTier')).toHaveValue('inner');
     await expect(sheet.locator('#fGift')).toHaveValue('Good olive oil');

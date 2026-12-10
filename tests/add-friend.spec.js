@@ -40,7 +40,6 @@ test.describe('Adding a friend', () => {
 
     const sheet = page.locator('#sheet');
     await sheet.locator('#fName').fill('Tom Nguyen');
-    await sheet.locator('[data-ftab="notes"]').click();
     await sheet.locator('#noteIn').fill('Started a new job at the hospital');
     await sheet.locator('#intIn').fill('Bouldering');
     await sheet.locator('#fSubmit').click();

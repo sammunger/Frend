@@ -30,7 +30,6 @@ test.describe('Timeline', () => {
     await page.locator('.tab[data-v="friends"]').click();
     await page.locator('#flist').getByText('Tom Nguyen').click();
     const sheet = page.locator('#veil');
-    await sheet.locator('[data-ftab="time"]').click();
     await expect(sheet.locator('#fTlF [data-tlf="checkins"]')).toBeVisible();
     await expect(sheet.locator('#fTlList .k-reach, #fTlList .k-them').first()).toBeVisible();
   });
