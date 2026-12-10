@@ -429,6 +429,7 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
       <div class="row" id="tvBtns"></div>
     </div>
   </section>
+  <section id="bdSec" hidden><div id="bdCard" class="sug xc bc"></div></section>
   <section id="xmasSec" hidden><div id="xmasCard" class="sug xc"></div></section>
   <section id="sugSec" hidden><div id="sug" class="sug"></div></section>
   <section id="yearSec" hidden><div id="yearCard" class="sug xc yc"></div></section>
@@ -710,6 +711,18 @@ label.jrow{cursor:pointer}
 .xg{margin:8px 0 0;align-items:center}
 .xc{--xbg:light-dark(#fff3d6,#2c2514);background:var(--xbg);overflow:hidden;padding-bottom:16px}
 .yc{--xbg:light-dark(#efe9f7,#231e2c)}
+.bc{--xbg:light-dark(#ffe9df,#2e1d17)}
+.bc .gh{margin:0 0 2px}
+.bdk{margin:0 0 12px!important;font-size:14px!important;color:var(--soft)}
+.bdp{display:flex;align-items:flex-start;gap:10px;margin:0 0 4px;max-width:calc(100% - 40px)}
+.bdi{display:grid;justify-items:center;gap:1px;width:62px;padding:0;border:0;background:none;font:inherit;color:var(--ink);cursor:pointer;text-align:center}
+.bdi .av{width:46px;height:46px;margin-bottom:4px;box-shadow:0 0 0 3px var(--xbg)}
+.bdi b{font-size:14px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bdi .bdw{font-size:13px;color:var(--soft);white-space:nowrap}
+.bdi.on .av{box-shadow:0 0 0 3px var(--xbg),0 0 0 5px var(--coral)}
+.bdi.on .bdw{color:var(--coral);font-weight:800}
+.bdi:active{opacity:.7}
+.bdp .xmore{align-self:center;margin:0 0 18px}
 .gic.lav{background:light-dark(#e3d9f4,#30283f);color:light-dark(#6a4fb0,#c3b2ee)}
 #yTitle{display:flex;align-items:center;gap:12px}
 #yTitle .gic{width:40px;height:40px}
@@ -2786,6 +2799,19 @@ $('mvClear').onclick=()=>{delete $('mvBox').dataset.open;S.meta.move=null;persis
 const xYear=()=>today().slice(0,4);
 const xOn=()=>{const md=today().slice(5);return md>='11-20'&&md<='12-26'};
 function xData(){S.xmas=S.xmas||{};return S.xmas[xYear()]=S.xmas[xYear()]||{}}
+/* Birthdays in the next two weeks: who, and when. Tap someone to see their gift ideas and notes. */
+function bdSoon(){
+  return S.friends.filter(f=>!['memory','break'].includes(fMode(f))).map(f=>({f,b:nextBday(f.birthday,f.leap)})).filter(x=>x.b&&x.b.days<=14).sort((a,c)=>a.b.days-c.b.days||a.f.name.localeCompare(c.f.name));
+}
+const bdWhen=b=>b.days===0?'Today':b.days===1?'Tomorrow':b.days<=6?dfmt(b.date,{weekday:'long'}):dfmt(b.date,{weekday:'short',day:'numeric'});
+function renderBdayCard(){
+  const sec=$('bdSec'),list=bdSoon(),key=list.map(x=>x.f.id+'@'+ymd(x.b.date)).join(',');
+  if(!list.length||S.meta.bdHide===key){sec.hidden=true;return}
+  const BART='<svg class="xart" viewBox="0 0 120 64" aria-hidden="true"><path d="M70 30c-1 6 2 10 0 16" fill="none" stroke="#b9b2a6" stroke-width="1.2"/><path d="M92 24c2 6-1 10 1 16" fill="none" stroke="#b9b2a6" stroke-width="1.2"/><ellipse cx="70" cy="20" rx="7.5" ry="9.5" fill="#ffc94a"/><path d="M68.5 29.5h3l-1.5 2.2z" fill="#ffc94a"/><ellipse cx="92" cy="14" rx="7" ry="9" fill="#9fd3d1"/><path d="M90.5 23h3l-1.5 2.2z" fill="#9fd3d1"/><circle cx="40" cy="14" r="1.5" fill="#ff6a3d" opacity=".7"/><circle cx="110" cy="30" r="1.3" fill="#ffc94a" opacity=".8"/><path d="M0 64A44 44 0 0 1 88 64z" fill="#ff6a3d"/><path d="M48 64A40 40 0 0 1 128 64z" fill="#9fd3d1"/><path d="M22 64A40 40 0 0 1 96 64z" fill="#0e4a52" opacity=".9"/></svg>';
+  const shown=list.slice(0,3);
+  $('bdCard').innerHTML=BART+'<div class="gh"><span class="gic coral" aria-hidden="true">'+gIcon('cake')+'</span><h3>Birthdays</h3></div><p class="bdk">In the next two weeks</p><div class="bdp">'+shown.map(({f,b})=>'<button type="button" class="bdi'+(b.days===0?' on':'')+'" data-act="open" data-id="'+esc(f.id)+'" aria-label="'+esc(f.name+', '+(b.days===0?'birthday today':bdWhen(b)))+'">'+avatar(f)+'<b>'+esc(first(f.name))+'</b><span class="bdw">'+esc(bdWhen(b))+'</span></button>').join('')+(list.length>3?'<span class="xmore">+'+(list.length-3)+'</span>':'')+'</div><div class="ctools"><button type="button" class="icb" data-act="bdHide" aria-label="Hide for now" title="Hide for now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
+  sec.hidden=false;
+}
 function renderXmasCard(){
   const sec=$('xmasSec');if(!xOn()||!S.friends.length||S.meta.xmasOff||S.meta.xmasHide===xYear()){sec.hidden=true;return}
   const x=S.xmas&&S.xmas[xYear()]||{},ids=Object.keys(x).filter(id=>friendById(id)),done=ids.filter(id=>x[id].done).length;
@@ -3788,7 +3814,7 @@ function render(skipView){
   $('greet').textContent=h<12?'Good morning!':h<17?'Good afternoon!':'Good evening!';
   const eve=h>=20||h<5;document.documentElement.classList.toggle('evening',eve);
   greetLine(view);
-  if(view==='home'){setTimeout(limitAlso,0);applyMove();renderThink();renderTravel();renderMove();renderRegulars();if(regDirty){regDirty=false;persist()}renderCheckin();renderXmasCard();renderPlanCheck();renderSuggest();renderReflect();renderYearCard();renderOtd();renderGap();renderNtLost();renderAdapt();renderCloudConflict();renderBdays();renderBackupCard();$('sync').textContent=syncMsg}
+  if(view==='home'){setTimeout(limitAlso,0);applyMove();renderThink();renderTravel();renderMove();renderRegulars();if(regDirty){regDirty=false;persist()}renderCheckin();renderXmasCard();renderBdayCard();renderPlanCheck();renderSuggest();renderReflect();renderYearCard();renderOtd();renderGap();renderNtLost();renderAdapt();renderCloudConflict();renderBdays();renderBackupCard();$('sync').textContent=syncMsg}
   else if(skipView)return;
   else if(view==='timeline'){renderTimelineView();sizeTl()}
   else renderFriends();
@@ -4691,6 +4717,7 @@ document.addEventListener('click',e=>{
     if(!nx){fo.gone=[cur];nx=fo.order.find(id=>!fo.picks.includes(id)&&id!==cur)}
     if(nx)fo.picks=fo.picks.map(id=>id===cur?nx:id);persist();render()}}
   else if(a==='jump')jumpOpen();
+  else if(a==='bdHide'){const before=snapS();S.meta.bdHide=bdSoon().map(x=>x.f.id+'@'+ymd(x.b.date)).join(',');persist();fold($('bdSec'),()=>{render();toastUndo('Hidden until there’s another birthday coming up.',before)})}
   else if(a==='xmasHide'){const before=snapS();S.meta.xmasHide=xYear();persist();fold($('xmasSec'),()=>{render();toastUndo('Hidden for this year. You can switch it off for good in Settings.',before)})}
   else if(a==='adaptLess'){adaptLess()}
   else if(a==='adaptBusy'){S.meta.adaptAsked=today();persist();render();renderSettings();openVeil('sveil');setTimeout(()=>$('busyGrp').scrollIntoView({block:'start',behavior:RM.matches?'auto':'smooth'}),350)}
@@ -5038,7 +5065,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='85';
+const APP_VERSION='86';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
