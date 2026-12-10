@@ -72,8 +72,11 @@ test.describe('Small touches on Home', () => {
   test('a friend far away shows the time where they are', async ({ page }) => {
     await seed(page, book(friends(), { meta: { seenIntro: true, seenSetup: true, geo: LONDON } }));
     await open(page);
-    // 10 am in Brisbane is midnight in London.
-    await expect(page.locator('#think .their')).toHaveText('12:00 am in London, Tom is probably asleep.');
+    // 10 am in Brisbane is midnight in London: a moon and their time beside the name, without restating where they live.
+    const tz = page.locator('#think .tzm');
+    await expect(tz).toHaveText('12:00\u00a0am');
+    await expect(tz).toHaveAttribute('aria-label', /12:00.am for them, Tom is probably asleep/);
+    await expect(page.locator('#think')).not.toContainText('London');
   });
 
   test('a friend in the same time zone shows nothing extra', async ({ page }) => {
@@ -82,7 +85,7 @@ test.describe('Small touches on Home', () => {
     await seed(page, book(fr, { meta: { seenIntro: true, seenSetup: true, geo } }));
     await open(page);
     await expect(page.locator('#think h3')).toContainText('Tom');
-    await expect(page.locator('#think .their')).toHaveCount(0);
+    await expect(page.locator('#think .tzm')).toHaveCount(0);
   });
 
   test('smaller notices sit side by side on a shelf you can swipe along', async ({ page }) => {

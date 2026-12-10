@@ -212,10 +212,10 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
 .think .lbl{color:var(--sun);margin:0 0 4px}
 .think h3{font-size:clamp(40px,12vw,54px);margin-bottom:8px;letter-spacing:-.02em}
 .think .since{margin:0 0 12px;color:#bfd6d6}
-.their{display:flex;gap:7px;align-items:center;margin:-6px 0 12px;font-size:15px;font-weight:700}
-.their svg{width:16px;height:16px;flex:none}
-.think .their{color:var(--sun)}
-.ci .their{color:var(--soft)}
+.tzm{display:flex;width:fit-content;align-items:center;gap:5px;margin:6px 0 2px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.12);font:800 14px/1.2 Nunito,sans-serif;letter-spacing:0;white-space:nowrap}
+.ci .tzm{background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1))}
+.tzm svg{width:13px;height:13px;flex:none}
+.chip.quiet{background:none;border-color:transparent;color:var(--soft);font-weight:800}
 .think .spark{margin:0 0 18px;padding:12px 16px;background:rgba(255,255,255,.12);border-radius:18px;max-width:30em}
 .think .btn{border-color:rgba(243,239,233,.5);background:transparent;color:#f3efe9}
 .think .btn.pri{background:var(--coral);color:var(--on-coral);border-color:var(--coral)}
@@ -242,16 +242,6 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
 .empty{padding:14px 0 6px}
 .empty h3{font-size:34px;margin-bottom:8px}
 .empty p{color:#bfd6d6;max-width:26em}
-.brief{margin:-6px 0 16px}
-.brief summary{cursor:pointer;font-weight:800;color:var(--sun);min-height:40px;display:flex;align-items:center;list-style:none}
-.brief summary::-webkit-details-marker{display:none}
-.brief summary::after{content:"\25BE";margin-inline-start:6px;font-size:13px}
-.brief ul{margin:4px 0 0;padding:12px 16px 12px 30px;background:rgba(255,255,255,.1);border-radius:18px}
-.brief li{margin-bottom:6px}
-.brief li b{color:#f3efe9}
-.brief li.bmore{margin:10px 0 0;padding-top:8px;border-top:1px solid rgba(255,255,255,.14);list-style:none;margin-inline-start:-14px}
-.brief .bmore button{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0;background:none;border:0;font:inherit;font-weight:800;color:var(--sun);cursor:pointer}
-.brief .bmore svg{width:16px;height:16px}
 .think .ftip{margin:0 0 18px;padding:12px 16px;background:rgba(255,255,255,.12);border-radius:18px;max-width:30em}
 .think.calm{padding-bottom:84px}
 .ci{background:light-dark(#e3f2f0,#162a2c);border-radius:30px;padding:20px}
@@ -627,8 +617,8 @@ label.jrow{cursor:pointer}
 #setup .btn.sm:not(.pri){background:transparent;border:2px solid rgba(243,239,233,.35);color:#f3efe9}
 @media (max-height:700px){.irings{transform:scale(.8)}.icards,.ibubbles,.ipromise{zoom:.85}.ipage{padding-top:48px}.itext h2{font-size:28px}.iart{min-height:130px}.imark{width:110px;height:110px}.itext p{font-size:16px}}
 @media (prefers-reduced-motion:reduce){#intro.leaving,#setup.leaving{animation:none;opacity:0}.idots button{transition:none}}
-.alsowk{margin:12px 0 0;font-size:15px;opacity:.92}
-.alsowk button{background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.icb.emb{opacity:1;width:36px;height:36px;margin-top:2px}
+.icb.emb .av{width:28px;height:28px;box-shadow:0 0 0 2px rgba(255,255,255,.75)}
 .pp{position:relative}
 .pp-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--bg);border:2px solid var(--line);border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.14);padding:4px;max-height:280px;overflow-y:auto}
 .pp-list[hidden]{display:none}
@@ -2109,6 +2099,20 @@ function focusNow(){
 }
 function focusIdsActive(){const x=focusNow();if(!x||x.fo.skip)return [];return x.pend.slice()}
 function focusIdActive(){return focusIdsActive()[0]||null}
+
+/* What you might do together, in a few words: their own ideas first, then what they love, then the simple things. */
+const DO_SHORT={coffee:'a coffee',mtb:'a ride on the trails',cycling:'a bike ride',camping:'a camping trip',hiking:'a bushwalk',beach:'a morning at the beach',swimming:'a swim',food:'a meal somewhere new',cooking:'cooking dinner together',beer:'a beer somewhere good',wine:'a glass of wine',movies:'a film',music:'a gig',art:'a gallery visit',books:'a wander through a bookshop',games:'a board game night',climbing:'a climbing session',fishing:'a morning fishing',golf:'a game of golf',tennis:'a hit of tennis',running:'a run together',gym:'a workout together',yoga:'a yoga class',picnics:'a picnic',markets:'a wander round the markets',dogs:'a dog walk',gardening:'a garden wander',paddling:'a paddle',sport:'a game together',photography:'a photo walk',dessert:'dessert somewhere good',bowling:'a game of bowling',faith:'a coffee and a proper chat'};
+function togetherIdeas(f,away){
+  const own=f.ideas.filter(i=>!i.done).map(i=>i.text.trim().replace(/[.!?]+$/,'')).filter(Boolean);
+  const loves=away?[]:[...new Set(f.interests.map(i=>{const m=matchInterest(i);return m&&DO_SHORT[m.key]}).filter(Boolean))];
+  const plain=away?['a video call','a long phone call']:['a coffee','a walk','lunch somewhere'];
+  return {own,loves,plain};
+}
+function suggestTogether(f,away,seed){
+  const {own,loves,plain}=togetherIdeas(f,away),pool=own.length||loves.length?[...own.map(t=>({t,own:1})),...loves.map(t=>({t}))]:plain.map(t=>({t}));
+  const x=pool[seed%pool.length],lead=(seed>>3)%2?'How about ':'Maybe ';
+  return lead+(x.own?lc1(x.t):x.t)+'?';
+}
 function renderThink(){
   const box=$('think'),sec=$('thinkSec');
   box.classList.remove('calm');
@@ -2119,7 +2123,7 @@ function renderThink(){
   if(busyOn()){sec.hidden=false;renderBusy(box);return}
   const x=focusNow();if(!x){sec.hidden=true;return}
   sec.hidden=false;const {P,fo,f}=x,n=first(f.name),endDay=dfmt(parse(P.end),P.unit==='month'?{day:'numeric',month:'long'}:{weekday:'long'});
-  const lbl=P.label+'’s catch-up'+(P.n>1?'s · '+Math.min(x.done.length+1,x.fo.picks.length)+' of '+x.fo.picks.length:'');
+  const lbl=P.label+'’s catch-up'+(P.n>1?'s':'');
   if(fo.skip){
     box.classList.add('calm');
     box.innerHTML=ridge()+'<p class="k lbl">'+esc(P.label+'’s catch-up')+'</p><h3 style="font-size:34px">No catch-up planned</h3><p class="since">That’s fine. Quieter weeks matter too.</p><div class="row"><button class="btn pri" data-act="fpick">Pick someone</button><button class="btn" data-act="busyOpen">Busy patch?</button></div>';return;
@@ -2130,17 +2134,15 @@ function renderThink(){
   }
   if(!SIM&&shownMark('foShown',f.id,P.start))persist();
   const ai=awayInfo(f);
-  const since=f.last?'You last caught up '+ago(f.last)+'.':'No catch-ups noted yet.';
   const pv=periodVisit(f,P),fd=s=>fmtDay(parse(s));
   const pl=planFor(f.id,P.end);
   const tv=hash(f.id+'|'+P.start);
   const tip=pl?'Planned for '+planWhen(pl)+(pl.what?': '+pl.what:'')+'. Looking forward to it.':pv?(pv.phase==='here'?'You\u2019re nearby right now. A lovely chance to catch up in person.':pv.phase==='active'?'You\u2019re nearby'+(pv.end>today()?' until '+fd(pv.end):' today')+'. A lovely chance to catch up in person.':'Your trip is '+(pv.start===pv.end?'on '+fd(pv.start):fd(pv.start)+' to '+fd(pv.end))+'. A lovely chance to catch up in person.')
-    :ai.away?['A video call or a long phone chat counts as time together.','Find a time for a proper call before '+endDay+'. Even twenty minutes counts.','A long call, or a slow back-and-forth of voice messages, is time together too.'][tv%3]
-    :['Make time before '+endDay+'. A coffee, a walk or a meal is plenty.','Anything works before '+endDay+': a coffee, a walk or a meal at one of your places.','Keep it simple. An hour together before '+endDay+' is plenty.'][tv%3];
-  box.innerHTML=ridge()+'<p class="k lbl">'+esc(lbl)+'</p><h3'+(f.name.length>15?' class="long"':'')+'><button type="button" class="hname" data-act="open" data-id="'+esc(f.id)+'" aria-label="'+esc(f.name)+', open notes">'+esc(f.name)+'<svg class="nchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3><p class="since">'+esc(since)+'</p>'+theirTimeHtml(f)+'<p class="ftip">'+esc(tip)+'</p>'+briefFor(f)+
-    (x.pend.length>1?'<p class="alsowk">Also this week: '+x.pend.slice(1).map(id=>'<button type="button" data-act="fswap" data-id="'+esc(id)+'">'+esc(first(friendById(id).name))+'</button>').join(' and ')+'</p>':'')+
+    :suggestTogether(f,ai.away&&!pv,tv);
+  const toolsW=10+40+(fo.order.length>1?40:0)+38*Math.min(2,x.pend.length-1);
+  box.innerHTML=ridge()+'<p class="k lbl" style="padding-inline-end:'+toolsW+'px">'+esc(lbl)+'</p><h3'+(f.name.length>15?' class="long"':'')+'><button type="button" class="hname" data-act="open" data-id="'+esc(f.id)+'" aria-label="'+esc(f.name)+', open notes">'+esc(f.name)+'<svg class="nchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+theirTimeMini(f)+'</h3><p class="ftip">'+esc(tip)+'</p>'+
     '<div class="row fill"><button class="btn pri" data-act="caught" data-id="'+esc(f.id)+'">Caught up</button>'+(pl?'<button class="btn" data-act="planOpen" data-pid="'+esc(pl.id)+'">See plan</button>':'<button class="btn" data-act="plan" data-id="'+esc(f.id)+'">Plan it</button>')+'</div>'+
-    '<div class="ctools">'+(fo.order.length>1?'<button type="button" class="icb" data-act="fnext" aria-label="Someone else" title="Someone else"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'')+'<button type="button" class="icb" data-act="fskip" aria-label="Not this '+P.unit+'" title="Not this '+P.unit+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
+    '<div class="ctools">'+x.pend.slice(1,3).map(id=>{const g=friendById(id);return g?'<button type="button" class="icb emb" data-act="fswap" data-id="'+esc(id)+'" aria-label="Also this week: '+esc(g.name)+'" title="'+esc(first(g.name))+'">'+avatar(g)+'</button>':''}).join('')+(fo.order.length>1?'<button type="button" class="icb" data-act="fnext" aria-label="Someone else" title="Someone else"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'')+'<button type="button" class="icb" data-act="fskip" aria-label="Not this '+P.unit+'" title="Not this '+P.unit+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
 }
 
 
@@ -2672,20 +2674,6 @@ function renderSuggest(){
   sec.hidden=false;
 }
 
-/* A quick refresher before a catch-up: the little things worth remembering. */
-function briefFor(f){
-  const li=[],add=(k,v)=>li.push('<li><b>'+esc(k)+':</b> '+esc(v)+'</li>');
-  if(toughOn(f))add('Go gently',f.tough.note?f.tough.note:'going through a tough time');
-  const news=(f.news||[]).filter(x=>daysBetween(x.date,today())<=90).slice(-2).reverse();news.forEach(x=>add('Good news',x.text));
-  f.notes.slice(-3).reverse().forEach(x=>add('You noted',x.text));
-  f.days.map(d=>({d,n:nextDay(d)})).filter(x=>x.n&&x.n.days<=60).sort((a,b)=>a.n.days-b.n.days).slice(0,2).forEach(x=>add('Coming up',x.d.text+', '+fmtDay(x.n.date)));
-  const fu=followUp(f);if(fu)add('Ask about',fu.d.text);
-  if(f.interests.length)add('Loves',f.interests.join(', '));
-  const open=f.ideas.filter(i=>!i.done).slice(0,2);if(open.length)add('Ideas',open.map(i=>i.text).join('; '));
-  if(f.thanks.length)add('You appreciate',f.thanks[f.thanks.length-1].text);
-  return '<details class="brief"><summary>Before you catch up</summary><ul>'+(li.length?li.join(''):'<li>Nothing noted yet. Ask what’s new, then note it afterwards.</li>')+
-    '<li class="bmore"><button type="button" data-act="ideas" data-id="'+esc(f.id)+'">Catch-up ideas<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li></ul></details>';
-}
 
 /* ---------- moving to a new city ---------- */
 const movingSoon=()=>{const m=S.meta.move;return !!(m&&m.date>today()&&daysBetween(today(),m.date)<=56)};
@@ -2870,9 +2858,11 @@ function planDays(){
 function renderWhatIdeas(){
   const c=logCtx;if(!c){return}
   const cur=$('lWhat').value.trim().toLowerCase(),seen=new Set();
-  const ideas=c.ids.map(friendById).filter(Boolean).flatMap(f=>f.ideas.filter(i=>!i.done).map(i=>i.text.trim())).filter(t=>{const k=t.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,6);
-  $('lWhatIdeas').innerHTML=ideas.map(t=>'<button type="button" class="chip" data-lidea="'+esc(t)+'" aria-pressed="'+(t.toLowerCase()===cur)+'">'+esc(t)+'</button>').join('');
-  $('lWhatIdeas').hidden=!ideas.length||$('lWhatBox').hidden;
+  const fs=c.ids.map(friendById).filter(Boolean);
+  const ideas=fs.flatMap(f=>{const t=togetherIdeas(f,!awayInfo(f).inPerson);return [...t.own,...t.loves.map(cap1)]}).filter(t=>{const k=t.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,6);
+  const more=c.type==='plan'&&fs.length===1?'<button type="button" class="chip quiet" data-lmore="'+esc(fs[0].id)+'">More ideas ›</button>':'';
+  $('lWhatIdeas').innerHTML=ideas.map(t=>'<button type="button" class="chip" data-lidea="'+esc(t)+'" aria-pressed="'+(t.toLowerCase()===cur)+'">'+esc(t)+'</button>').join('')+more;
+  $('lWhatIdeas').hidden=!(ideas.length||more)||$('lWhatBox').hidden;
 }
 function openPlan(pid){const pl=(S.plans||[]).find(x=>x.id===pid);if(!pl)return;openLog('plan',pl.ids.filter(id=>friendById(id)),pl.date,{planId:pl.id,what:pl.what,time:pl.time,edit:true})}
 async function savePlan(){
@@ -3156,7 +3146,7 @@ function renderCheckin(){
   const c=contactOf(f),since=c?'Last in touch '+ago(c)+'.':'No check-ins noted yet.';
   const sp=sparkFor(f);currentSpark={id:f.id,...sp};
   const {list}=ciList();
-  box.innerHTML='<p class="k lbl">Today’s check-in'+(tgt>1?'s · '+Math.min(doneIds.length+1,tgt)+' of '+tgt:'')+(toughOn(f)?' · go gently':f.met?' · '+esc(f.met):'')+'</p><h3'+(f.name.length>15?' class="long"':'')+'><button type="button" class="hname" data-act="open" data-id="'+esc(f.id)+'" aria-label="'+esc(f.name)+', open notes">'+esc(f.name)+'<svg class="nchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3><p class="since">'+esc(since)+'</p>'+theirTimeHtml(f)+'<p class="spark">'+esc(sp.text)+'</p>'+
+  box.innerHTML='<p class="k lbl">Today’s check-in'+(tgt>1?'s · '+Math.min(doneIds.length+1,tgt)+' of '+tgt:'')+(toughOn(f)?' · go gently':f.met?' · '+esc(f.met):'')+'</p><h3'+(f.name.length>15?' class="long"':'')+'><button type="button" class="hname" data-act="open" data-id="'+esc(f.id)+'" aria-label="'+esc(f.name)+', open notes">'+esc(f.name)+'<svg class="nchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+theirTimeMini(f)+'</h3><p class="since">'+esc(since)+'</p>'+'<p class="spark">'+esc(sp.text)+'</p>'+
     '<div class="row fill"><button class="btn pri" data-act="say" data-id="'+esc(f.id)+'">Message</button><button class="btn" data-act="reached" data-id="'+esc(f.id)+'">Checked in</button></div>'+
     '<div class="ctools">'+(list.length>1?'<button type="button" class="icb" data-act="next" aria-label="Someone else" title="Someone else"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'')+'<button type="button" class="icb" data-act="snooze" aria-label="Not today" title="Not today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>'+ciNewHtml(ciNewShow);
 }
@@ -3271,10 +3261,10 @@ function theirTime(f,now){
     return {t,h,where,mood,night:h<6||h>=19};
   }catch(e){return null}
 }
-function theirTimeHtml(f){
+function theirTimeMini(f){
   const x=theirTime(f);if(!x)return '';
   const ic=x.night?'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.2a6 6 0 1 0 3.3 9.6A5 5 0 0 1 10.5 2.2z" fill="currentColor"/></svg>':'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.4" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
-  return '<p class="their">'+ic+'<span>'+esc(x.t+' in '+x.where+', '+x.mood+'.')+'</span></p>';
+  return '<span class="tzm" role="img" aria-label="'+esc(x.t+' for them, '+x.mood.replace(/ for \S+$/,'')+'.')+'" title="Their time">'+ic+x.t+'</span>';
 }
 function avatar(f){const e=emblem(f);return '<span class="av em" style="background:'+e.bg+'">'+e.svg+'</span>'}
 
@@ -4209,7 +4199,7 @@ $('iBody').addEventListener('click',e=>{
   else if(e.target.closest('[data-gotravel]')){closeVeil('iveil');openTravel();setTimeout(()=>{if(PP.tpPlace&&f.place){PP.tpPlace.inp.value=f.place.trim();PP.tpPlace.chosen={name:f.place.trim(),geo:f.geo||gOf(f.place)};PP.tpPlace.ok.textContent=f.place.trim();$('tpStart').scrollIntoView({block:'center'})}},50)}
   else if(sv){const o=ideaCtx.list[Number(sv.dataset.saveidea)];if(!o)return;
     if(!f.ideas.some(x=>gkey(x.text)===gkey(o.text)))f.ideas.push({id:uid(),text:o.text,done:null});
-    if(ideaCtx.fromDraft)renderDraft();else persist();renderIdeas();toast('Saved to things to do together.')}
+    if(ideaCtx.fromDraft)renderDraft();else persist();renderIdeas();if(logCtx&&!$('lveil').hidden)renderWhatIdeas();toast('Saved to things to do together.')}
 });
 $('iMore').onclick=()=>{if(!ideaCtx)return;ideaCtx.offset++;renderIdeas();$('iveil').querySelector('.sheet').scrollTop=0};
 $('ideasBtn').onclick=()=>{collectDraft();openIdeas(draft,true)};
@@ -4653,7 +4643,7 @@ pickerInit('lWho',{tokens:true,get:()=>logCtx?logCtx.ids:[],set:ids=>{logCtx.ids
 $('lFor').addEventListener('change',e=>{logCtx.forId=e.target.value});
 $('lKind').addEventListener('change',e=>{logCtx.kind=e.target.value;renderLog();$('lText').focus()});
 $('lDate').addEventListener('change',e=>{const v=e.target.value,pl=logCtx.type==='plan';if(v&&(pl?v>=today():v<=today())){logCtx.date=v;renderLog()}});
-$('lWhatIdeas').addEventListener('click',e=>{const b=e.target.closest('[data-lidea]');if(b){$('lWhat').value=b.dataset.lidea;renderWhatIdeas()}});
+$('lWhatIdeas').addEventListener('click',e=>{const b=e.target.closest('[data-lidea]'),m=e.target.closest('[data-lmore]');if(b){$('lWhat').value=b.dataset.lidea;renderWhatIdeas()}else if(m){const f=friendById(m.dataset.lmore);if(f)openIdeas(f,false)}});
 $('lWhat').addEventListener('input',()=>renderWhatIdeas());
 $('lItems').addEventListener('click',e=>{const s=e.target.closest('[data-led]');if(!s||e.target.closest('button'))return;const it=logCtx&&logCtx.items[Number(s.dataset.led)];if(!it)return;inlineEdit(s,{text:it.text,date:it.kind==='day'?it.date:undefined,yearly:it.kind==='day'?!!it.yearly:undefined,needDate:it.kind==='day',onSave:(t,d,y)=>{it.text=t;if(it.kind==='day'){it.date=d;it.yearly=y}},onDone:renderLog})});
 $('lDel').onclick=()=>{const c=logCtx;if(!c||!c.planId)return;const before=snapS();S.plans=S.plans.filter(x=>x.id!==c.planId);persist();closeVeil('lveil');logCtx=null;render();refreshFriendTl();toastUndo('Plan removed.',before)};
@@ -4873,7 +4863,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='71';
+const APP_VERSION='72';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
