@@ -1,5 +1,6 @@
 const { test, expect, seed, book, saved, open, toast, TODAY } = require('./support');
 
+const more = () => ['Priya Shah', 'Tom Nguyen', 'Ana Lima', 'Ben Ward', 'Zoe Martin', 'Ruby Hall', 'Jack Green'].map((name, i) => ({ id: 'm' + i, name, tier: 'good' }));
 const friends = () => [
   { id: 'f-priya', name: 'Priya Shah', tier: 'close', met: 'Uni' },
   { id: 'f-tom', name: 'Tom Nguyen', tier: 'good' },
@@ -81,6 +82,48 @@ test.describe('Today’s check-in, in two steps', () => {
     // Once one is done, the last one has no one else to show.
     await card.locator('[data-act="reached"]').click();
     await expect(card.locator('.ctools .emb')).toHaveCount(0);
+  });
+
+  test('tapping the emblem swaps who’s in front, and tapping again swaps back', async ({ page }) => {
+    await seed(page, book(more(), { meta: { seenIntro: true, seenSetup: true, settings: { checkin: 'twice' } } }));
+    await open(page);
+    const card = page.locator('#ci'), front = card.locator('h3 .hname'), emb = card.locator('.ctools .emb');
+    const a = (await front.innerText()).trim(), b = (await emb.getAttribute('title')).trim();
+    await emb.click();
+    await expect(front).toContainText(b);
+    await expect(emb).toHaveAttribute('title', a.split(' ')[0]);
+    await emb.click();
+    await expect(front).toContainText(a);
+    await expect(emb).toHaveAttribute('title', b);
+  });
+
+  test('shuffle replaces only the friend in front; the one in the corner stays', async ({ page }) => {
+    await seed(page, book(more(), { meta: { seenIntro: true, seenSetup: true, settings: { checkin: 'twice' } } }));
+    await open(page);
+    const card = page.locator('#ci'), front = card.locator('h3 .hname'), emb = card.locator('.ctools .emb');
+    const a = (await front.innerText()).trim(), b = (await emb.getAttribute('title')).trim();
+    await card.getByRole('button', { name: 'Someone else' }).click();
+    const c = (await front.innerText()).trim();
+    expect(c).not.toBe(a);
+    expect(c.split(' ')[0]).not.toBe(b);
+    await expect(emb).toHaveAttribute('title', b);
+    // Swapping still works with the new friend, and shuffling again replaces whoever is in front.
+    await emb.click();
+    await expect(front).toContainText(b);
+    await expect(emb).toHaveAttribute('title', c.split(' ')[0]);
+    await card.getByRole('button', { name: 'Someone else' }).click();
+    await expect(emb).toHaveAttribute('title', c.split(' ')[0]);
+    await expect(front).not.toContainText(b);
+  });
+
+  test('after checking in with the one in front, the one in the corner comes forward', async ({ page }) => {
+    await seed(page, book(more(), { meta: { seenIntro: true, seenSetup: true, settings: { checkin: 'twice' } } }));
+    await open(page);
+    const card = page.locator('#ci'), emb = card.locator('.ctools .emb');
+    const b = (await emb.getAttribute('title')).trim();
+    await card.locator('[data-act="reached"]').click();
+    await expect(card.locator('h3 .hname')).toContainText(b);
+    await expect(emb).toHaveCount(0);
   });
 
   test('with one a day, there are no emblems', async ({ page }) => {

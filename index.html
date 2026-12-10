@@ -3296,15 +3296,38 @@ function ciCurrent(){
   for(let k=0;k<list.length;k++){const id=list[(st+k)%list.length],f=friendById(id);if(f&&!ciRecent(f)){pick=id;break}}
   d.cur=pick||list[st];d.i=list.indexOf(d.cur);return friendById(d.cur);
 }
-/* With more than one check-in a day, who else is still to come today: the next in turn, not yet in touch. */
-function ciOthers(f,list,tgt,doneIds){
-  const want=Math.min(2,tgt-doneIds.length-1);if(want<1||!f)return [];
-  const out=[],i=Math.max(0,list.indexOf(f.id));
-  for(let k=1;k<list.length&&out.length<want;k++){const id=list[(i+k)%list.length],g=friendById(id);if(g&&id!==f.id&&!doneIds.includes(id)&&!ciRecent(g))out.push(id)}
-  return out;
+/* With more than one check-in a day, today's check-ins are a set that holds still: the friend in front and the
+   others as emblems in the corner. Tapping an emblem brings that friend to the front, and the one who was there
+   moves to the corner, so tapping again swaps back. Shuffle only replaces the friend in front. */
+function ciSet(f,list,tgt,doneIds){
+  if(!f)return [];
+  const d=dayOrder(),room=Math.max(1,tgt-doneIds.length);
+  let set=(d.set||[]).filter(id=>{const g=friendById(id);return g&&list.includes(id)&&!doneIds.includes(id)&&(id===f.id||!ciRecent(g))});
+  if(!set.includes(f.id))set.unshift(f.id);
+  const i=Math.max(0,list.indexOf(f.id));
+  for(let k=1;k<list.length&&set.length<room;k++){const id=list[(i+k)%list.length],g=friendById(id);if(g&&!set.includes(id)&&!doneIds.includes(id)&&!ciRecent(g))set.push(id)}
+  if(set.indexOf(f.id)>=room){set=set.filter(id=>id!==f.id);set.splice(room-1,0,f.id)}
+  set=set.slice(0,room);
+  if(JSON.stringify(set)!==JSON.stringify(d.set||[])){d.set=set;if(!SIM)persist()}
+  return set;
+}
+function ciOthers(f,list,tgt,doneIds){return ciSet(f,list,tgt,doneIds).filter(id=>id!==(f&&f.id)).slice(0,2)}
+/* Shuffle: someone new in front; whoever is in the corner stays. */
+function ciShuffle(){
+  const {d,list}=ciList(),f=ciCurrent();if(!f||list.length<2)return;
+  const doneIds=ciToday(),set=ciSet(f,list,ciTarget(),doneIds),i=list.indexOf(f.id);let pick=null;
+  for(const fresh of [true,false]){
+    for(let k=1;k<list.length&&!pick;k++){const id=list[(i+k)%list.length],g=friendById(id);if(g&&!set.includes(id)&&!doneIds.includes(id)&&(!fresh||!ciRecent(g)))pick=id}
+    if(pick)break;
+  }
+  if(!pick){advanceCheckin(false);return}
+  set[set.indexOf(f.id)]=pick;d.set=set;d.cur=pick;d.i=list.indexOf(pick);persist();
 }
 function advanceCheckin(skipDone){
   const {d,list}=ciList();if(!list.length)return;
+  /* After a check-in, whoever was waiting in the corner comes to the front. */
+  const rest=(d.set||[]).filter(id=>id!==d.cur&&list.includes(id)&&!ciToday().includes(id));
+  if(skipDone&&rest.length){d.cur=rest[0];d.i=list.indexOf(rest[0]);persist();return}
   let i=d.cur?list.indexOf(d.cur):-1;if(i<0)i=((d.i||0)%list.length+list.length)%list.length;
   for(let step=1;step<=list.length;step++){const j=(i+step)%list.length,f=friendById(list[j]);if(!skipDone||!f||!ciRecent(f)){d.i=j;d.cur=list[j];break}}
   persist();
@@ -4703,7 +4726,7 @@ document.addEventListener('click',e=>{
   else if(a==='giftOpen'){openSheet(b.dataset.id);fEditAt('fGift',true)}
   else if(a==='caught')openLog('catch',[b.dataset.id]);
   else if(a==='say'){const f=friendById(b.dataset.id);if(f){const sp=currentSpark&&currentSpark.id===f.id?currentSpark:{};openComposer('friend',f,sp.occ,sp.ref,sp.starter)}}
-  else if(a==='next'){advanceCheckin(false);renderCheckin()}
+  else if(a==='next'){ciShuffle();renderCheckin()}
   else if(a==='ciswap'){const {d,list}=ciList(),id=b.dataset.id;if(list.includes(id)){d.cur=id;d.i=list.indexOf(id);persist();renderCheckin()}}
   else if(a==='snooze'){S.meta.snooze=today();persist();renderCheckin()}
   else if(a==='unsnooze'){S.meta.snooze='';persist();renderCheckin()}
@@ -5065,7 +5088,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='87';
+const APP_VERSION='88';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
