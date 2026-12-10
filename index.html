@@ -431,7 +431,7 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
   </section>
   <section id="xmasSec" hidden><div id="xmasCard" class="sug xc"></div></section>
   <section id="sugSec" hidden><div id="sug" class="sug"></div></section>
-  <section id="yearSec" hidden><div id="yearCard" class="sug"></div></section>
+  <section id="yearSec" hidden><div id="yearCard" class="sug xc yc"></div></section>
   <section id="otdSec" hidden><div id="otdCard" class="sug otd"></div></section>
   <section id="gapSec" hidden><div id="gapCard" class="sug"></div></section>
   </div>
@@ -708,15 +708,23 @@ label.jrow{cursor:pointer}
 .xseg{grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 0;padding:3px}
 .xseg button{min-height:36px;font-size:15px}
 .xg{margin:8px 0 0;align-items:center}
-.xc{background:light-dark(#fff3d6,#2c2514);overflow:hidden;padding-bottom:16px}
+.xc{--xbg:light-dark(#fff3d6,#2c2514);background:var(--xbg);overflow:hidden;padding-bottom:16px}
+.yc{--xbg:light-dark(#efe9f7,#231e2c)}
+.gic.lav{background:light-dark(#e3d9f4,#30283f);color:light-dark(#6a4fb0,#c3b2ee)}
+#yTitle{display:flex;align-items:center;gap:12px}
+#yTitle .gic{width:40px;height:40px}
+#yTitle .gic svg{width:22px;height:22px}
+.ylead{margin:4px 0 8px;color:var(--soft)}
+.ypeople{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 6px}
+.gsec .pkc{background:var(--bg)}
 .xc .gh{margin:0 0 10px}
 .xc>p{font-size:16px;margin:0 0 12px;max-width:26ch}
 .xart{position:absolute;right:-6px;bottom:-2px;width:120px;height:64px;pointer-events:none}
 .xem{display:flex;align-items:center;margin:0 0 14px}
-.xe{position:relative;flex:none;border-radius:50%;box-shadow:0 0 0 3px light-dark(#fff3d6,#2c2514)}
+.xe{position:relative;flex:none;border-radius:50%;box-shadow:0 0 0 3px var(--xbg)}
 .xe+.xe{margin-left:-8px}
 .xe .av{width:38px;height:38px}
-.xe .xt{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;background:var(--sun);color:#191714;display:grid;place-items:center;box-shadow:0 0 0 2px light-dark(#fff3d6,#2c2514)}
+.xe .xt{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;background:var(--sun);color:#191714;display:grid;place-items:center;box-shadow:0 0 0 2px var(--xbg)}
 .xe .xt svg{width:11px;height:11px}
 .xmore{margin-left:8px;font-weight:800;color:var(--soft);font-size:15px}
 .ytag{display:inline-block;background:var(--card);border-radius:999px;padding:4px 12px;margin:0 6px 6px 0;font-weight:700;font-size:15px}
@@ -2811,9 +2819,13 @@ const yOn=()=>{const md=today().slice(5);return md>='12-01'||md<='01-15'};
 function renderYearCard(){
   const sec=$('yearSec'),Y=yYear(),moments=S.friends.reduce((n,f)=>n+(f.history||[]).concat(f.reaches||[]).filter(d=>d&&d.slice(0,4)===Y).length,0);
   if(!yOn()||!S.friends.length||S.meta.yearSeen===yYear()+'x'||moments<6){sec.hidden=true;return}
-  $('yearCard').innerHTML='<p class="k" style="color:var(--soft)">Year in friendships</p><p>A warm look back at the people you made time for in '+yYear()+'.</p><div class="row"><button class="btn sm" data-act="year">Look back</button></div><div class="ctools">'+'<button type="button" class="icb" data-act="yearHide" aria-label="Not now" title="Not now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+'</div>';
+  const inY=d=>d&&d.slice(0,4)===Y,cnt=f=>(f.history||[]).filter(inY).length,caught=S.friends.filter(f=>cnt(f)).sort((a,b)=>cnt(b)-cnt(a));
+  const YART='<svg class="xart" viewBox="0 0 120 64" aria-hidden="true"><circle cx="30" cy="10" r="1.4" fill="#ffc94a" opacity=".7"/><circle cx="104" cy="9" r="1.6" fill="#ffc94a" opacity=".8"/><circle cx="58" cy="5" r="1.1" fill="#ffc94a" opacity=".6"/><circle cx="74" cy="31" r="12" fill="#ffc94a"/><path d="M0 64A44 44 0 0 1 88 64z" fill="#ff6a3d"/><path d="M48 64A40 40 0 0 1 128 64z" fill="#9fd3d1"/><path d="M22 64A40 40 0 0 1 96 64z" fill="#0e4a52" opacity=".9"/></svg>';
+  const em=caught.slice(0,6).map(f=>'<span class="xe" title="'+esc(f.name)+'">'+avatar(f)+'</span>').join('')+(caught.length>6?'<span class="xmore">+'+(caught.length-6)+'</span>':'');
+  $('yearCard').innerHTML=YART+'<div class="gh"><span class="gic lav" aria-hidden="true">'+gIcon('year')+'</span><h3>Your '+Y+'</h3></div>'+(caught.length?'<div class="xem" role="img" aria-label="'+esc(caught.length+(caught.length===1?' friend':' friends')+' you made time for')+'">'+em+'</div>':'')+'<p>A look back at the people you made time for.</p><button class="btn sm" data-act="year">Look back</button><div class="ctools">'+'<button type="button" class="icb" data-act="yearHide" aria-label="Not now" title="Not now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+'</div>';
   sec.hidden=false;
 }
+let yAll=false;
 function renderYear(){
   const Y=yYear(),inY=d=>d&&d.slice(0,4)===Y,nm=f=>first(f.name);
   const caught=S.friends.filter(f=>(f.history||[]).some(inY)).sort((a,b)=>(b.history||[]).filter(inY).length-(a.history||[]).filter(inY).length);
@@ -2828,20 +2840,22 @@ function renderYear(){
   const trips=S.trips.filter(t=>inY(t.start));
   const reached=S.friends.filter(f=>(f.theirs||[]).some(inY));
   let h='';
-  const sec=(t,body)=>{h+='<h3>'+t+'</h3>'+body};
-  if(caught.length)sec('Time together','<p>You made time for <b>'+caught.length+NB+(caught.length===1?'friend':'friends')+'</b> this year.</p><div>'+caught.map(f=>'<button type="button" class="ytag" data-act="open" data-id="'+esc(f.id)+'">'+esc(f.name)+'</button>').join('')+'</div>');
-  if(moments.length)sec('Moments you shared','<ul>'+moments.slice(0,12).map(m=>'<li>'+esc(m.t)+' <span class="muted">with '+(m.ids?nameLinks(m.ids):esc(m.w))+', '+esc(fmtDate(m.d))+'</span></li>').join('')+'</ul>');
-  if(news.length)sec('Good news you celebrated','<ul>'+news.map(n=>'<li>'+nameLinks([n.id])+': '+esc(n.t)+'</li>').join('')+'</ul>');
-  if(regs.length)sec('Regulars','<ul>'+regs.map(x=>'<li>'+esc(x.c.name)+': together '+(x.n===1?'once':x.n===2?'twice':x.n+NB+'times')+'</li>').join('')+'</ul>');
-  if(reached.length)sec('Friends who reached out to you','<div>'+reached.map(f=>'<button type="button" class="ytag" data-act="open" data-id="'+esc(f.id)+'">'+esc(f.name)+'</button>').join('')+'</div>');
-  if(fresh.length)sec('New friends','<div>'+fresh.map(f=>'<button type="button" class="ytag" data-act="open" data-id="'+esc(f.id)+'">'+esc(f.name)+'</button>').join('')+'</div>');
-  if(trips.length)sec('Trips','<ul>'+trips.map(t=>'<li>'+esc(t.place)+', '+esc(fmtDate(t.start))+'</li>').join('')+'</ul>');
-  if(!caught.length&&!moments.length&&!news.length)h+='<p>Frend is new this year, so this is just the start. Next December there will be much more to look back on.</p>';
+  const sec=(t,ic,tone,body)=>{h+='<section class="gsec"><div class="gh"><span class="gic '+tone+'" aria-hidden="true">'+gIcon(ic)+'</span><h3>'+t+'</h3></div>'+body+'</section>'};
+  const people=(fs,attr)=>'<div class="ypeople">'+fs.map(f=>'<button type="button" class="chip pkc" '+(attr?attr+'="'+esc(f.id)+'"':'data-act="open" data-id="'+esc(f.id)+'"')+'>'+avatar(f)+'<span>'+esc(f.name)+'</span></button>').join('')+'</div>';
+  const rows=a=>'<ul class="glist">'+a.join('')+'</ul>',row=(t,sub)=>'<li><div><b>'+t+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div></li>';
+  if(caught.length)sec('Time together','people','coral','<p class="ylead">You made time for <b>'+caught.length+NB+(caught.length===1?'friend':'friends')+'</b> this year.</p>'+people(caught.slice(0,yAll?caught.length:12))+(caught.length>12&&!yAll?'<button type="button" class="glink" data-yall>All '+caught.length+NB+'friends</button>':''));
+  if(moments.length)sec('Moments you shared','keep','sea',rows(moments.slice(0,12).map(m=>row(esc(m.t),'With '+(m.ids?nameLinks(m.ids):esc(m.w))+' · '+esc(fmtDate(m.d))))));
+  if(news.length)sec('Good news you celebrated','news','sun',rows(news.map(n=>row(esc(n.t),nameLinks([n.id])))));
+  if(regs.length)sec('Regulars','cal','sea',rows(regs.map(x=>row(esc(x.c.name),'Together '+(x.n===1?'once':x.n===2?'twice':x.n+NB+'times')))));
+  if(reached.length)sec('Friends who reached out to you','heart','coral',people(reached));
+  if(fresh.length)sec('New friends','now','sun',people(fresh));
+  if(trips.length)sec('Trips','pin','sea',rows(trips.map(t=>row(esc(t.place),esc(fmtDate(t.start))))));
+  if(!caught.length&&!moments.length&&!news.length)h+='<div class="ginvite"><p>Frend is new this year, so this is just the start. Next December there will be much more to look back on.</p></div>';
   const pick=(caught.length?caught:S.friends).slice(0,12);
-  sec('Who made your year better?','<p>Send them a thank you to finish the year well.</p><div class="chips">'+pick.map(f=>'<button type="button" class="chip" data-ythx="'+esc(f.id)+'">'+esc(f.name)+'</button>').join('')+'</div>');
-  $('yTitle').textContent='Your '+Y+' in friendships';$('yBody').innerHTML=h;
+  sec('Who made your year better?','sun','sun','<p class="ylead">Send them a thank you to finish the year well.</p>'+people(pick,'data-ythx'));
+  $('yTitle').innerHTML='<span class="gic lav" aria-hidden="true">'+gIcon('year')+'</span>Your '+esc(Y)+' in friendships';$('yBody').innerHTML=h;
 }
-$('yBody').addEventListener('click',e=>{const b=e.target.closest('[data-ythx]');if(!b)return;const f=friendById(b.dataset.ythx);if(f)openComposer('friend',f,'thanks',null,'Hey {n}, as the year wraps up I just wanted to say thank you for being such a big part of it.')});
+$('yBody').addEventListener('click',e=>{if(e.target.closest('[data-yall]')){yAll=true;renderYear();return}const b=e.target.closest('[data-ythx]');if(!b)return;const f=friendById(b.dataset.ythx);if(f)openComposer('friend',f,'thanks',null,'Hey {n}, as the year wraps up I just wanted to say thank you for being such a big part of it.')});
 
 /* ---------- gentle backup reminder ---------- */
 function renderBackupCard(){
@@ -3079,6 +3093,7 @@ const GI={
   gift:'<rect x="3.5" y="8" width="17" height="4.5" rx="1"/><path d="M5.5 12.5V20.5h13v-8M12 8v12.5M12 8C10.5 4.5 7 4.3 7 6.3 7 8 12 8 12 8zM12 8c1.5-3.5 5-3.7 5-1.7C17 8 12 8 12 8z"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
   cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  year:'<path d="M3 19h18M7 19a5 5 0 0 1 10 0M12 7.5v2.5M6.3 11.3l1.6 1.6M17.7 11.3l-1.6 1.6M3.5 15.5h2M18.5 15.5h2"/>',
   cloud:'<path d="M7.5 18.5h9.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.3 1.7A3.4 3.4 0 0 0 7.5 18.5z"/>',
   news:'<path d="M4 5.5h16v10.5H10l-6 4.5z"/>',
   flag:'<path d="M5.5 21V4M5.5 4.5h12l-2.5 4 2.5 4h-12"/>'
@@ -4701,7 +4716,7 @@ document.addEventListener('click',e=>{
   else if(a==='planYes'){const pl=(S.plans||[]).find(x=>x.id===b.dataset.pid);if(pl)openLog('catch',pl.ids.filter(id=>friendById(id)),pl.date,{planId:pl.id,what:pl.what})}
   else if(a==='planNo'){const before=snapS();S.plans=S.plans.filter(x=>x.id!==b.dataset.pid);persist();render();toastUndo('No worries. Plans change.',before)}
   else if(a==='xmas'){renderXmas();openVeil('xveil')}
-  else if(a==='year'){if(!$('sveil').hidden)closeVeil('sveil');renderYear();openVeil('yveil')}
+  else if(a==='year'){if(!$('sveil').hidden)closeVeil('sveil');yAll=false;renderYear();openVeil('yveil')}
   else if(a==='otdHide'){S.meta.otd=Object.assign({},S.meta.otd,{seen:wkKey(today())});persist();renderOtd()}
   else if(a==='otdNo'){const o=Object.assign({hide:[]},S.meta.otd);o.hide=[...new Set(o.hide.concat(b.dataset.id))];o.seen=wkKey(today());S.meta.otd=o;persist();renderOtd();toast('Frend won\u2019t bring up past moments with '+first((friendById(b.dataset.id)||{}).name)+'.')}
   else if(a==='yearHide'){S.meta.yearSeen=yYear()+'x';persist();renderYearCard()}
@@ -5022,7 +5037,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='83';
+const APP_VERSION='84';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
