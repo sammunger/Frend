@@ -144,4 +144,35 @@ test.describe('A friend’s profile', () => {
     await expect(sheet.locator('#pAddBtn')).toBeHidden();
     await expect(sheet.locator('#fTime')).toBeHidden();
   });
+
+  test('under the name: where they live, how you know each other, their circles and birthday', async ({ page }) => {
+    const ana = { id: 'f-ana', name: 'Ana Lima', tier: 'good', met: 'Uni', place: 'Brisbane' };
+    const f = Object.assign(tom(), { place: 'Brisbane' });
+    await seed(page, book([f, ana], { circles: [{ id: 'c-golf', name: 'Golf crew', members: ['f-tom', 'f-ana'], ideas: [], last: null }] }));
+    await open(page);
+    const sheet = await openFriend(page, 'Tom Nguyen');
+    const facts = sheet.locator('#pFacts li');
+    await expect(facts).toHaveText(['Brisbane', 'Through Uni', 'Golf crew', '20 December']);
+    const labels = await sheet.locator('#pFacts [role="img"]').evaluateAll(els => els.map(e => e.getAttribute('aria-label')));
+    expect(labels).toEqual(['Lives in', 'How you know each other', 'Circles', 'Birthday']);
+    await expect(sheet.locator('#sSub')).toHaveText('Close friend');
+    // Circles Frend makes from where people live or how you know them would only repeat the line.
+    await expect(sheet.locator('#pFacts')).not.toContainText('Friends in');
+    await sheet.locator('#pFacts').getByRole('button', { name: 'Golf crew' }).click();
+    await expect(page.locator('#cTitle')).toHaveText('Golf crew');
+  });
+
+  test('every section has its own icon, and the facts step aside while editing', async ({ page }) => {
+    await seed(page, book([tom()]));
+    await open(page);
+    const sheet = await openFriend(page, 'Tom Nguyen');
+    const secs = sheet.locator('#fGlance .gsec');
+    const n = await secs.count();
+    for (let i = 0; i < n; i++) await expect(secs.nth(i).locator('.gic svg')).toBeVisible();
+    await expect(sheet.locator('#fTlH .gic svg')).toBeVisible();
+    await sheet.locator('#pEdit').click();
+    await expect(sheet.locator('#pFacts')).toBeHidden();
+    await sheet.locator('#pEdit').click();
+    await expect(sheet.locator('#pFacts')).toBeVisible();
+  });
 });

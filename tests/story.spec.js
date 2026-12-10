@@ -28,8 +28,8 @@ test.describe('Your story together', () => {
     await seed(page, book(friends(), { events: events() }));
     await open(page);
     const sheet = await openTom(page);
-    await expect(sheet.locator('#fStory h3')).toHaveText('You and Tom');
-    await expect(sheet.locator('#fStory')).toContainText('You know each other from Uni.');
+    await expect(sheet.locator('#fTlH')).toHaveText('Your time together');
+    await expect(sheet.locator('#pFacts')).toContainText('Through Uni');
     await expect(sheet.locator('#fStory')).toContainText('Your first catch-up in Frend was on Tue 9 Dec 2025.');
     await expect(sheet.locator('#fTlList .tly')).toHaveText('2026');
   });
