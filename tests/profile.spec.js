@@ -186,4 +186,12 @@ test.describe('A friend’s profile', () => {
     await expect(sheet).toBeHidden();
     expect((await saved(page)).friends[0].name).toBe('Tommy Nguyen');
   });
+
+  test('the closeness field asks how close you would like to be', async ({ page }) => {
+    await seed(page, book([tom()]));
+    await open(page);
+    const sheet = await openFriend(page, 'Tom Nguyen');
+    await sheet.locator('#pEdit').click();
+    await expect(sheet.getByLabel('How close would you like to be?')).toBeVisible();
+  });
 });

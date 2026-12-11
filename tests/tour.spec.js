@@ -52,7 +52,7 @@ test.describe('Welcome tour', () => {
   test('the why stays short and plain', async ({ page }) => {
     await page.goto('index.html');
     const text = await tourOf(page).locator('#introPages').innerText();
-    expect(text).toMatch(/Choose how close each friend is and Frend sets a gentle pace/);
+    expect(text).toMatch(/Choose how close you’d like to be with each friend and Frend sets a gentle pace/);
     expect(text).toContain('Then Frend shows you around.');
     expect(text).not.toMatch(/—/);
   });

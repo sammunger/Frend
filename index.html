@@ -937,7 +937,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     <div class="f"><span>Where they live</span><div class="pp"><input id="fPlace" class="in-t" maxlength="60" placeholder="Start typing a town or city" autocomplete="off" autocapitalize="words" aria-label="Where they live"><div class="pp-list" hidden></div></div><small class="pp-ok" id="fPlaceOk"></small></div>
     <div class="f"><span>How you know each other</span><div class="pp"><input id="fMet" class="in-t" maxlength="120" placeholder="Uni, church, the old netball team…" autocomplete="off" aria-label="How you know each other"><div id="fMetQ" class="pp-list" hidden></div></div>
       <small>Used to make circles.</small></div>
-    <label class="f"><span>How close are you?</span><select id="fTier" class="in-t"></select>
+    <label class="f"><span>How close would you like to be?</span><select id="fTier" class="in-t"></select>
       <small id="tierHint"></small></label>
     <label class="f"><span>Suggestions</span><select id="fMode" class="in-t"><option value="">As usual</option><option value="daily">We see each other most days</option><option value="break">Taking a break</option><option value="memory">In memory</option></select><small id="fModeHint"></small></label>
     <div id="fBreakBox" hidden><div id="fBreak" class="chips seg" role="group" aria-label="Break length" style="margin:0 0 4px"><button type="button" class="chip" data-brk="1">1 month</button><button type="button" class="chip" data-brk="3">3 months</button><button type="button" class="chip" data-brk="6">6 months</button></div><p id="fBreakUntil" class="muted" style="margin:0 0 14px;font-size:14px"></p></div>
@@ -1053,7 +1053,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     </section>
     <section class="ipage">
       <div class="iart"><div class="irings"><span class="r4"></span><span class="r3"></span><span class="r2"></span><span class="r1"></span><i style="--a:-40deg;--r:43px"></i><i style="--a:140deg;--r:43px"></i><i style="--a:30deg;--r:82px"></i><i style="--a:215deg;--r:82px"></i><i style="--a:100deg;--r:82px"></i><i style="--a:-80deg;--r:120px"></i><i style="--a:170deg;--r:120px"></i><i style="--a:60deg;--r:120px"></i></div></div>
-      <div class="itext"><p class="ik">The heart of it</p><h2>Different friends, different rhythms.</h2><p>Time together deepens a friendship, and small, regular contact keeps it warm. Choose how close each friend is and Frend sets a gentle pace: your inner circle might get a hello each week, good friends a message every month or so.</p></div>
+      <div class="itext"><p class="ik">The heart of it</p><h2>Different friends, different rhythms.</h2><p>Time together deepens a friendship, and small, regular contact keeps it warm. Choose how close you’d like to be with each friend and Frend sets a gentle pace: your inner circle might get a hello each week, good friends a message every month or so.</p></div>
     </section>
     <section class="ipage">
       <div class="iart"><div class="ibubbles"><span class="b1">Ella: “Starting at the council next week!”</span><span class="b2">A week later, Frend asks: How’s the new job going?</span></div></div>
@@ -2176,7 +2176,7 @@ function catchWeight(f,P){
   return w;
 }
 /* Catch-ups rotate the same fair way: longest overdue first, measured against the catch-up rhythm
-   for how close you are. Someone suggested recently, who you didn't get to, rests for a few weeks so
+   for how close you'd like to be. Someone suggested recently, who you didn't get to, rests for a few weeks so
    others get a turn, then comes back near the top. */
 function buildFocus(P){
   if(!S.meta.salt)S.meta.salt=uid();
@@ -2401,7 +2401,7 @@ function jRender(){
       '<div class="row" style="margin-top:6px"><button type="button" class="btn" id="jGrpSave"'+(g.met.trim()&&g.ids.size?'':' disabled')+'>Save this group</button></div>';
   }else if(st==='review'){
     stepL='Nearly done';title='Ready to add?';const n=J.people.length;next=n?'Add '+n+NB+(n===1?'friend':'friends'):'';
-    h='<p class="since" style="margin:0 0 6px">'+(n?'Check how close each person is, and roughly when you last saw them. It helps Frend suggest the right people first.':'No one added yet. Go back to add some names.')+'</p>'+
+    h='<p class="since" style="margin:0 0 6px">'+(n?'Choose how close you’d like to be with each person, and roughly when you last saw them. It helps Frend suggest the right people first.':'No one added yet. Go back to add some names.')+'</p>'+
       JTIERS.map(([k,l])=>{const ps=J.people.filter(p=>(p.tier||'good')===k);if(!ps.length)return '';
         return '<h3 class="jtier">'+l+' <small class="muted" style="font-size:15px">'+ps.length+'</small></h3><ul class="jlist">'+ps.map(p=>{const ex=jExisting(p.name);
           const mb=!ex&&p.maybe?friendById(p.maybe):null;
@@ -2636,7 +2636,7 @@ const COACH=[
   {t:()=>$('ci'),card:1,k:'Today’s check-in',h:'A quick hello.',p:'Someone to say hi to today, with an idea to start. Tap Message to write one, then Checked in once you’ve been in touch. Anything they tell you can be added on the card later that day. If today isn’t the day, let it pass.'},
   {t:()=>$('think'),card:1,k:'Catch-up',h:'Time together.',p:'Someone to make real time for: a coffee, a walk or a long call. Tap their name for notes and ideas. If now isn’t the time, that’s fine. Nothing piles up.'},
   {t:()=>$('addBtn'),k:'The + button',h:'Seen someone? Tap +.',p:'Note a catch-up or a quick hello in seconds, even one Frend didn’t suggest, so no one comes up again too soon. Plan the next catch-up or add a friend here too.'},
-  {t:()=>document.querySelector('.tab[data-v="friends"]'),k:'Friends',h:'Everyone in one place.',p:'Each friend’s notes, birthday and how close you are. Closer friends come up more often. Circles group people you know together, like work or church.'},
+  {t:()=>document.querySelector('.tab[data-v="friends"]'),k:'Friends',h:'Everyone in one place.',p:'Each friend’s notes, birthday and how close you’d like to be. Closer friends come up more often. Circles group people you know together, like work or church.'},
   {t:()=>document.querySelector('.tab[data-v="timeline"]'),k:'Timeline',h:'Your story together.',p:'The times you’ve shared, and the plans coming up.'},
   {t:()=>document.querySelector('.mrow .gear'),k:'Settings',h:'Make it fit your life.',p:'Change the pace, take a busy season when life is full, and look after backup and notifications.'}
 ];
@@ -5113,7 +5113,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='89';
+const APP_VERSION='90';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
