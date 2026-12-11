@@ -28,7 +28,7 @@ test.describe('Birthdays card', () => {
   test('tapping someone opens their profile', async ({ page }) => {
     await seed(page, book(people()));
     await open(page);
-    await page.locator('#bdCard').getByRole('button', { name: 'Carlo Rossi, Saturday' }).click();
+    await page.locator('#bdCard').getByRole('button', { name: 'Carlo Saturday' }).click();
     await expect(page.locator('#sTitle')).toHaveText('Carlo Rossi');
   });
 

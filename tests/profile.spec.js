@@ -175,4 +175,15 @@ test.describe('A friend’s profile', () => {
     await sheet.locator('#pEdit').click();
     await expect(sheet.locator('#pFacts')).toBeVisible();
   });
+
+  test('closing from edit mode saves the edits and closes', async ({ page }) => {
+    await seed(page, book([tom()]));
+    await open(page);
+    const sheet = await openFriend(page, 'Tom Nguyen');
+    await sheet.locator('#pEdit').click();
+    await sheet.locator('#fName').fill('Tommy Nguyen');
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    expect((await saved(page)).friends[0].name).toBe('Tommy Nguyen');
+  });
 });

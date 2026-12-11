@@ -37,11 +37,14 @@ test.describe('Christmas', () => {
     await open(page);
     await page.locator('#xmasCard [data-act="xmas"]').click();
     const row = page.locator('#xList .xrow').filter({ hasText: 'Tom Nguyen' });
+    await row.getByRole('button', { name: 'Card' }).click();
+    await expect(row.getByRole('button', { name: 'Card' })).toHaveAttribute('aria-pressed', 'true');
     await row.getByRole('checkbox', { name: 'Sorted for Tom Nguyen' }).check();
     await expect(row).toHaveClass(/done/);
     await expect(row.locator('.n')).not.toHaveCSS('text-decoration-line', 'line-through');
-    await row.getByRole('button', { name: 'Card' }).click();
-    await expect(row.getByRole('button', { name: 'Card' })).toHaveAttribute('aria-pressed', 'true');
+    // Once sorted, the row just says how, rather than keeping the switch.
+    await expect(row.locator('.xhow')).toHaveText('By card');
+    await expect(row.locator('.xseg')).toHaveCount(0);
     const x = (await saved(page)).xmas['2026'].f0;
     expect(x).toEqual({ how: 'card', done: true });
     // Choosing a gift shows the gift ideas already saved for them.
