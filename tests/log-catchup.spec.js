@@ -128,3 +128,29 @@ test.describe('Logging a catch-up', () => {
     await expect(rel).toHaveText('Today');
   });
 });
+
+test.describe('Picking people from a long row', () => {
+  test('picking from a long row keeps your place; the rest slide over', async ({ page }) => {
+    const many = ['Ada', 'Ben', 'Cal', 'Dee', 'Eli', 'Fay', 'Gus', 'Hal', 'Ivy', 'Jo', 'Kai', 'Lou', 'Max', 'Nia', 'Oli', 'Pip'].map((n, i) => ({ id: 'm' + i, name: n + ' Smith', tier: 'good' }));
+    await seed(page, book(many));
+    await open(page);
+    const sheet = await openLog(page);
+    const row = sheet.locator('#lWho .pk-sug');
+    await row.evaluate(e => { e.scrollLeft = 400; });
+    const before = await row.evaluate(e => e.scrollLeft);
+    expect(before).toBeGreaterThan(300);
+    // Pick someone part way along, and note who sits just after them.
+    const chips = row.locator('.pkc');
+    const box = await row.boundingBox();
+    const k = await chips.evaluateAll((els, mid) => els.findIndex(b => b.getBoundingClientRect().left > mid), box.x + box.width / 3);
+    const picked = (await chips.nth(k).innerText()).trim(), next = (await chips.nth(k + 1).innerText()).trim();
+    const spot = (await chips.nth(k).boundingBox()).x;
+    await chips.nth(k).click();
+    await expect(sheet.locator('#lWho .tok')).toHaveText([picked]);
+    await expect(row.locator('.pkc', { hasText: picked })).toHaveCount(0);
+    await page.waitForTimeout(400);
+    expect(Math.abs((await row.evaluate(e => e.scrollLeft)) - before)).toBeLessThan(2);
+    const nextBox = await row.locator('.pkc', { hasText: next }).boundingBox();
+    expect(Math.abs(nextBox.x - spot)).toBeLessThan(2);
+  });
+});

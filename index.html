@@ -1390,19 +1390,30 @@ function pickerInit(id,o){
   el.addEventListener('pointerdown',e=>{if(e.target.closest('[data-pkadd],[data-pkrm]')&&document.activeElement===P.inp)e.preventDefault()});
   el.addEventListener('click',e=>{
     const a=e.target.closest('[data-pkadd]'),rm=e.target.closest('[data-pkrm]');
-    if(a){const fid=a.dataset.pkadd;if(o.tokens){if(!o.get().includes(fid))o.set(o.get().concat(fid))}else o.onAdd(fid);P.inp.value='';pickerRender(id);P.sug.scrollLeft=0}
-    else if(rm){o.set(o.get().filter(x=>x!==rm.dataset.pkrm));pickerRender(id)}
+    if(a){const fid=a.dataset.pkadd,searched=!!P.inp.value.trim();if(o.tokens){if(!o.get().includes(fid))o.set(o.get().concat(fid))}else o.onAdd(fid);P.inp.value='';
+      /* Picking from the row keeps your place: the person leaves and the rest slide over. After a search, the row starts again. */
+      if(searched){pickerRender(id);P.sug.scrollLeft=0}else pickerRender(id,true)}
+    else if(rm){o.set(o.get().filter(x=>x!==rm.dataset.pkrm));pickerRender(id,true)}
     else if(e.target.closest('.pk-field'))P.inp.focus();
   });
 }
 function pickerClear(id){if(PK[id])PK[id].inp.value=''}
-function pickerRender(id){
-  const P=PK[id];if(!P)return;const o=P.o,sel=o.tokens?o.get():(o.exclude?o.exclude():[]),q=P.inp.value.trim().toLowerCase();
+function pickerRender(id,keep){
+  const P=PK[id];if(!P)return;
+  const was=keep?new Map([...P.sug.querySelectorAll('[data-pkadd]')].map(b=>[b.dataset.pkadd,b.getBoundingClientRect().left])):null,sl=P.sug.scrollLeft;const o=P.o,sel=o.tokens?o.get():(o.exclude?o.exclude():[]),q=P.inp.value.trim().toLowerCase();
   if(o.tokens)P.el.querySelector('.pk-toks').innerHTML=sel.map(friendById).filter(Boolean).map(f=>'<button type="button" class="tok" data-pkrm="'+esc(f.id)+'" aria-label="Remove '+esc(f.name)+'">'+avatar(f)+'<span>'+esc(f.name)+'</span>'+PK_X+'</button>').join('');
   P.inp.placeholder=o.tokens&&sel.length?(o.more||'Add someone else'):(o.placeholder||'Add a friend');
   let pool=q?S.friends.filter(f=>f.name.toLowerCase().includes(q)).sort((a,b)=>(b.name.toLowerCase().startsWith(q)-a.name.toLowerCase().startsWith(q))||a.name.localeCompare(b.name)):o.suggest().map(friendById).filter(Boolean);
   pool=[...new Set(pool)].filter(f=>!sel.includes(f.id)).slice(0,30);
   P.sug.innerHTML=pool.length?pool.map(f=>'<button type="button" class="chip pkc" data-pkadd="'+esc(f.id)+'">'+avatar(f)+'<span>'+esc(f.name)+'</span></button>').join(''):'<span class="pk-none">'+(q?'No one called that.':esc(o.empty||'Everyone is here.'))+'</span>';
+  if(keep){
+    P.sug.scrollLeft=sl;
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)P.sug.querySelectorAll('[data-pkadd]').forEach(b=>{
+      const x=was.get(b.dataset.pkadd),now=b.getBoundingClientRect().left;
+      if(x==null){b.animate([{opacity:0,transform:'scale(.85)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});return}
+      if(Math.abs(x-now)>1)b.animate([{transform:'translateX('+(x-now)+'px)'},{transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'});
+    });
+  }
   if(o.onChange)o.onChange();
 }
 /* earlier answers drop down under a field when you tap it, like places do */
@@ -5112,7 +5123,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='91';
+const APP_VERSION='92';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}
