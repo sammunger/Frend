@@ -1143,7 +1143,6 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     <button type="button" class="qopt" data-q="trip"><span class="qic" style="background:#b8dba2;color:#173a12"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span><b>Plan a trip</b></span></button>
     <button type="button" class="qopt" data-q="friend"><span class="qic" style="background:#9fd3d1;color:#0e4a52"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 20c.9-3.6 3.4-5.5 6.5-5.5s5.6 1.9 6.5 5.5M19 7v6M16 10h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>Add a friend</b></span></button>
     <button type="button" class="qopt minor" data-q="jump"><span class="qic" style="background:var(--card);color:var(--ink)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="9" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 19c.6-2.8 2.3-4.2 4.5-4.2s3.9 1.4 4.5 4.2M11.5 19c.6-2.8 2.3-4.2 4.5-4.2s3.9 1.4 4.5 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><b style="font-size:16px">Add several friends</b></span></button>
-    <button type="button" class="qopt minor" data-q="circle"><span class="qic" style="background:var(--card);color:var(--ink)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="4.5" r="2" fill="currentColor"/><circle cx="5.5" cy="15.8" r="2" fill="currentColor"/><circle cx="18.5" cy="15.8" r="2" fill="currentColor"/></svg></span><span><b style="font-size:16px">Start a circle</b></span></button>
     <div class="foot" style="margin-top:6px"><span></span><button type="button" class="btn" data-close="qveil">Cancel</button></div>
   </div>
 </div>
@@ -4818,7 +4817,7 @@ $('addBtn').onclick=()=>openVeil('qveil');
 $('qveil').addEventListener('click',e=>{
   const q=e.target.closest('[data-q]');if(!q)return;closeVeil('qveil');
   const k=q.dataset.q;
-  if(k==='friend')openSheet();else if(k==='circle')openCircle();else if(k==='jump')jumpOpen();
+  if(k==='friend')openSheet();else if(k==='jump')jumpOpen();
   else if(k==='trip'){openTravel();setTimeout(()=>{$('tpHead').scrollIntoView({block:'start'});$('tpPlace').focus()},300)}
   else if(k==='plan'&&S.friends.length){const x=focusNow();openLog('plan',x&&x.f&&!x.fo.skip?[x.f.id]:[])}
   else if(!S.friends.length){toast('Add a friend first.');openSheet()}
@@ -5113,7 +5112,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='90';
+const APP_VERSION='91';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}

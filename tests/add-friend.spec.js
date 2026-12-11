@@ -76,4 +76,17 @@ test.describe('Adding a friend', () => {
     expect(data.circles).toHaveLength(1);
     expect(data.circles[0].name).toBe('Netball');
   });
+
+  test('the + menu leaves new circles to the Circles page', async ({ page }) => {
+    await seed(page, book());
+    await open(page);
+    await page.locator('#addBtn').click();
+    await expect(page.locator('#qveil .qopt[data-q="circle"]')).toHaveCount(0);
+    await expect(page.locator('#qveil .qopt')).toHaveCount(6);
+    await page.keyboard.press('Escape');
+    await page.locator('.tab[data-v="friends"]').click();
+    await page.getByRole('button', { name: 'Circles' }).click();
+    await page.locator('[data-act="newCircle"]').click();
+    await expect(page.locator('#cTitle')).toHaveText('New circle');
+  });
 });
