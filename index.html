@@ -638,6 +638,51 @@ label.jrow{cursor:pointer}
 .ipromise{list-style:none;margin:0;padding:0;width:min(320px,82vw);display:flex;flex-direction:column;gap:10px}
 .ipromise li{background:rgba(243,239,233,.08);border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.4;color:#d9e8e6}
 .ipromise b{color:#f3efe9}
+.ibubbles{position:relative}
+.btype{display:none}
+/* Each picture in the welcome tour plays when its page comes into view. Nothing moves with reduced motion. */
+@media (prefers-reduced-motion:no-preference){
+  #intro .imark path,#intro .imark circle{transform-box:fill-box;transform-origin:50% 100%}
+  #intro .ipage:not(.on) .imark *,#intro .ipage:not(.on) .irings span,#intro .ipage:not(.on) .irings i,#intro .ipage:not(.on) .ibubbles span,#intro .ipage:not(.on) .ipromise li{opacity:0}
+  #intro .ipage.on .imark path{animation:iHill .8s var(--spring) both}
+  #intro .ipage.on .imark path:nth-of-type(2){animation-delay:.08s}
+  #intro .ipage.on .imark path:nth-of-type(3){animation-delay:.16s}
+  #intro .ipage.on .imark circle{transform-origin:50% 50%;animation:iSun 1.2s .4s cubic-bezier(.2,.8,.2,1) both,iBreathe 4.5s 1.8s ease-in-out infinite}
+  @keyframes iHill{from{opacity:0;transform:translateY(35%)}to{opacity:1;transform:none}}
+  @keyframes iSun{from{opacity:0;transform:translateY(90%) scale(.7)}to{opacity:1;transform:none}}
+  @keyframes iBreathe{0%,100%{transform:none}50%{transform:scale(1.07)}}
+  /* Different rhythms: rings open out, and friends orbit at their own pace, closest quickest */
+  #intro .ipage.on .irings span{animation:iRing .8s var(--spring) both}
+  #intro .ipage.on .irings .r2{animation-delay:.08s}#intro .ipage.on .irings .r3{animation-delay:.16s}#intro .ipage.on .irings .r4{animation-delay:.24s}
+  #intro .irings i{--t:16s}#intro .irings i:nth-of-type(n+3){--t:30s}#intro .irings i:nth-of-type(n+6){--t:48s}
+  #intro .ipage.on .irings i{animation:iDot .6s .45s both,iOrbit var(--t) linear infinite}
+  @keyframes iRing{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
+  @keyframes iDot{from{opacity:0}}
+  @keyframes iOrbit{from{transform:rotate(var(--a)) translate(var(--r))}to{transform:rotate(calc(var(--a) + 360deg)) translate(var(--r))}}
+  /* The little things: Ella's news, a moment of typing, then Frend's follow-up */
+  #intro .btype{display:flex;position:absolute;right:0;bottom:0;gap:5px;padding:14px 16px;border-radius:20px;border-bottom-right-radius:6px;background:#ff6a3d;opacity:0}
+  #intro .btype i{width:7px;height:7px;border-radius:50%;background:#2a0e04;opacity:.5}
+  #intro .ipage.on .ibubbles .b1{transform-origin:0 100%;animation:iBub .5s .2s var(--spring) both}
+  #intro .ipage.on .btype{animation:iType 1.1s .75s both}
+  #intro .ipage.on .btype i{animation:iDots .9s .75s ease-in-out infinite}
+  #intro .ipage.on .btype i:nth-child(2){animation-delay:.9s}#intro .ipage.on .btype i:nth-child(3){animation-delay:1.05s}
+  #intro .ipage.on .ibubbles .b2{transform-origin:100% 100%;animation:iBub .5s 1.85s var(--spring) both}
+  @keyframes iBub{from{opacity:0;transform:translateY(10px) scale(.9)}to{opacity:1;transform:none}}
+  @keyframes iType{0%{opacity:0;transform:scale(.8)}15%,85%{opacity:1;transform:none}100%{opacity:0}}
+  @keyframes iDots{0%,100%{transform:none;opacity:.45}50%{transform:translateY(-3px);opacity:.9}}
+  /* Prompts, not pressure: the promises arrive one by one */
+  #intro .ipage.on .ipromise li{animation:iLi .55s var(--spring) both}
+  #intro .ipage.on .ipromise li:nth-child(2){animation-delay:.12s}#intro .ipage.on .ipromise li:nth-child(3){animation-delay:.24s}#intro .ipage.on .ipromise li:nth-child(4){animation-delay:.36s}
+  @keyframes iLi{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+  /* Setup: the shield settles and its tick draws itself; the bell gives a little ring */
+  #setup .ipage:not(.on) .imark{opacity:0}
+  #setup .ipage.on .imark{animation:iPop .6s var(--spring) both}
+  #setup .ipage.on .imark path[stroke]{stroke-dasharray:30;animation:iTick .5s .45s ease-out both}
+  #setup .ipage.on:nth-child(2) .imark{transform-origin:50% 12%;animation:iPop .6s var(--spring) both,iRingBell 1.1s .55s ease-in-out}
+  @keyframes iPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+  @keyframes iTick{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+  @keyframes iRingBell{0%,100%{transform:none}15%{transform:rotate(12deg)}35%{transform:rotate(-10deg)}55%{transform:rotate(6deg)}75%{transform:rotate(-3deg)}}
+}
 #coach{position:fixed;inset:0;z-index:200000}
 #coach[hidden]{display:none}
 .chole{position:fixed;border-radius:24px;box-shadow:0 0 0 200vmax rgba(6,24,28,.66),0 0 0 3px #ffc94a;transition:all .35s var(--spring);pointer-events:none}
@@ -1056,7 +1101,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
       <div class="itext"><p class="ik">The heart of it</p><h2>Different friends, different rhythms.</h2><p>Time together deepens a friendship, and small, regular contact keeps it warm. Choose how close you’d like to be with each friend and Frend sets a gentle pace: your inner circle might get a hello each week, good friends a message every month or so.</p></div>
     </section>
     <section class="ipage">
-      <div class="iart"><div class="ibubbles"><span class="b1">Ella: “Starting at the council next week!”</span><span class="b2">A week later, Frend asks: How’s the new job going?</span></div></div>
+      <div class="iart"><div class="ibubbles"><span class="b1">Ella: “Starting at the council next week!”</span><span class="btype" aria-hidden="true"><i></i><i></i><i></i></span><span class="b2">A week later, Frend asks: How’s the new job going?</span></div></div>
       <div class="itext"><p class="ik">Remembering is caring</p><h2>The little things, remembered.</h2><p>After you talk, tap their name and jot down their news, what they’re into and what’s coming up. Later, Frend helps you follow up, so they know you were listening.</p></div>
     </section>
     <section class="ipage">
@@ -2582,8 +2627,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function pager(root,pages,dots,next,skip,onEnd){
   const page=()=>Math.round(pages.scrollLeft/Math.max(1,pages.clientWidth)),n=()=>pages.children.length;
   const go=i=>pages.scrollTo({left:Math.max(0,Math.min(n()-1,i))*pages.clientWidth,behavior:RM.matches?'auto':'smooth'});
-  const sync=()=>{const i=page();dots.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',String(j===i)));if(onEnd)onEnd(i,n())};
-  const start=()=>{dots.innerHTML=Array.from({length:n()},(_,i)=>'<button type="button" aria-label="Page '+(i+1)+'" data-idot="'+i+'"></button>').join('');root.hidden=false;root.classList.remove('leaving');pages.scrollLeft=0;sync();document.body.style.overflow='hidden'};
+  const sync=()=>{const i=page();dots.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',String(j===i)));[...pages.children].forEach((p,j)=>p.classList.toggle('on',j===i));if(onEnd)onEnd(i,n())};
+  const start=()=>{[...pages.children].forEach(p=>p.classList.remove('on'));dots.innerHTML=Array.from({length:n()},(_,i)=>'<button type="button" aria-label="Page '+(i+1)+'" data-idot="'+i+'"></button>').join('');root.hidden=false;root.classList.remove('leaving');pages.scrollLeft=0;sync();document.body.style.overflow='hidden'};
   pages.addEventListener('scroll',()=>requestAnimationFrame(sync),{passive:true});
   dots.addEventListener('click',e=>{const d=e.target.closest('[data-idot]');if(d)go(Number(d.dataset.idot))});
   root.addEventListener('keydown',e=>{if(e.target.closest('input'))return;if(e.key==='ArrowRight')go(page()+1);else if(e.key==='ArrowLeft')go(page()-1)});
@@ -5123,7 +5168,7 @@ syncAuto();
 render();setTimeout(staggerHome,30);
 
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
-const APP_VERSION='92';
+const APP_VERSION='93';
 async function checkUpdate(){
   if(inClaude||!navigator.onLine)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION)$('upd').hidden=false}catch(e){}

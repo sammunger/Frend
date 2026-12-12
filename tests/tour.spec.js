@@ -27,6 +27,37 @@ async function jumpStart(page) {
 }
 
 test.describe('Welcome tour', () => {
+  test.describe('with motion', () => {
+    test.use({ reducedMotion: 'no-preference' });
+  test('each picture plays when its page comes into view', async ({ page }) => {
+    await page.goto('index.html');
+    const pages = tourOf(page).locator('#introPages > .ipage');
+    await expect(pages.nth(0)).toHaveClass(/\bon\b/);
+    await tourOf(page).locator('#introNext').click();
+    await expect(pages.nth(1)).toHaveClass(/\bon\b/);
+    await expect(pages.nth(0)).not.toHaveClass(/\bon\b/);
+    // The rhythms rings are moving: friends orbit, closest quickest.
+    const orbit = await pages.nth(1).locator('.irings i').first().evaluate(e => getComputedStyle(e).animationName);
+    expect(orbit).toContain('iOrbit');
+    await tourOf(page).locator('#introNext').click();
+    await expect(pages.nth(2).locator('.b2')).toBeVisible();
+    await expect(pages.nth(2).locator('.b2')).toHaveCSS('opacity', '1', { timeout: 4000 });
+  });
+  });
+
+  test.describe('with reduced motion', () => {
+    test.use({ reducedMotion: 'reduce' });
+    test('every picture shows straight away, with nothing moving', async ({ page }) => {
+      await page.goto('index.html');
+      await tourOf(page).locator('#introNext').click();
+      await tourOf(page).locator('#introNext').click();
+      const b2 = tourOf(page).locator('#introPages > .ipage').nth(2).locator('.b2');
+      await expect(b2).toHaveCSS('opacity', '1');
+      await expect(b2).toHaveCSS('animation-name', 'none');
+      await expect(tourOf(page).locator('.btype')).toBeHidden();
+    });
+  });
+
   test('walks through the why and the app, then asks who matters', async ({ page }) => {
     await page.goto('index.html');
     const tour = tourOf(page);
