@@ -127,7 +127,7 @@ test.describe('A friend’s profile', () => {
     const sheet = await openFriend(page, 'Ana Lima');
     const glance = sheet.locator('#fGlance');
     await expect(glance.locator('.gsec')).toHaveCount(0);
-    await expect(glance.locator('.ginvite')).toContainText('The little things about Ana will gather here');
+    await expect(glance.locator('.ginvite')).toContainText('What’s happening for Ana, the people in their life, what they love and ideas for next time will gather here.');
     await glance.getByRole('button', { name: 'Add a note' }).click();
     await expect(sheet.locator('#pAdd')).toBeVisible();
     await expect(sheet.locator('#pText')).toBeFocused();
