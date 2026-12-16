@@ -1557,7 +1557,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
 </div>
 <script>
 /* Safety net: if Frend breaks while opening, offer a calm way out that keeps everyone safe. Later slips get a gentle note instead. */
-const APP_VERSION='95';
+const APP_VERSION='96';
 (()=>{
   const KEY='frend-diag',diag=[];window.__frendDiag=diag;let lastToast=0;
   try{(JSON.parse(localStorage.getItem(KEY)||'[]')||[]).slice(-6).forEach(x=>diag.push(x))}catch(e){}
@@ -2445,6 +2445,12 @@ function focusNow(){
     const nx=fo.order.find(id=>!fo.picks.includes(id)&&!fo.gone.includes(id))||fo.order.find(id=>!fo.picks.includes(id));
     if(!nx)break;fo.picks.push(nx);
   }
+  /* Caught up with them just before this stretch began (logged late, or for an earlier day): someone else's turn. */
+  const fresh=id=>{const g=friendById(id);return !!(g&&g.last&&g.last<P.start&&daysBetween(g.last,today())<10)};
+  for(const id of fo.picks.filter(x=>!caught(x)&&fresh(x))){
+    const nx=fo.order.find(x=>!fo.picks.includes(x)&&!fo.gone.includes(x)&&!caught(x)&&!fresh(x));if(!nx)break;
+    fo.picks[fo.picks.indexOf(id)]=nx;fo.gone.push(id);S.meta.foMoved={from:id,to:nx,at:Date.now()};if(!SIM)persist();
+  }
   const pend=fo.picks.filter(id=>!caught(id)),done=fo.picks.filter(caught);
   return {P,fo,f:friendById(pend[0]||fo.picks[fo.picks.length-1]),pend,done};
 }
@@ -3248,9 +3254,9 @@ async function savePlan(){
   S.plans=(S.plans||[]).filter(x=>x.id!==pl.id).concat(pl);
   const ics=canSave()&&!$('lCalBox').hidden&&$('lCal').checked;
   persist();closeVeil('lveil');logCtx=null;render();
-  refreshFriendTl();
+  refreshFriendTl();const moved=swapNote();
   if(ics)await planIcs(pl);
-  toast((c.edit?'Plan updated. ':'Planned with '+namesOf(pl.ids)+'. ')+planWhen(pl)+'.');
+  toast((c.edit?'Plan updated. ':'Planned with '+namesOf(pl.ids)+'. ')+planWhen(pl)+'.'+moved);
 }
 async function planIcs(pl){
   const who=namesOf(pl.ids)||'friends',title=(pl.what?pl.what+' with ':'Catch-up with ')+who;
@@ -3553,12 +3559,37 @@ function ciMark(id){
   S.meta.ciWho=id;(S.meta.ciHist=S.meta.ciHist||{})[t]=1;if(S.meta.ciLog.ids.length>=ciTarget())S.meta.ciDone=t;else advanceCheckin(true);
   return S.meta.ciDone!==t;
 }
+/* Already in touch, so a check-in would double up. Checked across every kind of contact and plan:
+   - any contact (a check-in, a catch-up, or them reaching out) in the last 2 days;
+   - unless something is timely for them (a birthday, a big day, a trip, good news): contact within half
+     their check-in rhythm, a catch-up in the last week, or a catch-up planned from 2 days ago to 3 days ahead. */
+const ciWin=f=>Math.max(2,Math.round(ciIv(f)*0.5));
+function ciRecent(f){
+  const t=today(),c=contactOf(f);if(!f)return false;
+  if(c&&daysBetween(c,t)<=2)return true;
+  if(urgent(f))return false;
+  if(c&&daysBetween(c,t)<=ciWin(f))return true;
+  if(f.last&&daysBetween(f.last,t)<=7)return true;
+  return (S.plans||[]).some(pl=>pl.ids.includes(f.id)&&pl.date>=addDays(t,-2)&&pl.date<=addDays(t,3));
+}
+/* A pick goes stale when contact with them is logged after it was made, for an earlier day (contact today
+   counts as the check-in itself), or a catch-up gets planned. Then the next person who isn't in touch steps in. */
+const ciStale=f=>!!f&&ciRecent(f)&&contactOf(f)!==today()&&!ciToday().includes(f.id);
+function ciNextFresh(list,from,skip){
+  for(let k=1;k<=list.length;k++){const id=list[(from+k)%list.length],g=friendById(id);if(g&&id!==list[from]&&!(skip||[]).includes(id)&&!ciToday().includes(id)&&!ciRecent(g))return id}
+  return null;
+}
 /* Today's check-in is remembered by who it is, so answering another card can't quietly swap them.
-   Anyone you've been in touch with in the last couple of days is passed over. */
-const ciRecent=f=>{const c=contactOf(f);return !!(c&&daysBetween(c,today())<=2)};
+   Anyone already in touch is passed over. */
 function ciCurrent(){
   const {d,list}=ciList();if(!list.length)return null;
-  if(d.cur&&list.includes(d.cur))return friendById(d.cur);
+  if(d.cur&&list.includes(d.cur)){
+    const f=friendById(d.cur);if(!ciStale(f))return f;
+    const nx=ciNextFresh(list,list.indexOf(d.cur),d.set);
+    if(!nx)return f;
+    d.moved={from:d.cur,to:nx,at:Date.now()};d.set=(d.set||[]).filter(id=>id!==d.cur);d.cur=nx;d.i=list.indexOf(nx);if(!SIM)persist();
+    return friendById(nx);
+  }
   const st=((d.i||0)%list.length+list.length)%list.length;let pick=null;
   for(let k=0;k<list.length;k++){const id=list[(st+k)%list.length],f=friendById(id);if(f&&!ciRecent(f)){pick=id;break}}
   d.cur=pick||list[st];d.i=list.indexOf(d.cur);return friendById(d.cur);
@@ -3593,7 +3624,7 @@ function ciShuffle(){
 function advanceCheckin(skipDone){
   const {d,list}=ciList();if(!list.length)return;
   /* After a check-in, whoever was waiting in the corner comes to the front. */
-  const rest=(d.set||[]).filter(id=>id!==d.cur&&list.includes(id)&&!ciToday().includes(id));
+  const rest=(d.set||[]).filter(id=>id!==d.cur&&list.includes(id)&&!ciToday().includes(id)&&!ciRecent(friendById(id)));
   if(skipDone&&rest.length){d.cur=rest[0];d.i=list.indexOf(rest[0]);persist();return}
   let i=d.cur?list.indexOf(d.cur):-1;if(i<0)i=((d.i||0)%list.length+list.length)%list.length;
   for(let step=1;step<=list.length;step++){const j=(i+step)%list.length,f=friendById(list[j]);if(!skipDone||!f||!ciRecent(f)){d.i=j;d.cur=list[j];break}}
@@ -4115,7 +4146,15 @@ function render(skipView){
 /* ---------- sheets ---------- */
 let tt;function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,2600)}
 const snapS=()=>JSON.stringify(S);
+/* When something you just logged moves a suggestion on, the confirmation says who's up now. */
+function swapNote(){
+  const d=S.meta.day,fm=S.meta.foMoved,now=Date.now(),out=[];
+  if(fm){const g=friendById(fm.to);if(g&&now-fm.at<4000)out.push('This week’s catch-up is now '+shortName(g)+'.');delete S.meta.foMoved}
+  if(d&&d.moved){const g=friendById(d.moved.to);if(g&&now-d.moved.at<4000&&d.cur===g.id&&S.meta.ciDone!==today())out.push('Today’s check-in is now '+shortName(g)+'.');delete d.moved}
+  return out.length?' '+out.join(' '):'';
+}
 function toastUndo(t,before){
+  t+=swapNote();
   const el=$('toast');el.innerHTML='<span>'+esc(t)+'</span><button type="button" class="undo">Undo</button>';el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,6000);
   el.querySelector('.undo').onclick=()=>undoTo(before);
 }
@@ -5504,6 +5543,7 @@ render();setTimeout(staggerHome,30);
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
 /* What's new: newest first. The first entry is this version. */
 const WHATSNEW=[
+  {v:'96',items:['Today’s check-in skips anyone you’ve just caught up with, or are about to.','Log being in touch for an earlier day and the suggestion moves on to someone else straight away.']},
   {v:'95',items:['Mark a big day as a hard one, like the anniversary of a loss, for gentler words and no “How did it go?”.','The little things: the people in a friend’s life and good-to-know details, on their profile.','Search finds friends by place, interests and what you’ve noted, and says why.']},
   {v:'94',items:['Hold a friend’s name for quick actions: message them, note a catch-up or plan one.','Text follows your iPhone’s text size.','Backups and calendar files save through the share sheet.','A welcome page for friends you share Frend with.']},
   {v:'88',items:['Two check-ins on one day? Tap the face in the corner to swap between them.']},
