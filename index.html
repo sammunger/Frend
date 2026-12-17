@@ -342,7 +342,8 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
     <button type="button" id="greetQ" class="greetq" aria-expanded="false" aria-controls="greetPick" hidden><span id="greetQt"></span><span class="gqchev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
     <div id="greetPick" class="greetpick" hidden>
       <div id="reflectChips"></div>
-    </div></div>
+    </div>
+    <div id="visitLine" class="vline" hidden></div></div>
   <section id="thinkSec" aria-live="polite" style="margin-top:22px">
     <div id="think" class="think"></div>
   </section>
@@ -439,6 +440,15 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
 .greetq[aria-expanded=true] .gqchev{transform:rotate(180deg)}
 .greetq:active #greetQt{opacity:.7}
 .greetpick{margin:12px 0 2px}
+.vline{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:14px 0 0;padding:8px 8px 8px 10px;border-radius:var(--r-tile);background:light-dark(#efeafb,#221e2e)}
+.hello .vline .vtx{flex:1 1 170px;margin:0;display:flex;align-items:center;gap:10px;color:var(--ink);font-size:0.9412rem;line-height:1.3}
+.vline .vt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.vline .vt small{color:var(--soft);font-weight:600;font-size:0.8235rem}
+.vline .vic{flex:none;width:30px;height:30px;border-radius:50%;background:light-dark(#ddd2f7,#3a3150);color:light-dark(#5b3fb5,#c9b8f5);display:grid;place-items:center}
+.vline .vic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vline .btn{flex:none}
+.vline .vwho{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 2px 2px}
+.vline .vwho .muted{font-size:0.8235rem;font-weight:700;margin-right:2px}
 
 .foot-links{display:flex;justify-content:center;gap:18px;margin-top:32px}
 .why{display:block;margin:0;background:none;border:0;color:var(--soft);font-weight:800;text-decoration:underline;text-underline-offset:3px;min-height:44px}
@@ -1317,8 +1327,11 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     <div class="f"><span>Who with?</span>
       <div id="lWho"></div>
       <small id="lWhoHint"></small></div>
-    <div class="f"><span>When?</span>
+    <div class="f"><span id="lWhenLbl">When?</span>
       <div id="lWhen" class="chips seg" style="margin:0 0 8px"></div><input type="date" id="lDate" class="in-t" aria-label="Or pick a date"></div>
+    <label class="check" id="lMultiBox" style="margin:-4px 0 12px"><input type="checkbox" id="lMulti"> Several days, like a visit</label>
+    <div class="f" id="lEndBox" hidden><span>Until</span><input type="date" id="lEnd" class="in-t" aria-label="Last day"></div>
+    <div class="f" id="lPlaceBox" hidden><span>Where <em class="muted" style="font-style:normal;font-weight:600">(optional)</em></span><div class="pp"><input id="lPlace" class="in-t" maxlength="60" placeholder="Start typing a town or city" autocomplete="off" autocapitalize="words" aria-label="Where"><div class="pp-list" hidden></div></div><small class="pp-ok" id="lPlaceOk"></small></div>
     <div class="f" id="lTimeBox" hidden><span>Time <em class="muted" style="font-style:normal;font-weight:600">(optional)</em></span><input type="time" id="lTime" class="in-t" style="width:auto;min-width:150px" aria-label="Time"></div>
     <div class="f" id="lWhatBox"><span id="lWhatLbl">What did you do? <em class="muted" style="font-style:normal;font-weight:600">(optional)</em></span><input id="lWhat" class="in-t" maxlength="120" aria-label="What you did">
       <div id="lWhatIdeas" class="chips" style="margin:8px 0 0"></div><small id="lWhatHint">It shows on your timeline.</small></div>
@@ -1366,7 +1379,8 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     <p id="eSub" class="muted" style="margin:-8px 0 12px"></p>
     <div class="f" id="eWhoBox"><span>Who</span><div id="eWho"></div></div>
     <label class="f" id="eTextBox"><span id="eTextLbl">What</span><input id="eText" class="in-t" maxlength="200"></label>
-    <label class="f" id="eDateBox"><span>Date</span><input type="date" id="eDate" class="in-t"></label>
+    <label class="f" id="eStartBox" hidden><span>From</span><input type="date" id="eStart" class="in-t"></label>
+    <label class="f" id="eDateBox"><span id="eDateLbl">Date</span><input type="date" id="eDate" class="in-t"></label>
     <div class="dayrow" id="eYearlyBox" hidden><label class="check"><input type="checkbox" id="eYearly"> Every year</label><label class="check"><input type="checkbox" id="eHard"> A hard day</label></div>
     <div class="f" id="ePhotoBox" hidden><span>Photo</span><div class="phslot" id="ePhotoSlot"></div></div>
     <div class="foot"><button type="button" class="btn quiet danger icon" id="eDel" aria-label="Remove" title="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M18 7l-1 13H7L6 7M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="row" style="margin-inline-start:auto"><button type="button" class="btn" data-close="eveil">Cancel</button><button type="button" class="btn pri" id="eSave">Save</button></div></div>
@@ -1557,7 +1571,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
 </div>
 <script>
 /* Safety net: if Frend breaks while opening, offer a calm way out that keeps everyone safe. Later slips get a gentle note instead. */
-const APP_VERSION='96';
+const APP_VERSION='97';
 (()=>{
   const KEY='frend-diag',diag=[];window.__frendDiag=diag;let lastToast=0;
   try{(JSON.parse(localStorage.getItem(KEY)||'[]')||[]).slice(-6).forEach(x=>diag.push(x))}catch(e){}
@@ -1890,6 +1904,8 @@ function norm(s){
   s.friends=(s.friends||[]).map(f=>Object.assign({interests:[],notes:[],ideas:[],days:[],thanks:[],people:[],know:[],reflects:[],history:[],gift:'',met:'',place:'',geo:null,birthday:'',rhythm:0,last:null,lastReach:null,reaches:[],lastTheirs:null,theirs:[],news:[],tough:null},f)).map(tidyFriend).map(f=>{if(!f.tier){const r=f.rhythm||0;f.tier=r>0&&r<=7?'inner':r>0&&r<=30?'close':r>90?'wider':'good'}return f});
   s.circles=(s.circles||[]).map(c=>Object.assign({members:[],ideas:[],last:null,sched:null,sessions:{}},c)).map(c=>{c.members=(Array.isArray(c.members)?c.members:[]).filter(x=>typeof x==='string');if(c.last!=null&&!okDay(c.last))c.last=null;return c});
   s.events=(Array.isArray(s.events)?s.events:[]).filter(e=>e&&okDay(e.date)&&Array.isArray(e.ids));
+  s.events.forEach(e=>{if(e.start&&!(okDay(e.start)&&e.start<e.date))delete e.start});
+  if(Array.isArray(s.plans))s.plans.forEach(p=>{if(p&&p.end&&!(okDay(p.end)&&p.end>p.date))delete p.end});
   const cut=ymd(new Date(Date.now()-60*864e5));
   s.trips=(s.trips||[]).filter(t=>t.end>=cut).map(t=>Object.assign({told:[]},t));
   return s;
@@ -2296,7 +2312,7 @@ function urgent(f){
   if(followUp(f))return true;
   const nf=newsFollow(f);if(nf&&nf.stage==='celebrate')return true;
   const b=nextBday(f.birthday,f.leap);
-  return (b&&b.days<=1)||f.days.some(d=>{const n=nextDay(d);return n&&n.days<=2})||S.trips.some(t=>tripPhase(t)==='active'&&friendsIn(t.place,t.geo).includes(f));
+  return (b&&b.days<=1)||f.days.some(d=>{const n=nextDay(d);return n&&n.days<=2})||S.trips.some(t=>tripPhase(t)==='active'&&tripFriends(t).includes(f));
 }
 function seeded(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
 function buildDay(){
@@ -2370,7 +2386,7 @@ function awayInfo(f){
   else if(tv.home&&f.place)away=gkey(tv.home)!==gkey(f.place);
   let visit=null;
   if(away){
-    for(const t of S.trips){const ph=tripPhase(t);if((ph==='active'||ph==='soon')&&friendsIn(t.place,t.geo).some(x=>x.id===f.id)){visit={phase:ph,trip:t,place:t.place.trim()};break}}
+    for(const t of S.trips){const ph=tripPhase(t);if((ph==='active'||ph==='soon')&&tripFriends(t).some(x=>x.id===f.id)){visit={phase:ph,trip:t,place:t.place.trim()};break}}
     const here=S.meta.here;
     if(!visit&&here&&here.date===today()&&here.ids.includes(f.id))visit={phase:'here',place:here.place};
   }
@@ -2397,7 +2413,7 @@ function periodInfo(){
 /* A trip only counts for the catch-up if its dates overlap this period. */
 function periodVisit(f,P){
   if(!awayInfo(f).away)return null;
-  const t=S.trips.filter(t=>t.start<=P.end&&t.end>=P.start&&t.end>=today()&&friendsIn(t.place,t.geo).some(x=>x.id===f.id)).sort((a,b)=>a.start.localeCompare(b.start))[0];
+  const t=S.trips.filter(t=>t.start<=P.end&&t.end>=P.start&&t.end>=today()&&tripFriends(t).some(x=>x.id===f.id)).sort((a,b)=>a.start.localeCompare(b.start))[0];
   if(t)return {trip:t,place:t.place.trim(),phase:t.start<=today()?'active':'soon',start:t.start,end:t.end};
   const here=S.meta.here;
   if(here&&here.date===today()&&here.ids.includes(f.id))return {trip:null,place:here.place,phase:'here'};
@@ -2410,6 +2426,7 @@ function catchWeight(f,P){
   if(since!=null&&since<10)return 0.02;
   const t=tierOf(f),r=since==null?1.2:since/t.catch;
   if(r<0.5)return 0.03;
+  if((S.plans||[]).some(pl=>isVisit(pl)&&pl.ids.includes(f.id)&&pl.end>=today()&&pl.date<=addDays(P.end,14)))return 0.03;
   let w=r*t.boost;
   if(periodVisit(f,P))w*=4;
   if(movingSoon()&&!awayInfo(f).away&&['inner','close'].includes(tierOf(f).k))w*=2;
@@ -3128,7 +3145,7 @@ function renderYear(){
   const Y=yYear(),inY=d=>d&&d.slice(0,4)===Y,nm=f=>first(f.name);
   const caught=S.friends.filter(f=>(f.history||[]).some(inY)).sort((a,b)=>(b.history||[]).filter(inY).length-(a.history||[]).filter(inY).length);
   const moments=[];
-  (S.events||[]).forEach(e=>{if(e.type==='catch'&&e.what&&inY(e.date))moments.push({d:e.date,t:e.what,w:namesOf(e.ids),ids:e.ids})});
+  (S.events||[]).forEach(e=>{if(e.type==='catch'&&(e.what||e.start)&&inY(e.date))moments.push({d:e.date,t:e.what||(e.place?'Time together in '+e.place:'Time together over a few days'),w:namesOf(e.ids),ids:e.ids})});
   S.friends.forEach(f=>f.ideas.filter(i=>inY(i.done)).forEach(i=>moments.push({d:i.done,t:i.text,w:nm(f),ids:[f.id]})));
   S.circles.forEach(c=>c.ideas.filter(i=>inY(i.done)).forEach(i=>moments.push({d:i.done,t:i.text,w:c.name})));
   moments.sort((a,b)=>b.d.localeCompare(a.d));
@@ -3227,8 +3244,25 @@ function shortName(f){
 }
 const namesOf=ids=>{const n=ids.map(id=>friendById(id)).filter(Boolean).map(f=>shortName(f));return n.length>2?n.slice(0,-1).join(', ')+' and '+n[n.length-1]:n.join(' and ')};
 const fmtTime=t=>{if(!t)return '';const [hh,mm]=t.split(':').map(Number);return (hh%12||12)+(mm?':'+String(mm).padStart(2,'0'):'')+(hh<12?'am':'pm')};
-const planWhen=pl=>fmtDay(parse(pl.date))+(pl.time?' at '+fmtTime(pl.time):'');
-function planFor(fid,until){return (S.plans||[]).filter(pl=>pl.ids.includes(fid)&&pl.date>=today()&&(!until||pl.date<=until)).sort((a,b)=>a.date.localeCompare(b.date))[0]||null}
+/* A visit is a catch-up over several days. A plan keeps its first day as date and its last as end.
+   A logged visit keeps its last day as date (so the rhythm counts it once, when it ends) and its first as start. */
+const isVisit=pl=>!!(pl&&pl.end&&pl.end>pl.date);
+const planEnd=pl=>pl.end||pl.date;
+function fmtRange(a,b){const ra=parse(a),rb=parse(b),same=ra.getMonth()===rb.getMonth()&&ra.getFullYear()===rb.getFullYear();return (same?dfmt(ra,{weekday:'short',day:'numeric'}):fmtDay(ra))+' to '+fmtDay(rb)}
+const planWhen=pl=>isVisit(pl)?fmtRange(pl.date,pl.end):fmtDay(parse(pl.date))+(pl.time?' at '+fmtTime(pl.time):'');
+function activeVisits(){const t=today();return (S.plans||[]).filter(pl=>isVisit(pl)&&pl.date<=t&&pl.end>=t&&pl.ids.some(id=>friendById(id))).sort((a,b)=>a.date.localeCompare(b.date))}
+/* A visit somewhere else works like a trip too, so friends who live there come up while you're there. Home doesn't count. */
+function visitTrip(pl){
+  const keep=isVisit(pl)&&pl.place&&S.plans.some(x=>x.id===pl.id);
+  const tv=S.meta.travel||{},home=tv.homeGeo||gOf(tv.home||''),g=keep?(pl.geo||gOf(pl.place)):null;
+  if(!keep||gkey(pl.place)===gkey(tv.home)||(home&&g&&distKm(home,g)<100)){S.trips=S.trips.filter(t=>t.visit!==pl.id);return}
+  let t=S.trips.find(x=>x.visit===pl.id);
+  if(!t){t={id:uid(),place:'',told:[],visit:pl.id};S.trips.push(t)}
+  if(gkey(t.place)!==gkey(pl.place))t.told=[];
+  Object.assign(t,{place:pl.place,geo:g||null,start:pl.date,end:pl.end,with:pl.ids.slice()});
+}
+function dropPlan(pid){S.plans=(S.plans||[]).filter(x=>x.id!==pid);S.trips=S.trips.filter(t=>t.visit!==pid)}
+function planFor(fid,until){return (S.plans||[]).filter(pl=>pl.ids.includes(fid)&&planEnd(pl)>=today()&&(!until||pl.date<=until)).sort((a,b)=>a.date.localeCompare(b.date))[0]||null}
 function nextFree(){const t=parse(today()),d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+((6-t.getDay()+7)%7||7));return ymd(d)}
 function planDays(){
   const t=parse(today()),add=n=>ymd(new Date(t.getFullYear(),t.getMonth(),t.getDate()+n)),out=[[today(),'Today'],[add(1),'Tomorrow']];
@@ -3245,37 +3279,42 @@ function renderWhatIdeas(){
   $('lWhatIdeas').innerHTML=ideas.map(t=>'<button type="button" class="chip" data-lidea="'+esc(t)+'" aria-pressed="'+(t.toLowerCase()===cur)+'">'+esc(t)+'</button>').join('')+more;
   $('lWhatIdeas').hidden=!(ideas.length||more)||$('lWhatBox').hidden;
 }
-function openPlan(pid){const pl=(S.plans||[]).find(x=>x.id===pid);if(!pl)return;openLog('plan',pl.ids.filter(id=>friendById(id)),pl.date,{planId:pl.id,what:pl.what,time:pl.time,edit:true})}
+function openPlan(pid){const pl=(S.plans||[]).find(x=>x.id===pid);if(!pl)return;openLog('plan',pl.ids.filter(id=>friendById(id)),pl.date,{planId:pl.id,what:pl.what,time:pl.time,edit:true,end:pl.end,place:pl.place,geo:pl.geo})}
 async function savePlan(){
   const c=logCtx;
   if(!c.ids.length){toast('Pick who you are catching up with.');return}
-  if(!c.date||c.date<today()){$('lDate').focus();toast('Pick a day from today on.');return}
-  const pl={id:c.planId||uid(),ids:c.ids.slice(),date:c.date,time:$('lTime').value||'',what:$('lWhat').value.trim()};
-  S.plans=(S.plans||[]).filter(x=>x.id!==pl.id).concat(pl);
+  if(!c.date||(c.date<today()&&!(c.multi&&c.edit))){$('lDate').focus();toast('Pick a day from today on.');return}
+  if(c.multi&&(!c.end||c.end<=c.date)){$('lEnd').focus();toast('Pick the last day of the visit.');return}
+  if(c.multi&&!ppValid('lPlace')){ppError('lPlace');return}
+  const pl={id:c.planId||uid(),ids:c.ids.slice(),date:c.date,time:c.multi?'':$('lTime').value||'',what:$('lWhat').value.trim()};
+  if(c.multi){pl.end=c.end;const pv=$('lPlace').value.trim();if(pv){pl.place=pv;const g=ppGeo('lPlace')||gOf(pv);if(g)pl.geo=g}}
+  S.plans=(S.plans||[]).filter(x=>x.id!==pl.id).concat(pl);visitTrip(pl);
   const ics=canSave()&&!$('lCalBox').hidden&&$('lCal').checked;
   persist();closeVeil('lveil');logCtx=null;render();
   refreshFriendTl();const moved=swapNote();
   if(ics)await planIcs(pl);
-  toast((c.edit?'Plan updated. ':'Planned with '+namesOf(pl.ids)+'. ')+planWhen(pl)+'.'+moved);
+  toast((isVisit(pl)?(c.edit?'Visit updated. ':'Visit with '+namesOf(pl.ids)+' planned. '):c.edit?'Plan updated. ':'Planned with '+namesOf(pl.ids)+'. ')+planWhen(pl)+'.'+moved);
 }
 async function planIcs(pl){
-  const who=namesOf(pl.ids)||'friends',title=(pl.what?pl.what+' with ':'Catch-up with ')+who;
+  const who=namesOf(pl.ids)||'friends',title=(pl.what?pl.what+' with ':isVisit(pl)?'Visit with ':'Catch-up with ')+who;
   const icsEsc=s=>s.replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n'),day=pl.date.replace(/-/g,'');
   let when;
-  if(pl.time){const [hh,mm]=pl.time.split(':').map(Number),end=String(Math.min(23,hh+1)).padStart(2,'0')+String(mm).padStart(2,'0');when=['DTSTART:'+day+'T'+pl.time.replace(':','')+'00','DTEND:'+day+'T'+end+'00','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(title+' in two hours'),'TRIGGER:-PT2H','END:VALARM']}
+  if(isVisit(pl))when=['DTSTART;VALUE=DATE:'+day,'DTEND;VALUE=DATE:'+addDays(pl.end,1).replace(/-/g,''),'TRANSP:TRANSPARENT',...(pl.place?['LOCATION:'+icsEsc(pl.place)]:[]),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(title+' starts today'),'TRIGGER:PT9H','END:VALARM'];
+  else if(pl.time){const [hh,mm]=pl.time.split(':').map(Number),end=String(Math.min(23,hh+1)).padStart(2,'0')+String(mm).padStart(2,'0');when=['DTSTART:'+day+'T'+pl.time.replace(':','')+'00','DTEND:'+day+'T'+end+'00','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(title+' in two hours'),'TRIGGER:-PT2H','END:VALARM']}
   else when=['DTSTART;VALUE=DATE:'+day,'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(title+' today'),'TRIGGER:PT9H','END:VALARM'];
   const data=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Frend//Plans//EN','BEGIN:VEVENT','UID:frend-plan-'+pl.id+'@frend','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z',...when,'SUMMARY:'+icsEsc(title),'DESCRIPTION:'+icsEsc('Planned in Frend.'),'END:VEVENT','END:VCALENDAR'].join('\r\n');
   try{await saveFile(title.replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,60)+'.ics',data,'text/calendar')}catch(e){toast('The calendar file was not saved.')}
 }
 function planItem(pl,n){
   const fs=pl.ids.map(friendById).filter(Boolean);
-  return '<li><button class="item" data-act="planOpen" data-pid="'+esc(pl.id)+'">'+(fs.length>1?'<span class="stack-av">'+fs.slice(0,2).map(avatar).join('')+'</span>':avatar(fs[0]))+'<span class="t"><span class="n">'+esc(namesOf(pl.ids))+'<span class="tag" style="background:#c9b8e8;color:#2a1d4a">Plan</span></span><span class="s">'+esc(pl.what||'Catch-up')+(pl.time?' \u00b7 '+fmtTime(pl.time):'')+'</span></span><span class="when"><b>'+esc(fmtDay(n.date))+'</b><br>'+inDays(n.days)+'</span></button></li>';
+  return '<li><button class="item" data-act="planOpen" data-pid="'+esc(pl.id)+'">'+(fs.length>1?'<span class="stack-av">'+fs.slice(0,2).map(avatar).join('')+'</span>':avatar(fs[0]))+'<span class="t"><span class="n">'+esc(namesOf(pl.ids))+'<span class="tag" style="background:#c9b8e8;color:#2a1d4a">Plan</span></span><span class="s">'+esc(isVisit(pl)?[pl.what||'Visit',fmtRange(pl.date,pl.end),pl.place].filter(Boolean).join(' \u00b7 '):(pl.what||'Catch-up')+(pl.time?' \u00b7 '+fmtTime(pl.time):''))+'</span></span><span class="when"><b>'+esc(fmtDay(n.date))+'</b><br>'+inDays(n.days)+'</span></button></li>';
 }
 function renderPlanCheck(){
   const sec=$('planSec');
-  S.plans=(S.plans||[]).filter(pl=>pl.date>=addDays(today(),-14)&&pl.ids.some(id=>friendById(id)));
-  const due=S.plans.filter(pl=>pl.date<today()).sort((a,b)=>b.date.localeCompare(a.date))[0];
+  S.plans=(S.plans||[]).filter(pl=>planEnd(pl)>=addDays(today(),-14)&&pl.ids.some(id=>friendById(id)));
+  const due=S.plans.filter(pl=>planEnd(pl)<today()).sort((a,b)=>planEnd(b).localeCompare(planEnd(a)))[0];
   if(!due){sec.hidden=true;return}
+  if(isVisit(due)){$('planCard').innerHTML='<p class="k">How did it go?</p><p>How was your time with '+nameLinks(due.ids)+(due.place?' in '+esc(due.place):'')+'? '+esc(fmtRange(due.date,due.end))+'.</p><div class="row"><button class="btn sm" data-act="planYes" data-pid="'+esc(due.id)+'">Note it</button><button class="btn quiet sm" data-act="planNo" data-pid="'+esc(due.id)+'">Plans changed</button></div>';sec.hidden=false;return}
   $('planCard').innerHTML='<p class="k">How did it go?</p><p>Did '+esc(due.what?due.what.charAt(0).toLowerCase()+due.what.slice(1)+' with ':'your catch-up with ')+nameLinks(due.ids)+' happen on '+esc(fmtDay(parse(due.date)))+'?</p><div class="row"><button class="btn sm" data-act="planYes" data-pid="'+esc(due.id)+'">It happened</button><button class="btn quiet sm" data-act="planNo" data-pid="'+esc(due.id)+'">It didn\u2019t</button></div>';
   sec.hidden=false;
 }
@@ -3284,7 +3323,7 @@ function renderPlanCheck(){
 const TLREG={g:[],f:[]};
 function tlEntries(fid){
   const out=[],inv=ids=>!fid||ids.includes(fid),cov=new Set(),T=today(),lo=addDays(T,-365),hi=addDays(T,365);
-  for(const e of S.events||[]){if(!inv(e.ids)||!e.ids.some(id=>friendById(id)))continue;e.ids.forEach(id=>{cov.add(e.type+'|'+e.date+'|'+id);if(e.what)cov.add('w|'+e.date+'|'+id+'|'+e.what.trim().toLowerCase())});out.push({d:e.date,k:e.type,ids:e.ids,what:e.what,photo:e.photo&&PH.get(e.photo)||'',src:{t:'ev',id:e.id}})}
+  for(const e of S.events||[]){if(!inv(e.ids)||!e.ids.some(id=>friendById(id)))continue;e.ids.forEach(id=>{cov.add(e.type+'|'+e.date+'|'+id);if(e.what)cov.add('w|'+e.date+'|'+id+'|'+e.what.trim().toLowerCase())});out.push({d:e.date,k:e.type,ids:e.ids,what:e.what,start:e.start||'',place:e.place||'',photo:e.photo&&PH.get(e.photo)||'',src:{t:'ev',id:e.id}})}
   for(const c of S.circles)for(const [d,s] of Object.entries(c.sessions||{})){const th=(s.there||[]).filter(id=>friendById(id));if(s.skipped||!th.length||!inv(th))continue;th.forEach(id=>cov.add('catch|'+d+'|'+id));const ev=out.find(o=>o.k==='catch'&&o.d===d&&th.every(id=>o.ids.includes(id)));if(ev){ev.k='regular';ev.circle=c.name;continue}out.push({d,k:'regular',ids:th,circle:c.name,what:s.what||'',src:{t:'ses',cid:c.id,d}})}
   const syn={};
   for(const f of S.friends){
@@ -3304,15 +3343,15 @@ function tlEntries(fid){
     if(f.newSince)out.push({d:f.newSince,k:'met',ids:[f.id],src:{t:'met',fid:f.id}});
   }
   Object.values(syn).forEach(x=>out.push(x));
-  for(const pl of S.plans||[]){if(pl.date>=T&&inv(pl.ids)&&pl.ids.some(id=>friendById(id)))out.push({d:pl.date,k:'plan',ids:pl.ids,what:pl.what,time:pl.time,fut:true,src:{t:'plan',id:pl.id}})}
-  if(!fid)S.trips.forEach(t=>t.start&&out.push({d:t.start,k:'trip',ids:[],what:t.place,fut:t.start>T,src:{t:'trip',id:t.id}}));
+  for(const pl of S.plans||[]){if(planEnd(pl)>=T&&inv(pl.ids)&&pl.ids.some(id=>friendById(id)))out.push({d:pl.date<T?T:pl.date,k:'plan',ids:pl.ids,what:pl.what,time:pl.time,start:pl.date,end:isVisit(pl)?pl.end:'',place:pl.place||'',fut:true,src:{t:'plan',id:pl.id}})}
+  if(!fid)S.trips.forEach(t=>t.start&&!t.visit&&out.push({d:t.start,k:'trip',ids:[],what:t.place,fut:t.start>T,src:{t:'trip',id:t.id}}));
   const ord=['catch','regular','idea','reach','them','news','day','note','thanks','refl','tough','met','trip','bday','plan'];
   return out.filter(x=>x.d>=lo&&x.d<=hi&&(x.fut||x.d<=T)).sort((a,b)=>a.d.localeCompare(b.d)||(!!a.fut-!!b.fut)||ord.indexOf(a.k)-ord.indexOf(b.k));
 }
 function tlText(x,fid){
   const others=fid?x.ids.filter(id=>id!==fid):x.ids,nm=namesOf(others),one=namesOf(x.ids);
   switch(x.k){
-    case 'catch':return [fid?'Caught up'+(nm?' with '+nm+' too':''):'Caught up with '+nm,x.what];
+    case 'catch':return x.start?[fid?'Visit'+(nm?' with '+nm+' too':''):'Visit with '+nm,[x.what,fmtRange(x.start,x.d),x.place].filter(Boolean).join(' · ')]:[fid?'Caught up'+(nm?' with '+nm+' too':''):'Caught up with '+nm,x.what];
     case 'regular':return [x.circle,[x.what,fid?(nm?'with '+nm:''):one].filter(Boolean).join(' · ')||'Regular catch-up'];
     case 'idea':return [fid?'Did together':'Did together with '+one,x.what];
     case 'reach':return [fid?'Checked in':'Checked in with '+nm,''];
@@ -3326,7 +3365,7 @@ function tlText(x,fid){
     case 'met':return [fid?'You met':'You met '+one,''];
     case 'trip':return ['Trip to '+x.what,''];
     case 'bday':return [fid?'Birthday':one+'’s birthday',''];
-    case 'plan':return [(x.what||'Catch-up')+(fid?(nm?' with '+nm+' too':''):' with '+one),(x.time?fmtTime(x.time)+' · ':'')+'Planned'];
+    case 'plan':return x.end?[(x.what||'Visit')+(fid?(nm?' with '+nm+' too':''):' with '+one),[fmtRange(x.start,x.end),x.place,'Planned'].filter(Boolean).join(' · ')]:[(x.what||'Catch-up')+(fid?(nm?' with '+nm+' too':''):' with '+one),(x.time?fmtTime(x.time)+' · ':'')+'Planned'];
   }
   return ['',''];
 }
@@ -3394,6 +3433,7 @@ const GI={
   year:'<path d="M3 19h18M7 19a5 5 0 0 1 10 0M12 7.5v2.5M6.3 11.3l1.6 1.6M17.7 11.3l-1.6 1.6M3.5 15.5h2M18.5 15.5h2"/>',
   cloud:'<path d="M7.5 18.5h9.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.3 1.7A3.4 3.4 0 0 0 7.5 18.5z"/>',
   news:'<path d="M4 5.5h16v10.5H10l-6 4.5z"/>',
+  visit:'<path d="M4 10.5L12 4l8 6.5V20H4z"/><path d="M12 16.6s-3-1.8-3-3.7a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.9-3 3.7-3 3.7z"/>',
   flag:'<path d="M5.5 21V4M5.5 4.5h12l-2.5 4 2.5 4h-12"/>'
 };
 const gIcon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+GI[k]+'</svg>';
@@ -3418,6 +3458,7 @@ function glanceHtml(f){
   const now=[];
   if(toughOn(f))now.push(li(f.tough.note||'Going through a tough time','Go gently'+(f.tough.until?' until '+fmtDay(parse(f.tough.until)):''),'cloud'));
   (f.news||[]).filter(x=>x&&x.date&&daysBetween(x.date,today())<=90).slice(-2).reverse().forEach(x=>now.push(li(x.text,cap1(whenLast(x.date)),'news')));
+  (S.plans||[]).filter(pl=>isVisit(pl)&&pl.ids.includes(f.id)&&pl.end>=today()&&pl.date<=addDays(today(),30)).forEach(pl=>now.push(li(pl.what||(pl.date<=today()?'Visiting together now':'A visit together'),(pl.date<=today()?'Until '+fmtDay(parse(pl.end)):fmtRange(pl.date,pl.end))+(pl.place?' · '+pl.place:''),'visit')));
   const b=nextBday(f.birthday,f.leap);if(b&&b.days<=60)now.push(li(b.days===0?'Birthday today':'Birthday '+inDays(b.days),fmtDay(b.date),'cake'));
   f.days.map(d=>({d,k:nextDay(d)})).filter(x=>x.k&&x.k.days<=60).sort((a,c)=>a.k.days-c.k.days).slice(0,3).forEach(x=>now.push(li(x.d.text,(x.k.days?cap1(inDays(x.k.days))+' · ':'Today · ')+fmtDay(x.k.date)+(x.d.hard?' · go gently':''),x.d.hard?'cloud':'flag')));
   if(now.length)h+=sec('Right now','now','coral','<ul class="glist">'+now.join('')+'</ul>');
@@ -3493,7 +3534,9 @@ function openEntry(x){
   let d=x.d;if(s.t==='day'){const f=friendById(s.fid),it=f&&f.days.find(i=>i.id===s.id);if(it){d=it.date;$('eYearly').checked=!!it.yearly;$('eHard').checked=!!it.hard}}
   $('eDate').value=d||'';$('eDate').max=s.t==='day'?'':today();$('eDate').disabled=s.t==='ses';$('eDateBox').hidden=s.t==='idea'&&!d;
   $('eYearlyBox').hidden=s.t!=='day';
-  const ev0=s.t==='ev'&&S.events.find(e=>e.id===s.id);ectx.photo=ev0&&ev0.photo?PH.get(ev0.photo)||'':'';
+  const ev0=s.t==='ev'&&S.events.find(e=>e.id===s.id);
+  $('eStartBox').hidden=!(ev0&&ev0.start);$('eDateLbl').textContent=ev0&&ev0.start?'Until':'Date';if(ev0&&ev0.start){$('eStart').value=ev0.start;$('eStart').max=today();$('eTitle').textContent='Visit'}
+  ectx.photo=ev0&&ev0.photo?PH.get(ev0.photo)||'':'';
   const ePh=()=>{$('ePhotoBox').hidden=!(ev0&&ev0.type==='catch')||!window.indexedDB;phSlot('ePhotoSlot',ectx&&ectx.photo,d=>{if(ectx){ectx.photo=d;ePh()}})};ePh();
   $('eDel').setAttribute('aria-label',s.t==='ses'?'It didn’t happen':'Remove');
   renderEWho();openVeil('eveil');
@@ -3511,7 +3554,7 @@ $('eSave').onclick=()=>{
   if(d&&s.t!=='day'&&d>today()){toast('Pick a date up to today.');return}
   if(c.pool&&!c.ids.length){toast('Pick who was there.');return}
   if(!$('eTextBox').hidden&&!txt&&!['ev','leg','ses'].includes(s.t)){$('eText').focus();toast('Add a few words first.');return}
-  if(s.t==='ev'){const ev=S.events.find(e=>e.id===s.id);if(!ev)return;ev.ids.forEach(id=>unlog(ev.type,friendById(id),ev.date,{ev:ev.id}));ev.ids=c.ids.slice();ev.date=d;if(ev.type==='catch'){ev.what=txt;const had=ev.photo&&PH.get(ev.photo)||'';if(c.photo!==had){if(c.photo){ev.photo='p'+uid();phPut(ev.photo,c.photo)}else delete ev.photo}}ev.ids.forEach(id=>relog(ev.type,friendById(id),d))}
+  if(s.t==='ev'){const ev=S.events.find(e=>e.id===s.id);if(!ev)return;if(ev.start){const st=$('eStart').value;if(!st||st>=d){$('eStart').focus();toast('The visit starts before its last day.');return}ev.start=st}ev.ids.forEach(id=>unlog(ev.type,friendById(id),ev.date,{ev:ev.id}));ev.ids=c.ids.slice();ev.date=d;if(ev.type==='catch'){ev.what=txt;const had=ev.photo&&PH.get(ev.photo)||'';if(c.photo!==had){if(c.photo){ev.photo='p'+uid();phPut(ev.photo,c.photo)}else delete ev.photo}}ev.ids.forEach(id=>relog(ev.type,friendById(id),d))}
   else if(s.t==='leg'){unlog(s.type,friendById(s.fid),s.date,{});S.events.push({id:uid(),type:s.type,ids:c.ids.slice(),date:d,what:s.type==='catch'?txt:''});c.ids.forEach(id=>relog(s.type,friendById(id),d))}
   else if(s.t==='ses'){const cc=S.circles.find(z=>z.id===s.cid),se=cc&&cc.sessions[s.d];if(!se)return;(se.there||[]).filter(id=>!c.ids.includes(id)).forEach(id=>unlog('catch',friendById(id),s.d,{ses:s.cid+'|'+s.d}));se.there=c.ids.slice();se.missed=membersOf(cc).filter(id=>!se.there.includes(id));se.what=txt;se.there.forEach(id=>relog('catch',friendById(id),s.d))}
   else{const f=friendById(s.fid);if(!f)return;const arr=f[ITEMARR[s.t]]||[],it=arr.find(i=>i.id===s.id);if(!it)return;it.text=txt;if(s.t==='idea'){if(d)it.done=d}else it.date=d;if(s.t==='day'){it.yearly=$('eYearly').checked;it.hard=$('eHard').checked}}
@@ -3567,10 +3610,11 @@ const ciWin=f=>Math.max(2,Math.round(ciIv(f)*0.5));
 function ciRecent(f){
   const t=today(),c=contactOf(f);if(!f)return false;
   if(c&&daysBetween(c,t)<=2)return true;
+  if((S.plans||[]).some(pl=>isVisit(pl)&&pl.ids.includes(f.id)&&pl.date<=addDays(t,3)&&pl.end>=addDays(t,-2)))return true;
   if(urgent(f))return false;
   if(c&&daysBetween(c,t)<=ciWin(f))return true;
   if(f.last&&daysBetween(f.last,t)<=7)return true;
-  return (S.plans||[]).some(pl=>pl.ids.includes(f.id)&&pl.date>=addDays(t,-2)&&pl.date<=addDays(t,3));
+  return (S.plans||[]).some(pl=>pl.ids.includes(f.id)&&planEnd(pl)>=addDays(t,-2)&&pl.date<=addDays(t,3));
 }
 /* A pick goes stale when contact with them is logged after it was made, for an earlier day (contact today
    counts as the check-in itself), or a catch-up gets planned. Then the next person who isn't in touch steps in. */
@@ -3781,6 +3825,7 @@ function avatar(f){const e=emblem(f);return '<span class="av em" style="backgrou
 const geo=()=>S.meta.geo||(S.meta.geo={});
 function distKm(a,b){const R=6371,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lon-a.lon);const q=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(q))}
 const gOf=name=>{const g=geo()[gkey(name)];return g&&!g.none?g:null};
+function tripFriends(t){const fs=friendsIn(t.place,t.geo),w=t.with||[];return w.length?fs.filter(f=>!w.includes(f.id)):fs}
 function friendsIn(place,pg){
   const k=gkey(place);if(!k)return [];const g=pg||gOf(place);
   return S.friends.filter(f=>{
@@ -3838,11 +3883,11 @@ function activeTravel(){
   const act=trips.filter(t=>tripPhase(t)==='active').concat(trips.filter(t=>tripPhase(t)==='soon'));
   for(const t of act){
     const ph=tripPhase(t),key=t.id+':'+ph;if(hide[key])continue;
-    const fs=friendsIn(t.place,t.geo);if(!fs.length)continue;
+    const fs=tripFriends(t);if(!fs.length)continue;
     return {key,phase:ph,place:t.place.trim(),trip:t,friends:fs};
   }
   const here=S.meta.here;
-  if(here&&here.date===today()&&!S.trips.some(t=>tripPhase(t)==='active'&&friendsIn(t.place,t.geo).some(f=>here.ids.includes(f.id)))){
+  if(here&&here.date===today()&&!S.trips.some(t=>tripPhase(t)==='active'&&tripFriends(t).some(f=>here.ids.includes(f.id)))){
     const key='here:'+gkey(here.place)+':'+today();
     const fs=here.ids.map(friendById).filter(Boolean);
     if(!hide[key]&&fs.length)return {key,phase:'here',place:here.place,trip:null,friends:fs};
@@ -3885,7 +3930,7 @@ function renderTravelView(){
 function renderTrips(){
   const ts=S.trips.filter(t=>tripPhase(t)!=='past').sort((a,b)=>a.start.localeCompare(b.start));
   const fd=s=>fmtDay(parse(s));
-  $('tripList').innerHTML=ts.length?ts.map(t=>{const n=friendsIn(t.place,t.geo).length;return '<li><div class="item"><button type="button" class="item-main" data-act="tripEdit" data-tid="'+esc(t.id)+'"><span class="av trip"><svg aria-hidden="true"><use href="#mark"/></svg></span><span class="t"><span class="n">'+esc(t.place)+(tripPhase(t)==='active'?'<span class="tag told">Now</span>':'')+'</span><span class="s">'+esc(t.start===t.end?fd(t.start):fd(t.start)+' to '+fd(t.end))+' · '+(n?n+NB+(n===1?'friend':'friends')+' there':'no friends noted there')+'</span></span></button><button type="button" class="x" data-trip="'+esc(t.id)+'" aria-label="Remove trip">×</button></div></li>'}).join(''):'<li class="muted" style="padding:14px 2px">No trips yet. Add one below.</li>';
+  $('tripList').innerHTML=ts.length?ts.map(t=>{const n=tripFriends(t).length;return '<li><div class="item"><button type="button" class="item-main" data-act="tripEdit" data-tid="'+esc(t.id)+'"><span class="av trip"><svg aria-hidden="true"><use href="#mark"/></svg></span><span class="t"><span class="n">'+esc(t.place)+(tripPhase(t)==='active'?'<span class="tag told">Now</span>':'')+'</span><span class="s">'+esc(t.start===t.end?fd(t.start):fd(t.start)+' to '+fd(t.end))+' · '+(n?n+NB+(n===1?'friend':'friends')+' there':'no friends noted there')+'</span></span></button><button type="button" class="x" data-trip="'+esc(t.id)+'" aria-label="Remove trip">×</button></div></li>'}).join(''):'<li class="muted" style="padding:14px 2px">No trips yet. Add one below.</li>';
   const home=gkey((S.meta.travel||{}).home),counts={};
   S.friends.forEach(f=>{const k=gkey(f.place);if(!k||k===home||!(f.geo||gOf(f.place)))return;counts[k]=counts[k]||{label:f.place.trim(),geo:f.geo||gOf(f.place),n:0};counts[k].n++});
   const places=Object.values(counts).sort((a,b)=>b.n-a.n||a.label.localeCompare(b.label));
@@ -4008,7 +4053,7 @@ function ppSet(id,val,g){
 function ppValid(id){const st=PP[id],v=st.inp.value.trim();return !v||inClaude||!!(st.chosen&&st.chosen.name===v)||(!!st.orig&&v===st.orig)}
 function ppGeo(id){const st=PP[id],v=st.inp.value.trim();if(!v)return null;if(st.chosen&&st.chosen.name===v)return st.chosen.geo||null;return v===st.orig?st.origGeo:null}
 function ppError(id){const st=PP[id];st.ok.textContent='Choose a town from the list, so it is spelt the same way every time.';st.ok.classList.add('err');st.inp.focus();ppSearch(id)}
-['fPlace','tpPlace','tvHome','mvCity'].forEach(ppInit);
+['fPlace','tpPlace','tvHome','mvCity','lPlace'].forEach(ppInit);
 
 function upcoming(){
   const out=[];
@@ -4018,8 +4063,8 @@ function upcoming(){
     const b=nextBday(f.birthday,f.leap);if(b)out.push({f,n:b,label:'Birthday',sub:f.gift?'Birthday · gift idea: '+f.gift.split('\n')[0]:'Birthday'});
     for(const d of f.days){const n=nextDay(d);if(n)out.push({f,n,label:d.text,sub:d.text,day:d})}
   }
-  for(const pl of S.plans||[]){if(pl.date<today())continue;const d=daysBetween(today(),pl.date);if(pl.ids.some(id=>friendById(id)))out.push({plan:pl,n:{date:parse(pl.date),days:d}})}
-  for(const t of S.trips){if(tripPhase(t)==='past')continue;const d=daysBetween(today(),t.start);out.push({trip:t,n:{date:parse(t.start),days:Math.max(0,d)}})}
+  for(const pl of S.plans||[]){if(planEnd(pl)<today())continue;const d=Math.max(0,daysBetween(today(),pl.date));if(pl.ids.some(id=>friendById(id)))out.push({plan:pl,n:{date:parse(pl.date<today()?today():pl.date),days:d}})}
+  for(const t of S.trips){if(tripPhase(t)==='past'||t.visit)continue;const d=daysBetween(today(),t.start);out.push({trip:t,n:{date:parse(t.start),days:Math.max(0,d)}})}
   return out.filter(x=>x.n.days<=45).sort((a,b)=>a.n.days-b.n.days);
 }
 function renderBdays(){
@@ -4036,6 +4081,7 @@ function weekRows(up){
   const row=(k,n,act,t,sub)=>'<li><button type="button" class="tle k-'+k+(n.days>0?' fut':' now')+'" '+act+'><span class="dot"></span><span class="tx"><b>'+esc(t)+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</span><time>'+esc(when(n))+'</time></button></li>';
   const h=up.map(x=>{
     const {f,n,trip,plan,day,label}=x;
+    if(plan&&isVisit(plan))return row('plan',n,'data-act="planOpen" data-pid="'+esc(plan.id)+'"',plan.what||'Visit','With '+esc(namesOf(plan.ids))+' · '+esc(plan.date<=today()?'until '+fmtDay(parse(plan.end)):fmtRange(plan.date,plan.end))+(plan.place?' · '+esc(plan.place):''));
     if(plan){const fs=plan.ids.map(friendById).filter(Boolean);return row('plan',n,'data-act="planOpen" data-pid="'+esc(plan.id)+'"',plan.what||'Catch-up','With '+esc(namesOf(plan.ids))+(plan.time?' · '+esc(fmtTime(plan.time)):''))}
     if(trip){const k=friendsIn(trip.place,trip.geo).length;return row('trip',n,'data-act="tripEdit" data-tid="'+esc(trip.id)+'"','Trip to '+trip.place,k?k+NB+(k===1?'friend':'friends')+' there':'')}
     const nm=first(f.name);
@@ -4137,7 +4183,7 @@ function render(skipView){
   $('greet').textContent=h<5?'Hello!':h<12?'Good morning!':h<17?'Good afternoon!':'Good evening!';
   const eve=h>=20||h<5;document.documentElement.classList.toggle('evening',eve);
   greetLine(view);
-  if(view==='home'){setTimeout(limitAlso,0);applyMove();renderThink();renderTravel();renderMove();renderRegulars();if(regDirty){regDirty=false;persist()}renderCheckin();renderXmasCard();renderBdayCard();renderPlanCheck();renderSuggest();renderReflect();renderYearCard();renderOtd();renderGap();renderNtLost();renderAdapt();renderCloudConflict();renderBdays();renderBackupCard();$('sync').textContent=syncMsg}
+  if(view==='home'){setTimeout(limitAlso,0);applyMove();renderThink();renderTravel();renderMove();renderRegulars();if(regDirty){regDirty=false;persist()}renderCheckin();renderVisitLine();renderXmasCard();renderBdayCard();renderPlanCheck();renderSuggest();renderReflect();renderYearCard();renderOtd();renderGap();renderNtLost();renderAdapt();renderCloudConflict();renderBdays();renderBackupCard();$('sync').textContent=syncMsg}
   else if(skipView)return;
   else if(view==='timeline'){renderTimelineView();sizeTl()}
   else renderFriends();
@@ -4421,6 +4467,15 @@ function markHits(t,ft,toks){
   let s='',on=false;for(let i=a;i<b;i++){if(marks[i]!==on){s+=on?'</mark>':'<mark>';on=marks[i]}s+=esc(t[i])}if(on)s+='</mark>';
   return (a>0?'\u2026':'')+s+(b<t.length?'\u2026':'');
 }
+/* During a visit, Home carries one quiet line, and a way to keep a moment from it. */
+function renderVisitLine(){
+  const el=$('visitLine');if(!el)return;const v=activeVisits()[0];
+  if(!v){el.hidden=true;el.innerHTML='';return}
+  const ids=v.ids.filter(id=>friendById(id)),n=daysBetween(v.date,v.end)+1,k=daysBetween(v.date,today())+1;
+  el.innerHTML='<p class="vtx"><span class="vic">'+gIcon('visit')+'</span><span class="vt"><b>With '+nameLinks(ids)+(v.place?' in '+esc(v.place):'')+'</b><small>'+(k>=n?'Last day':'Day '+k+' of '+n)+'</small></span></p><button type="button" class="btn sm" data-act="visitNote" data-pid="'+esc(v.id)+'"'+(ids.length>1?' aria-expanded="false"':'')+'>Note a moment</button>'+(ids.length>1?'<div class="vwho" hidden><span class="muted">About</span>'+ids.map(id=>'<button type="button" class="chip" data-act="visitNoteFor" data-id="'+esc(id)+'">'+esc(first(friendById(id).name))+'</button>').join('')+'</div>':'');
+  el.hidden=false;
+}
+function noteMoment(id){if(!friendById(id))return;openSheet(id);pAddOpen(true)}
 function pin(el,dir){if(!el||RM.matches)return;el.classList.remove('pin','pin-l','pin-r');void el.offsetWidth;el.classList.add(dir>0?'pin-r':dir<0?'pin-l':'pin')}
 let fEditing=false;
 /* A friend's page is their profile. The pencil turns the whole page into edit mode, and back. */
@@ -5003,8 +5058,9 @@ function nudgeDay(off,prev,assumed,recent){
     if(!out.m&&mem.length)out.m={t:'Remembering '+shortName(mem[0])+' today',b:'A gentle day to hold them close.',u:'#go=friend&id='+mem[0].id,p:{t:'Remembering someone today',b:'A gentle day to hold them close.',u:'#go=friend&id='+mem[0].id}};
     if(!out.m){
       const rg=dueRegulars().find(x=>x.mode==='ask'&&x.occ===y&&!regIgnored(x.c,x.occ));
-      const pl=(S.plans||[]).find(x=>x.date===y&&x.ids.some(id=>friendById(id)));
+      const pl=(S.plans||[]).find(x=>planEnd(x)===y&&x.ids.some(id=>friendById(id)));
       if(rg)out.m={t:'How was '+placeWord(rg.c.name)+'?',b:'Tap to note who was there.',u:'#go=regs',p:{t:'How was yesterday?',b:'Tap to note who was there.',u:'#go=regs'}};
+      else if(pl&&isVisit(pl))out.m={t:'How was your time with '+namesOf(pl.ids)+'?',b:'Tap to note it, and anything worth remembering.',u:'#go=plancheck',p:{t:'How was your visit?',b:'Tap to note it.',u:'#go=plancheck'}};
       else if(pl)out.m={t:'How was '+(pl.what?pl.what.charAt(0).toLowerCase()+pl.what.slice(1)+' with ':'your catch-up with ')+namesOf(pl.ids)+'?',b:'Tap to note it, and anything worth remembering.',u:'#go=plancheck',p:{t:'How was your catch-up?',b:'Tap to note it.',u:'#go=plancheck'}};
     }
     if(!out.m&&(dow===6||dow===0)){
@@ -5019,7 +5075,7 @@ function nudgeDay(off,prev,assumed,recent){
       if(soon){const n=shortName(soon.f),wd=DAYS[soon.b.date.getDay()];out.m={t:n+'’s birthday is on '+wd,b:soon.a?'Still time to post a card, or plan a call.':'Anything you’d like to do for it?',u:'#go=friend&id='+soon.f.id,p:{t:'A birthday this week',b:'Tap to see who.',u:'#go=friend&id='+soon.f.id}}}
     }
     if(!out.m){
-      for(const t of S.trips){const k=daysBetween(d,t.start);if(k!==6&&k!==2)continue;const fs=friendsIn(t.place,t.geo).filter(f=>!quietF(f)&&!(t.told||[]).includes(f.id));if(!fs.length)continue;
+      for(const t of S.trips){const k=daysBetween(d,t.start);if(k!==6&&k!==2)continue;const fs=tripFriends(t).filter(f=>!quietF(f)&&!(t.told||[]).includes(f.id));if(!fs.length)continue;
         const nm=fs.length>3?fs.slice(0,2).map(f=>first(f.name)).join(', ')+' and '+(fs.length-2)+' others':namesOf(fs.map(f=>f.id));
         out.m={t:'Off to '+t.place.trim()+(k===6?' next week':' soon'),b:'Want to let '+nm+' know you’re coming?',u:'#go=trips',p:{t:'A trip coming up',b:'Want to let friends there know you’re coming?',u:'#go=trips'}};break}
     }
@@ -5200,8 +5256,10 @@ document.addEventListener('click',e=>{
   else if(a==='settings'){renderSettings();openVeil('sveil')}
   else if(a==='newPlan'){if(!S.friends.length){toast('Add a friend first.');openSheet();return}const x=focusNow();openLog('plan',x&&x.f&&!x.fo.skip&&!planFor(x.f.id,x.P.end)?[x.f.id]:[])}
   else if(a==='planOpen'){openPlan(b.dataset.pid)}
-  else if(a==='planYes'){const pl=(S.plans||[]).find(x=>x.id===b.dataset.pid);if(pl)openLog('catch',pl.ids.filter(id=>friendById(id)),pl.date,{planId:pl.id,what:pl.what})}
-  else if(a==='planNo'){const before=snapS();S.plans=S.plans.filter(x=>x.id!==b.dataset.pid);persist();render();toastUndo('No worries. Plans change.',before)}
+  else if(a==='planYes'){const pl=(S.plans||[]).find(x=>x.id===b.dataset.pid);if(pl)openLog('catch',pl.ids.filter(id=>friendById(id)),pl.date,{planId:pl.id,what:pl.what,end:isVisit(pl)?pl.end:'',place:pl.place,geo:pl.geo})}
+  else if(a==='visitNote'){const pl=(S.plans||[]).find(x=>x.id===b.dataset.pid),ids=pl?pl.ids.filter(id=>friendById(id)):[];if(ids.length===1)noteMoment(ids[0]);else{const w=$('visitLine').querySelector('.vwho');if(w){w.hidden=!w.hidden;b.setAttribute('aria-expanded',String(!w.hidden))}}}
+  else if(a==='visitNoteFor')noteMoment(b.dataset.id);
+  else if(a==='planNo'){const before=snapS();dropPlan(b.dataset.pid);persist();render();toastUndo('No worries. Plans change.',before)}
   else if(a==='xmas'){renderXmas();openVeil('xveil')}
   else if(a==='year'){if(!$('sveil').hidden)closeVeil('sveil');yAll=false;renderYear();openVeil('yveil')}
   else if(a==='otdHide'){S.meta.otd=Object.assign({},S.meta.otd,{seen:wkKey(today())});persist();renderOtd()}
@@ -5255,7 +5313,8 @@ function saveLearned(f,it,date){
 }
 function openLog(type,ids,date,x){
   x=x||{};
-  logCtx={type,ids:ids.slice(),date:date||(type==='plan'?nextFree():today()),items:[],kind:'note',forId:ids[0]||null,planId:x.planId||null,edit:!!x.edit,reg:x.reg||null,circle:x.circle||null};
+  logCtx={type,ids:ids.slice(),date:date||(type==='plan'?nextFree():today()),items:[],kind:'note',forId:ids[0]||null,planId:x.planId||null,edit:!!x.edit,reg:x.reg||null,circle:x.circle||null,multi:!!x.end,end:x.end||''};
+  ppSet('lPlace',x.place||'',x.geo||null);
   pickerClear('lWho');$('lText').value='';$('lDayDate').value='';$('lYearly').checked=false;$('lHard').checked=false;delete $('lHard').dataset.touched;$('lWhat').value=x.what||'';$('lTime').value=x.time||'';$('lCal').checked=!x.edit;
   renderLog();openVeil('lveil');
 }
@@ -5290,6 +5349,10 @@ function renderLog(){
   $('lItems').innerHTML=c.items.map((it,i)=>{const f=friendById(it.fid),kl=LKINDS.find(x=>x[0]===it.kind)[1];
     return '<li><span class="ed" role="button" tabindex="0" data-led="'+i+'">'+esc(it.text)+'<em>'+esc((c.ids.length>1&&f?first(f.name)+' · ':'')+kl+(it.kind==='day'?' · '+fmtDay(parse(it.date))+(it.yearly?', every year':''):''))+'</em></span><button type="button" class="x" data-lrm="'+i+'" aria-label="Remove">×</button></li>'}).join('');
   $('lSave').textContent=pl?'Save plan':c.type==='catch'?'Save catch-up':c.type==='them'?'Save':'Save check-in';
+  const canMulti=pl||c.type==='catch',mv=canMulti&&c.multi;
+  $('lMultiBox').hidden=!canMulti;$('lMulti').checked=mv;$('lEndBox').hidden=!mv;$('lPlaceBox').hidden=!mv;$('lWhenLbl').textContent=mv?'From':'When?';$('lWhen').hidden=mv;
+  if(mv){$('lTimeBox').hidden=true;$('lTitle').textContent=pl?(c.edit?'Your visit':'Plan a visit'):'Log a visit';$('lSave').textContent='Save visit';
+    $('lEnd').min=addDays(c.date,1);$('lEnd').max=pl?'':today();$('lEnd').value=c.end||'';$('lWhat').placeholder=pl?'Christmas in Adelaide, a road trip\u2026':'A week at the beach';}
   renderLogWho();
 }
 function logAddItem(){
@@ -5310,31 +5373,39 @@ $('lveil').addEventListener('click',e=>{
 pickerInit('lWho',{tokens:true,get:()=>logCtx?logCtx.ids:[],set:ids=>{logCtx.ids=ids;logCtx.items=logCtx.items.filter(it=>ids.includes(it.fid));renderLog()},suggest:()=>logOrder().map(f=>f.id),placeholder:'Add a friend',onChange:logWhoChanged});
 $('lFor').addEventListener('change',e=>{logCtx.forId=e.target.value});
 $('lKind').addEventListener('change',e=>{logCtx.kind=e.target.value;renderLog();$('lText').focus()});
-$('lDate').addEventListener('change',e=>{const v=e.target.value,pl=logCtx.type==='plan';if(v&&(pl?v>=today():v<=today())){logCtx.date=v;renderLog()}});
+$('lDate').addEventListener('change',e=>{const v=e.target.value,pl=logCtx.type==='plan';if(v&&(pl?v>=today():v<=today())){logCtx.date=v;if(logCtx.multi&&logCtx.end&&logCtx.end<=v)logCtx.end=pl||addDays(v,1)<=today()?addDays(v,1):'';renderLog()}});
+$('lMulti').addEventListener('change',e=>{const c=logCtx;if(!c)return;c.multi=e.target.checked;
+  if(c.multi&&!c.end){if(c.type==='plan')c.end=addDays(c.date,2);else{c.end=c.date;c.date=addDays(c.date,-2)}}
+  else if(!c.multi){if(c.type!=='plan'&&c.end)c.date=c.end;c.end=''}
+  renderLog();if(c.multi)$('lEnd').focus({preventScroll:true})});
+$('lEnd').addEventListener('change',e=>{const c=logCtx;if(!c)return;const v=e.target.value;if(v&&v>c.date&&(c.type==='plan'||v<=today()))c.end=v;renderLog()});
 $('lWhatIdeas').addEventListener('click',e=>{const b=e.target.closest('[data-lidea]'),m=e.target.closest('[data-lmore]');if(b){$('lWhat').value=b.dataset.lidea;renderWhatIdeas()}else if(m){const f=friendById(m.dataset.lmore);if(f)openIdeas(f,false)}});
 $('lWhat').addEventListener('input',()=>renderWhatIdeas());
 $('lItems').addEventListener('click',e=>{const s=e.target.closest('[data-led]');if(!s||e.target.closest('button'))return;const it=logCtx&&logCtx.items[Number(s.dataset.led)];if(!it)return;inlineEdit(s,{text:it.text,date:it.kind==='day'?it.date:undefined,yearly:it.kind==='day'?!!it.yearly:undefined,hard:it.kind==='day'?!!it.hard:undefined,needDate:it.kind==='day',onSave:(t,d,y,hd)=>{it.text=t;if(it.kind==='day'){it.date=d;it.yearly=y;it.hard=!!hd}},onDone:renderLog})});
-$('lDel').onclick=()=>{const c=logCtx;if(!c||!c.planId)return;const before=snapS();S.plans=S.plans.filter(x=>x.id!==c.planId);persist();closeVeil('lveil');logCtx=null;render();refreshFriendTl();toastUndo('Plan removed.',before)};
+$('lDel').onclick=()=>{const c=logCtx;if(!c||!c.planId)return;const before=snapS();dropPlan(c.planId);persist();closeVeil('lveil');logCtx=null;render();refreshFriendTl();toastUndo('Plan removed.',before)};
 $('lAdd').onclick=logAddItem;
 $('lText').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();logAddItem()}});
 $('lSave').onclick=()=>{
   const c=logCtx;if(!c)return;
   if(c.type==='plan'){savePlan();return}
   if(!c.ids.length){toast(c.type==='catch'?'Pick who you caught up with.':c.type==='them'?'Pick who reached out.':'Pick who you checked in with.');return}
+  const vis=c.type==='catch'&&c.multi;
+  if(vis&&(!c.end||c.end<=c.date||c.end>today())){$('lEnd').focus();toast('Pick the last day of the visit, up to today.');return}
+  if(vis&&!ppValid('lPlace')){ppError('lPlace');return}
   if(!logAddItem())return;
-  const before=snapS(),ciNow=isCheckinDay()?ciCurrent():null;
-  for(const id of c.ids){const f=friendById(id);if(!f)continue;if(c.type==='catch')logCatch(f,c.date);else if(c.type==='them'){logTheirs(f,c.date);S.meta.usesTheirs=true}else logReach(f,c.date)}
-  for(const it of c.items){const f=friendById(it.fid);if(f)saveLearned(f,it,c.date)}
+  const before=snapS(),ciNow=isCheckinDay()?ciCurrent():null,d=vis?c.end:c.date;
+  for(const id of c.ids){const f=friendById(id);if(!f)continue;if(c.type==='catch')logCatch(f,d);else if(c.type==='them'){logTheirs(f,d);S.meta.usesTheirs=true}else logReach(f,d)}
+  for(const it of c.items){const f=friendById(it.fid);if(f)saveLearned(f,it,d)}
   const what=c.type==='catch'?$('lWhat').value.trim():'';
-  const ev={id:uid(),type:c.type,ids:c.ids.slice(),date:c.date,what};if(c.type==='catch'&&c.photo){ev.photo='p'+uid();phPut(ev.photo,c.photo)}
+  const ev={id:uid(),type:c.type,ids:c.ids.slice(),date:d,what};if(vis){ev.start=c.date;const pv=$('lPlace').value.trim();if(pv)ev.place=pv}if(c.type==='catch'&&c.photo){ev.photo='p'+uid();phPut(ev.photo,c.photo)}
   S.events.push(ev);if(S.events.length>1500)S.events=S.events.slice(-1500);
-  if(what)c.ids.forEach(id=>{const f=friendById(id);const i=f&&f.ideas.find(x=>!x.done&&x.text.trim().toLowerCase()===what.toLowerCase());if(i)i.done=c.date});
+  if(what)c.ids.forEach(id=>{const f=friendById(id);const i=f&&f.ideas.find(x=>!x.done&&x.text.trim().toLowerCase()===what.toLowerCase());if(i)i.done=d});
   if(c.planId)S.plans=S.plans.filter(x=>x.id!==c.planId);
-  if(c.reg&&c.type==='catch'){const [,occ]=c.reg.split('|');if(c.date===occ)regRecord(c.reg,c.ids)}
-  if(c.circle){const cc=S.circles.find(x=>x.id===c.circle);if(cc&&(!cc.last||c.date>cc.last))cc.last=c.date;if(cc&&cdraft&&cdraft.id===cc.id&&!$('cveil').hidden){cLoading=true;cdraft.last=cc.last;renderCDraft();cLoading=false}}
-  if(c.date===today()&&ciNow&&c.ids.includes(ciNow.id))ciMark(ciNow.id);
+  if(c.reg&&c.type==='catch'&&!vis){const [,occ]=c.reg.split('|');if(c.date===occ)regRecord(c.reg,c.ids)}
+  if(c.circle){const cc=S.circles.find(x=>x.id===c.circle);if(cc&&(!cc.last||d>cc.last))cc.last=d;if(cc&&cdraft&&cdraft.id===cc.id&&!$('cveil').hidden){cLoading=true;cdraft.last=cc.last;renderCDraft();cLoading=false}}
+  if(d===today()&&ciNow&&c.ids.includes(ciNow.id))ciMark(ciNow.id);
   persist();closeVeil('lveil');logCtx=null;render();tickBurst(c.type);
-  toastUndo(notedMsg(c.type,c.ids,c.date)+(c.items.length?' Saved what you learned.':'')+(c.type!=='catch'?ciMoreNote():''),before);
+  toastUndo((vis?'Time with '+namesOf(c.ids)+' noted, '+fmtRange(c.date,d)+'.':notedMsg(c.type,c.ids,c.date))+(c.items.length?' Saved what you learned.':'')+(c.type!=='catch'?ciMoreNote():''),before);
 };
 $('q').addEventListener('input',renderFriends);
 $('q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=$('flist').querySelector('.qadd');const q=$('q').value.trim().toLowerCase();if(b&&!S.friends.some(f=>friendMatch(f,q))){e.preventDefault();$('q').blur();b.click()}});
@@ -5543,6 +5614,7 @@ render();setTimeout(staggerHome,30);
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
 /* What's new: newest first. The first entry is this version. */
 const WHATSNEW=[
+  {v:'97',items:['Visits: plan or note several days with someone as one entry, like a week with Gran in Adelaide.','While you’re together, Home shows a quiet line with a way to note a moment.','A visit somewhere else brings friends who live there to mind.']},
   {v:'96',items:['Today’s check-in skips anyone you’ve just caught up with, or are about to.','Log being in touch for an earlier day and the suggestion moves on to someone else straight away.']},
   {v:'95',items:['Mark a big day as a hard one, like the anniversary of a loss, for gentler words and no “How did it go?”.','The little things: the people in a friend’s life and good-to-know details, on their profile.','Search finds friends by place, interests and what you’ve noted, and says why.']},
   {v:'94',items:['Hold a friend’s name for quick actions: message them, note a catch-up or plan one.','Text follows your iPhone’s text size.','Backups and calendar files save through the share sheet.','A welcome page for friends you share Frend with.']},
