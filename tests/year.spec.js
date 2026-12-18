@@ -10,8 +10,8 @@ test.describe('Your year', () => {
     await seed(page, book(people(), { meta: { seenIntro: true, seenSetup: true, xmasHide: '2026' } }));
     await open(page);
     const card = page.locator('#yearCard');
-    await expect(card.locator('h3')).toHaveText('Your 2026');
-    await expect(card.locator('.gic svg')).toBeVisible();
+    await expect(card.locator('.mk')).toHaveText('Your 2026');
+    await expect(card.locator('.mq')).toHaveText('A look back at the people you made time for.');
     await expect(card.locator('.xe')).toHaveCount(6);
     await expect(card.locator('.xmore')).toHaveText('+8');
     await expect(card.locator('.xem')).toHaveAttribute('aria-label', '14 friends you made time for');

@@ -42,7 +42,8 @@ test.describe('On this day, rarely', () => {
     const card = page.locator('#otdCard');
     await page.evaluate(() => { document.getElementById('also').classList.add('all'); });
     await expect(card).toContainText('A year ago this week');
-    await expect(card).toContainText('Coastal walk to Burleigh, with Tom.');
+    await expect(card.locator('.mq')).toHaveText('Coastal walk to Burleigh.');
+    await expect(card).toContainText('with Tom');
     await card.locator('[data-act="otdHide"]').click();
     await expect(page.locator('#otdSec')).toBeHidden();
     await page.reload();

@@ -24,7 +24,7 @@ test.describe('The travel card', () => {
     // Those not yet told come first.
     await expect(card(page).locator('.bdi').first()).not.toContainText('Told');
     const box = await card(page).boundingBox();
-    expect(box.height).toBeLessThan(300);
+    expect(box.height).toBeLessThan(340);
   });
 
   test('+2 shows everyone, and the one already told says so', async ({ page }) => {

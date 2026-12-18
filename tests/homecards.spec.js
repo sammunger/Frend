@@ -13,17 +13,31 @@ const meta = (more = {}) => ({ seenIntro: true, seenSetup: true, ...more });
 const all = page => page.evaluate(() => document.getElementById('also').classList.add('all'));
 
 test.describe('Home cards', () => {
-  test('How did it go? names the plan, shows who, and asks one question', async ({ page }) => {
+  test('How did it go? is a quick question with answers right on the card', async ({ page }) => {
     await seed(page, book(people(), { meta: meta(), plans: [{ id: 'p-1', ids: ['f-tom'], date: '2026-12-07', time: '', what: 'Coffee' }] }));
     await open(page);
     await all(page);
     const card = page.locator('#planCard');
-    await expect(card.locator('h3')).toHaveText('Coffee with Tom');
-    await expect(card.locator('.bdk')).toHaveText('Mon 7 Dec');
-    await expect(card.locator('.kq')).toContainText('Did it go ahead?');
-    await expect(card.locator('.xe[data-id=f-tom]')).toBeVisible();
+    await expect(card).toHaveClass(/qcard/);
+    await expect(card.locator('.qk')).toContainText('Coffee with Tom · Mon 7 Dec');
+    await expect(card.locator('.qq')).toHaveText('Did it go ahead?');
+    await expect(card.locator('.qk .xe[data-id=f-tom]')).toBeVisible();
     await card.locator('[data-act=planYes]').click();
     await expect(page.locator('#lSave')).toBeVisible();
+  });
+
+  test('one tap on It did notes the catch-up, says thanks and folds away', async ({ page }) => {
+    await seed(page, book(people(), { meta: meta(), plans: [{ id: 'p-1', ids: ['f-tom'], date: '2026-12-07', time: '', what: 'Coffee' }] }));
+    await open(page);
+    await all(page);
+    await page.locator('#planCard [data-act=planQuick]').click();
+    await expect(page.locator('#planCard .kthx')).toContainText('Lovely. Noted.');
+    await expect(page.locator('#toast')).toContainText('Undo');
+    await expect(page.locator('#planSec')).toBeHidden();
+    const s = await saved(page);
+    expect(s.plans).toEqual([]);
+    expect(s.events).toMatchObject([{ type: 'catch', ids: ['f-tom'], date: '2026-12-07', what: 'Coffee' }]);
+    expect(s.friends.find(x => x.id === 'f-tom').last).toBe('2026-12-07');
   });
 
   test('moving soon shows three faces to plan with, everyone on +2, and a farewell for all', async ({ page }) => {
@@ -67,17 +81,35 @@ test.describe('Home cards', () => {
     expect(s.circles[0].sessions['2026-12-06'].followed).toEqual(['f-ben']);
   });
 
-  test('every small card has a tint, an icon and a title', async ({ page }) => {
-    await seed(page, book(people(), { meta: meta({ move: { city: 'Melbourne', date: '2026-12-30', applied: false } }),
-      plans: [{ id: 'p-1', ids: ['f-tom'], date: '2026-12-07', time: '', what: '' }] }));
+  test('each family has its own shape', async ({ page }) => {
+    await seed(page, book(people(), { meta: meta({ move: { city: 'Melbourne', date: '2026-12-30', applied: false }, firstUse: '2026-10-01' }),
+      plans: [{ id: 'p-1', ids: ['f-tom'], date: '2026-12-07', time: '', what: '' }],
+      events: [{ id: 'e-1', type: 'catch', ids: ['f-ben'], date: '2025-12-07', what: 'Christmas markets in the rain' }] }));
     await open(page);
     await all(page);
-    for (const id of ['#planCard', '#moveCard']) {
-      const card = page.locator(id);
-      await expect(card).toHaveClass(/\bxc\b/);
-      await expect(card.locator('.gh .gic svg')).toHaveCount(1);
-      await expect(card.locator('.gh h3')).not.toBeEmpty();
-      await expect(card.locator('svg.xart')).toHaveCount(1);
-    }
+    // people lead with faces, then a title, with the hills
+    await expect(page.locator('#moveCard')).toHaveClass(/pcard/);
+    await expect(page.locator('#moveCard > .bdp')).toBeVisible();
+    await expect(page.locator('#moveCard svg.xart')).toHaveCount(1);
+    // a quick question: one big question and a soft question mark
+    await expect(page.locator('#planCard .qq')).toBeVisible();
+    await expect(page.locator('#planCard .kglyph')).toHaveText('?');
+    // a memory: a quote
+    await expect(page.locator('#otdCard .mq')).toHaveText('Christmas markets in the rain.');
+    await expect(page.locator('#otdCard .kglyph')).toHaveText('\u201c');
+    // housekeeping: a slim strip below the week ahead
+    await expect(page.locator('#strips #bkCard.strip')).toContainText('Keep your notes safe');
+  });
+
+  test('the shelf shows three cards at most, the timely ones first', async ({ page }) => {
+    await seed(page, book(people(), { meta: meta({ move: { city: 'Melbourne', date: '2026-12-30', applied: false } }),
+      plans: [{ id: 'p-1', ids: ['f-tom'], date: '2026-12-07', time: '', what: '' }],
+      events: [{ id: 'e-1', type: 'catch', ids: ['f-ben'], date: '2025-12-07', what: 'Christmas markets' }] }));
+    await open(page);
+    const shown = await page.evaluate(() => [...document.querySelectorAll('#also>section')].filter(s => !s.hidden && !s.hasAttribute('data-wait')).map(s => s.id));
+    expect(shown.length).toBeLessThanOrEqual(3);
+    expect(shown).toContain('planSec');
+    expect(shown).toContain('moveSec');
+    await expect(page.locator('#alsoDots i')).toHaveCount(shown.length);
   });
 });
