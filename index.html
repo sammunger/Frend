@@ -362,7 +362,7 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
 
 <style>
 .reg{background:var(--card);border-radius:var(--r-hero);padding:20px;position:relative}
-.reg+.reg{margin-top:16px}
+#regs>*+*{margin-top:16px}
 #regSec,#ciSec{margin-top:16px}
 .also{margin-top:4px}
 .reg.mini{border-radius:var(--r-card);padding:14px 16px}
@@ -457,18 +457,18 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
 
 
   <div class="also" id="also">
-  <section id="ntLostSec" hidden><div id="ntLostCard" class="sug"></div></section>
-  <section id="adaptSec" hidden><div id="adaptCard" class="sug"></div></section>
-  <section id="cloudSec" hidden><div id="cloudCard" class="sug"></div></section>
-  <section id="planSec" hidden><div id="planCard" class="sug"></div></section>
-  <section id="moveSec" hidden><div id="moveCard" class="travel"></div></section>
+  <section id="ntLostSec" hidden><div id="ntLostCard" class="sug xc nc"></div></section>
+  <section id="adaptSec" hidden><div id="adaptCard" class="sug xc yc"></div></section>
+  <section id="cloudSec" hidden><div id="cloudCard" class="sug xc nc"></div></section>
+  <section id="planSec" hidden><div id="planCard" class="sug xc mc"></div></section>
+  <section id="moveSec" hidden><div id="moveCard" class="sug xc tc"></div></section>
   <section id="travelSec" hidden aria-live="polite"><div id="tvCard" class="sug xc bc tc"></div></section>
   <section id="xmasSec" hidden><div id="xmasCard" class="sug xc"></div></section>
   <section id="bdSec" hidden><div id="bdCard" class="sug xc bc"></div></section>
-  <section id="sugSec" hidden><div id="sug" class="sug"></div></section>
+  <section id="sugSec" hidden><div id="sug" class="sug xc mc"></div></section>
   <section id="yearSec" hidden><div id="yearCard" class="sug xc yc"></div></section>
-  <section id="otdSec" hidden><div id="otdCard" class="sug otd"></div></section>
-  <section id="gapSec" hidden><div id="gapCard" class="sug"></div></section>
+  <section id="otdSec" hidden><div id="otdCard" class="sug otd xc yc"></div></section>
+  <section id="gapSec" hidden><div id="gapCard" class="sug xc gc"></div></section>
   </div>
   <div class="shelfdots" id="alsoDots" aria-hidden="true"></div>
 
@@ -478,7 +478,7 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
     <ul id="bdays" class="tl wkl"></ul>
     <button id="icsBtn" class="btn quiet sm" style="margin-top:4px" hidden>Add birthdays and big days to my calendar</button>
   </section>
-  <section id="bkSec" hidden><div id="bkCard" class="sug"></div></section>
+  <section id="bkSec" hidden><div id="bkCard" class="sug xc nc"></div></section>
   <div class="foot-links"><button class="why" data-act="about">Why Frend?</button><button class="why" data-act="data">Your data</button></div>
   <p id="sync" class="muted" style="font-size:0.8235rem;margin:4px 0 0;text-align:center"></p>
 </div>
@@ -858,11 +858,40 @@ label.jrow{cursor:pointer}
 .tc .xart{color:light-dark(#0e4a52,#8fd0d6)}
 .tc .gic.sea{background:light-dark(#cfe6e7,#22505a)}
 .tc .bdp{margin-bottom:14px;max-width:none}
-.tc .bdi .xe{margin-bottom:4px}
-.tc .bdi .xe .av{width:46px;height:46px;margin:0;box-shadow:none}
 .tc .bdi .xe .xt{background:light-dark(#0e4a52,#8fd0d6);color:var(--xbg)}
 .tc .bdi .xe.on+b+.bdw{color:light-dark(#0e4a52,#8fd0d6);font-weight:800}
 .tvmore{border:0;background:none;padding:8px 4px;cursor:pointer;font-family:inherit}
+.gic.mint{background:light-dark(#cfe6c9,#28452d);color:light-dark(#2f6b35,#a5dba6)}
+.gic.stone{background:light-dark(#e8e1d5,#37332d);color:light-dark(#5d564c,#cfc6b8)}
+.mc{--xbg:light-dark(#e8f3e4,#1a2b1d)}
+.nc{--xbg:var(--card)}
+.gc{--xbg:light-dark(#fff3d6,#2c2514)}
+.gc .gic.sea{background:light-dark(#dcefe9,#1d3a3c)}
+.xc .gh:has(+.bdk){margin-bottom:2px}
+.xc .gh h3{margin:0;line-height:1.2;overflow-wrap:anywhere}
+.xc .row{position:relative;z-index:1;max-width:min(100%,max(calc(100% - 90px),9rem))}
+.xc .row{row-gap:0}
+.xc .row .btn.quiet{padding-inline:8px;margin-inline-start:-8px}
+.xc .row .btn.quiet:first-child{margin-inline-start:0}
+.xc:has(>.ctools) .gh{padding-inline-end:36px}
+.kq{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.kq .xem{margin:0;flex:none}
+.kq p{margin:0!important;font-size:0.9412rem;min-width:0}
+.xc>p:not(.bdk){max-width:30ch}
+button.xe{border:0;padding:0;background:none;cursor:pointer;font:inherit}
+button.xe:active{opacity:.7}
+.xc .bdp{max-width:none;margin-bottom:12px}
+.xc .bdi .xe{margin-bottom:4px}
+.xc .bdi .xe .av{width:46px;height:46px;margin:0;box-shadow:none}
+.xc>.btn{position:relative;z-index:1}
+.otd .otdph{max-height:180px}
+.reg{--xbg:light-dark(#fff3d6,#2c2514);background:var(--xbg)}
+.rfaces{margin:2px 0 14px;max-width:none}
+.rfaces .bdi .xe{margin-bottom:4px}
+.rfaces .bdi .xe .av{width:46px;height:46px;margin:0;box-shadow:none;transition:opacity .15s,filter .15s}
+.rfaces .bdi.off .xe .av{opacity:.35;filter:grayscale(1)}
+.rfaces .bdi.off b{color:var(--soft);text-decoration:line-through}
+.rfaces .bdi:not(.off) .bdw{color:light-dark(#0e4a52,#8fd0d6);font-weight:800}
 .gic.lav{background:light-dark(#e3d9f4,#30283f);color:light-dark(#6a4fb0,#c3b2ee)}
 #yTitle{display:flex;align-items:center;gap:12px}
 #yTitle .gic{width:40px;height:40px}
@@ -1572,7 +1601,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
 </div>
 <script>
 /* Safety net: if Frend breaks while opening, offer a calm way out that keeps everyone safe. Later slips get a gentle note instead. */
-const APP_VERSION='98';
+const APP_VERSION='99';
 (()=>{
   const KEY='frend-diag',diag=[];window.__frendDiag=diag;let lastToast=0;
   try{(JSON.parse(localStorage.getItem(KEY)||'[]')||[]).slice(-6).forEach(x=>diag.push(x))}catch(e){}
@@ -2535,9 +2564,41 @@ function adaptDue(){
   const done=days.filter(d=>H[d]).length;
   return skips>=3||(days.length>=8&&done<=2);
 }
+/* ---------- Home card kit ----------
+   Every small Home card shares the shape of the Birthdays and Christmas cards: a soft tint, a round icon and a
+   short title, one quiet line, faces where people are involved, one clear button, Not now in the corner, and
+   the hills in the corner. */
+const XICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function kX(attr,label){return '<div class="ctools"><button type="button" class="icb" '+attr+' aria-label="'+esc(label)+'" title="'+esc(label)+'">'+XICON+'</button></div>'}
+function kHead(tone,icon,title){return '<div class="gh"><span class="gic '+tone+'" aria-hidden="true">'+gIcon(icon)+'</span><h3>'+title+'</h3></div>'}
+const KART={
+  heart:'<path d="M86 25s-7.5-4.4-7.5-9.4a4 4 0 0 1 7.5-2.2 4 4 0 0 1 7.5 2.2c0 5-7.5 9.4-7.5 9.4z" fill="#ff6a3d"/><circle cx="104" cy="10" r="1.4" fill="#ffc94a" opacity=".8"/><circle cx="58" cy="12" r="1.2" fill="#ffc94a" opacity=".7"/>',
+  sun:'<circle cx="74" cy="31" r="12" fill="#ffc94a"/><circle cx="104" cy="9" r="1.6" fill="#ffc94a" opacity=".8"/><circle cx="40" cy="12" r="1.3" fill="#ffc94a" opacity=".6"/>',
+  moon:'<path d="M92 5a10 10 0 1 0 8.5 15.5A8 8 0 0 1 92 5z" fill="#ffc94a"/><circle cx="64" cy="10" r="1.3" fill="#ffc94a" opacity=".7"/><circle cx="110" cy="30" r="1.2" fill="#ffc94a" opacity=".6"/><circle cx="76" cy="22" r="1" fill="#ffc94a" opacity=".6"/>',
+  bell:'<path d="M86 7a6.5 6.5 0 0 1 6.5 6.5v4.5l2.2 3.2H77.3l2.2-3.2v-4.5A6.5 6.5 0 0 1 86 7z" fill="#ffc94a"/><circle cx="86" cy="24.2" r="2" fill="#ffc94a"/><circle cx="104" cy="12" r="1.3" fill="#ff6a3d" opacity=".7"/>',
+  cloud:'<circle cx="96" cy="13" r="6.5" fill="#ffc94a"/><path d="M73 27h19a5.2 5.2 0 0 0 .4-10.4 7.4 7.4 0 0 0-14-1.6A5.4 5.4 0 0 0 73 27z" fill="#fffdf8" stroke="#0e4a52" stroke-opacity=".18"/>',
+  house:'<path d="M78 27V17l8-6.2 8 6.2v10z" fill="#ffc94a"/><path d="M76 18l10-8 10 8" fill="none" stroke="#ff6a3d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 27v-5.5h4V27z" fill="#0e4a52"/><circle cx="108" cy="10" r="1.3" fill="#ffc94a" opacity=".8"/>',
+  photo:'<g transform="rotate(-8 86 14)"><rect x="75" y="4" width="22" height="19" rx="2" fill="#fffdf8" stroke="#0e4a52" stroke-opacity=".15"/><rect x="77.5" y="6.5" width="17" height="11" rx="1" fill="#9fd3d1"/><circle cx="90.5" cy="10" r="2" fill="#ffc94a"/><path d="M77.5 17.5l5-5 4 4 2.5-2 5.5 3z" fill="#0e4a52" opacity=".75"/></g><circle cx="62" cy="10" r="1.3" fill="#ffc94a" opacity=".7"/>',
+  spark:'<path d="M86 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ffc94a"/><path d="M101 19l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="#ffc94a" opacity=".8"/><circle cx="66" cy="12" r="1.2" fill="#ff6a3d" opacity=".7"/>'
+};
+const KHILLS='<path d="M0 64A44 44 0 0 1 88 64z" fill="#ff6a3d"/><path d="M48 64A40 40 0 0 1 128 64z" fill="#9fd3d1"/><path d="M22 64A40 40 0 0 1 96 64z" fill="#0e4a52" opacity=".9"/>';
+function kArt(m){return '<svg class="xart" viewBox="0 0 120 64" aria-hidden="true">'+(KART[m]||'')+KHILLS+'</svg>'}
+/* A small overlapping row of faces. Each opens that friend. */
+function kFaces(ids){
+  const fs=ids.map(friendById).filter(Boolean);if(!fs.length)return '';
+  return '<div class="xem">'+fs.slice(0,6).map(f=>'<button type="button" class="xe" data-act="open" data-id="'+esc(f.id)+'" aria-label="'+esc(f.name)+'" title="'+esc(f.name)+'">'+avatar(f)+'</button>').join('')+(fs.length>6?'<span class="xmore">+'+(fs.length-6)+'</span>':'')+'</div>';
+}
+/* Faces beside a short question: a compact way to show who a card is about. */
+function kAsk(ids,text){return '<div class="kq">'+kFaces(ids)+'<p>'+text+'</p></div>'}
+/* A row of faces with a first name and what a tap does, like the Birthdays and travel cards. */
+function kPeople(fs,attr,word,max,moreAct){
+  const shown=max&&fs.length>max?fs.slice(0,max):fs;
+  return '<div class="bdp">'+shown.map(f=>'<button type="button" class="bdi" '+attr(f)+' title="'+esc(word+' '+f.name)+'"><span class="xe">'+avatar(f)+'</span><b>'+esc(first(f.name))+'</b> <span class="bdw">'+esc(word)+'</span></button>').join('')+
+    (shown.length<fs.length?'<button type="button" class="xmore tvmore" data-act="'+moreAct+'" aria-label="+'+(fs.length-shown.length)+' more">+'+(fs.length-shown.length)+'</button>':'')+'</div>';
+}
 function renderAdapt(){
   const sec=$('adaptSec');if(!adaptDue()){sec.hidden=true;return}
-  $('adaptCard').innerHTML='<p class="k" style="color:var(--soft)">Lots on?</p><p>Frend can ask for less for a while. Whatever suits you.</p><div class="row"><button class="btn sm pri" data-act="adaptLess">Ask for less</button><button class="btn sm" data-act="adaptBusy">Busy season</button></div><div class="ctools"><button type="button" class="icb" data-act="adaptNo" aria-label="I’m fine" title="I’m fine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
+  $('adaptCard').innerHTML=kArt('moon')+kHead('lav','moon','Lots on?')+'<p>Frend can ask for less for a while. Whatever suits you.</p><div class="row"><button class="btn sm" data-act="adaptLess">Ask for less</button><button class="btn sm quiet" data-act="adaptBusy">Busy season</button></div>'+kX('data-act="adaptNo"','I’m fine');
   sec.hidden=false;
 }
 function adaptLess(){
@@ -2774,9 +2835,8 @@ function renderGap(){
   const n=first(g.f.name),G=GAPS[g.k];let inp='';
   if(g.k==='birthday')inp='<div class="gapin"><select class="in-t" id="gapD" aria-label="Day"><option value="">Day</option>'+Array.from({length:31},(_,i)=>'<option>'+(i+1)+'</option>').join('')+'</select><select class="in-t" id="gapM" aria-label="Month"><option value="">Month</option>'+MONTHS.map((m,i)=>'<option value="'+(i+1)+'">'+m+'</option>').join('')+'</select></div>';
   else inp='<div class="gapin"><div class="pp"><input class="in-t" id="gapIn" autocomplete="off" placeholder="'+({place:'Brisbane',interests:'Coffee, hiking, footy',met:'Church, work, uni'})[g.k]+'" aria-label="'+esc(G.q(n))+'"><div class="pp-list" id="gapQ" hidden></div></div></div>';
-  $('gapCard').innerHTML='<p class="k" style="color:var(--soft)">A little detail</p><p><b>'+esc(G.q(n))+'</b></p><span class="gwhy">'+esc(G.why)+'</span>'+inp+
-    '<div class="row"><button class="btn sm pri" data-act="gapSave">Save</button>'+(G.ask?'<button class="btn sm" data-act="gapAsk">Ask '+esc(n)+'</button>':'')+'</div>'+
-    '<div class="ctools"><button type="button" class="icb" data-act="gapLater" aria-label="Not now" title="Not now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
+  $('gapCard').innerHTML=kArt('spark')+kHead('sea','idea',esc(G.q(n)))+'<p class="bdk">'+esc(G.why)+'</p>'+inp+
+    '<div class="row"><button class="btn sm" data-act="gapSave">Save</button>'+(G.ask?'<button class="btn sm quiet" data-act="gapAsk">Ask '+esc(n)+'</button>':'')+'</div>'+kX('data-act="gapLater"','Not now');
   sec.hidden=false;
   if(g.k==='place'||g.k==='met')quickPicks('gapIn','gapQ',()=>byUse(S.friends.map(f=>f[g.k])),v=>{$('gapIn').value=v},g.k==='place'?'Places you’ve used':'Ways you know people');
   else if(g.k==='interests')quickPicks('gapIn','gapQ',()=>byUse(S.friends.flatMap(f=>f.interests).concat(INTERESTS.map(x=>x.label))),v=>{const i=$('gapIn'),cur=i.value.split(',').map(x=>x.trim()).filter(Boolean);cur.pop();i.value=cur.concat(v).join(', ')+', ';i.focus()},'Ideas');
@@ -2979,16 +3039,18 @@ function renderRegulars(){
   $('regs').innerHTML=list.map(({c,occ,ms,mode,left})=>{
     const name=esc(c.name),k=c.id+'|'+occ;
     if(mode==='follow'){
-      return '<div class="reg mini"><div class="ctools"><button type="button" class="icb" data-rclear="'+esc(c.id)+'|'+occ+'" aria-label="Not needed" title="Not needed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><p class="k">Missed you · '+name+'</p><p>'+(left.length===1?esc(first(friendById(left[0]).name))+' wasn’t there '+whenWord(occ)+'. A quick message shows you noticed.':'These friends weren’t there '+whenWord(occ)+'. A quick message shows you noticed.')+'</p>'+
-        '<ul class="miss">'+left.map(id=>{const f=friendById(id);return '<li><span class="n">'+esc(f.name)+'</span><button class="btn sm pri" data-rmsg="'+esc(c.id)+'|'+occ+'|'+esc(id)+'">Message</button><button class="btn sm" data-rdone="'+esc(c.id)+'|'+occ+'|'+esc(id)+'">Checked in</button></li>'}).join('')+'</ul>'+
-        '</div>';
+      const cl=esc(c.id)+'|'+occ,fs=left.map(friendById),one=fs.length===1;
+      return '<div class="sug xc bc regf">'+kArt('heart')+kHead('coral','people','Missed at '+esc(placeWord(c.name)))+'<p class="bdk">'+esc(cap1(whenWord(occ)))+'</p>'+
+        (one?'<p>'+esc(first(fs[0].name))+' wasn’t there. A quick message shows you noticed.</p><div class="row"><button class="btn sm" data-rmsg="'+cl+'|'+esc(fs[0].id)+'">Message '+esc(first(fs[0].name))+'</button><button class="btn sm quiet" data-rdone="'+cl+'|'+esc(fs[0].id)+'">Already in touch</button></div>'
+          :'<p>A quick message shows you noticed.</p>'+kPeople(fs,f=>'data-rmsg="'+cl+'|'+esc(f.id)+'"','Message'))+
+        kX('data-rclear="'+cl+'"','Not needed')+'</div>';
     }
     if(!SIM){const A=S.meta.regAsked=S.meta.regAsked||{};if(!A[k]){A[k]=1;const ks=Object.keys(A);if(ks.length>60)ks.slice(0,ks.length-60).forEach(x=>delete A[x]);regDirty=true}}
     const usual=usualOf(c,ms),pick=regPick[k]||(regPick[k]=usual.slice());
     const all=pick.length===ms.length,one=ms.length===1,f1=friendById(ms[0]),asUsual=!all&&sameIds(pick,usual);
     const title=one?name+' with '+esc(first(f1.name)):name;
     return '<div class="reg"><p class="k lbl">Regular catch-up · '+esc(cap1(whenWord(occ)))+'</p><h3>'+title+'</h3>'+
-      (one?'<p>Did you see '+esc(first(f1.name))+'?</p>':'<p>Who was there? Tap anyone who missed it.</p><div class="chips">'+ms.map(id=>{const f=friendById(id);return '<button type="button" class="chip" data-rtoggle="'+esc(k)+'|'+esc(id)+'" aria-pressed="'+pick.includes(id)+'">'+esc(first(f.name))+'</button>'}).join('')+'</div>')+
+      (one?'<p>Did you see '+esc(first(f1.name))+'?</p>':'<p>Who was there? Tap anyone who missed it.</p><div class="bdp rfaces">'+ms.map(id=>{const f=friendById(id),on=pick.includes(id);return '<button type="button" class="bdi'+(on?'':' off')+'" data-rtoggle="'+esc(k)+'|'+esc(id)+'" aria-pressed="'+on+'"><span class="xe">'+avatar(f)+'</span><b>'+esc(first(f.name))+'</b> <span class="bdw">'+(on?'There':'Missed')+'</span></button>'}).join('')+'</div>')+
       '<div class="row fill"><button class="btn pri" data-rsave="'+esc(k)+'">'+(one?esc(first(f1.name))+' was there':all?'Everyone was there':asUsual?'Same as usual':'Save ('+pick.length+' there)')+'</button>'+
       (one?'<button class="btn" data-rmissone="'+esc(k)+'">'+esc(first(f1.name))+' wasn’t</button>':'')+'</div>'+
       '<div class="row sec"><button class="btn quiet" data-rnote="'+esc(k)+'">Add a note</button><button class="btn quiet" data-rskip="'+esc(k)+'">I didn’t go</button></div></div>';
@@ -3048,7 +3110,8 @@ function renderSuggest(){
   const p=curPattern=spotPatterns(),sec=$('sugSec');
   if(!p){sec.hidden=true;return}
   const names=p.ids.map(id=>first(friendById(id).name)),who=names.length>2?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names.join(' and ');
-  $('sug').innerHTML='<p class="k" style="color:var(--soft)">Spotted a pattern</p><p>You often catch up with '+nameLinks(p.ids)+' '+(p.every===7?'on ':'every second ')+DAYS[p.day]+(p.every===7?'s':'')+'. Make it a regular catch-up, so recording it takes one tap?</p><div class="row"><button class="btn pri sm" data-act="sugYes">Set it up</button><button class="btn sm quiet" data-act="sugNo">No thanks</button></div>';
+  const when=p.every===7?DAYS[p.day]+'s':'Every second '+DAYS[p.day];
+  $('sug').innerHTML=kArt('sun')+kHead('mint','cal',esc(when+' with '+who))+'<p class="bdk">You often catch up then</p>'+kAsk(p.ids,'Make it a regular catch-up, so noting it takes one tap?')+'<div class="row"><button class="btn sm" data-act="sugYes">Set it up</button></div>'+kX('data-act="sugNo"','No thanks');
   sec.hidden=false;
 }
 
@@ -3061,16 +3124,18 @@ function applyMove(){
   const tv=S.meta.travel||{};m.prevHome=tv.home||'';m.applied=true;
   S.meta.travel=Object.assign({},tv,{home:m.city,homeGeo:m.geo||null});S.meta.focus=null;persist();
 }
+let mvAll=false;
+function mvLocals(){return S.friends.filter(f=>!awayInfo(f).away&&['inner','close'].includes(tierOf(f).k)&&!(f.last&&daysBetween(f.last,today())<21)).sort((a,b)=>(a.last||'').localeCompare(b.last||''))}
 function renderMove(){
   const sec=$('moveSec'),m=S.meta.move;
   if(movingSoon()){
-    const locals=S.friends.filter(f=>!awayInfo(f).away&&['inner','close'].includes(tierOf(f).k)&&!(f.last&&daysBetween(f.last,today())<21)).sort((a,b)=>(a.last||'').localeCompare(b.last||'')).slice(0,5);
-    $('moveCard').innerHTML='<p class="k" style="margin:0 0 4px;color:light-dark(#b8431c,#ff9a73)">Moving '+inDays(daysBetween(today(),m.date))+'</p><h3>Moving to '+esc(m.city)+'</h3><p class="sub">'+(locals.length?'Make time for these friends before you go.':'You have caught up with your closest friends here recently. Lovely.')+'</p>'+
-      (locals.length?'<ul class="list">'+locals.map(f=>'<li><div class="item"><button type="button" class="item-main" data-act="open" data-id="'+esc(f.id)+'">'+avatar(f)+'<span class="t"><span class="n">'+esc(f.name)+'</span><span class="s">'+esc(f.last?'Caught up '+agoS(f.last):'No catch-ups noted yet')+'</span></span></button><button class="btn sm" data-mvplan="'+esc(f.id)+'">Plan it</button></div></li>').join('')+'</ul>':'');
+    const locals=mvLocals();
+    $('moveCard').innerHTML=kArt('house')+kHead('sea','visit','Moving to '+esc(m.city))+'<p class="bdk">'+esc(fmtDay(parse(m.date))+' · '+inDays(daysBetween(today(),m.date)))+'</p>'+
+      (locals.length?'<p>Make time for these friends before you go.</p>'+kPeople(locals,f=>'data-mvplan="'+esc(f.id)+'"','Plan',mvAll?0:3,'mvMore')+(locals.length>1?'<button class="btn sm" data-act="mvFarewell">Plan a farewell</button>':''):'<p>You’ve caught up with your closest friends here recently. Lovely.</p>');
     sec.hidden=false;return;
   }
   if(settled()){
-    $('moveCard').innerHTML='<p class="k" style="margin:0 0 4px;color:light-dark(#b8431c,#ff9a73)">New city</p><h3>Settling into '+esc(m.city)+'</h3><p class="sub">Met someone new? Add them, and Frend will help you see them often at first.</p><div class="row"><button class="btn pri" data-act="addNew">Add someone new</button></div><div class="ctools">'+'<button type="button" class="icb" data-act="hideSettled" aria-label="Not now" title="Not now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+'</div>';
+    $('moveCard').innerHTML=kArt('house')+kHead('sea','pin','Settling into '+esc(m.city))+'<p>Met someone new? Add them, and Frend will help you see them often at first.</p><div class="row"><button class="btn sm" data-act="addNew">Add someone new</button></div>'+kX('data-act="hideSettled"','Not now');
     sec.hidden=false;return;
   }
   sec.hidden=true;
@@ -3181,7 +3246,7 @@ function renderBackupCard(){
   const cc=cloudCfg();if(cc&&cc.at&&Date.now()-cc.at<4*864e5){sec.hidden=true;return}
   const last=m.lastBackup||m.firstUse,due=daysBetween(last,today())>=(m.lastBackup?30:14)&&!(m.bkSnooze&&m.bkSnooze>today());
   if(!due){sec.hidden=true;return}
-  $('bkCard').innerHTML='<p class="k" style="color:var(--soft)">Keep your notes safe</p><p>'+(m.lastBackup?'Last backup '+ago(m.lastBackup)+'.':'No backup yet.')+' Your notes live only on this phone. Turn on automatic backup, or save a copy to Files.</p><div class="row"><button class="btn sm" data-act="data">Back up</button></div><div class="ctools">'+'<button type="button" class="icb" data-act="bkLater" aria-label="Not now" title="Not now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+'</div>';
+  $('bkCard').innerHTML=kArt('cloud')+kHead('stone','cloud','Keep your notes safe')+'<p class="bdk">'+esc(m.lastBackup?'Last backup '+ago(m.lastBackup):'No backup yet')+'</p><p>Your notes live only on this phone. Back them up automatically, or save a copy to Files.</p><div class="row"><button class="btn sm" data-act="data">Back up</button></div>'+kX('data-act="bkLater"','Not now');
   sec.hidden=false;
 }
 
@@ -3315,8 +3380,9 @@ function renderPlanCheck(){
   S.plans=(S.plans||[]).filter(pl=>planEnd(pl)>=addDays(today(),-14)&&pl.ids.some(id=>friendById(id)));
   const due=S.plans.filter(pl=>planEnd(pl)<today()).sort((a,b)=>planEnd(b).localeCompare(planEnd(a)))[0];
   if(!due){sec.hidden=true;return}
-  if(isVisit(due)){$('planCard').innerHTML='<p class="k">How did it go?</p><p>How was your time with '+nameLinks(due.ids)+(due.place?' in '+esc(due.place):'')+'? '+esc(fmtRange(due.date,due.end))+'.</p><div class="row"><button class="btn sm" data-act="planYes" data-pid="'+esc(due.id)+'">Note it</button><button class="btn quiet sm" data-act="planNo" data-pid="'+esc(due.id)+'">Plans changed</button></div>';sec.hidden=false;return}
-  $('planCard').innerHTML='<p class="k">How did it go?</p><p>Did '+esc(due.what?due.what.charAt(0).toLowerCase()+due.what.slice(1)+' with ':'your catch-up with ')+nameLinks(due.ids)+' happen on '+esc(fmtDay(parse(due.date)))+'?</p><div class="row"><button class="btn sm" data-act="planYes" data-pid="'+esc(due.id)+'">It happened</button><button class="btn quiet sm" data-act="planNo" data-pid="'+esc(due.id)+'">It didn\u2019t</button></div>';
+  const ids=due.ids.filter(id=>friendById(id)),who=namesOf(ids),pid=esc(due.id);
+  if(isVisit(due))$('planCard').innerHTML=kArt('heart')+kHead('mint','visit',esc((due.what||'Visit')+' with '+who))+'<p class="bdk">'+esc(fmtRange(due.date,due.end)+(due.place?' · '+due.place:''))+'</p>'+kAsk(ids,'How was your time together?')+'<div class="row"><button class="btn sm" data-act="planYes" data-pid="'+pid+'">Note it</button><button class="btn quiet sm" data-act="planNo" data-pid="'+pid+'">Plans changed</button></div>';
+  else $('planCard').innerHTML=kArt('heart')+kHead('mint','cup',esc((due.what||'Catch-up')+' with '+who))+'<p class="bdk">'+esc(fmtDay(parse(due.date))+(due.time?' at '+fmtTime(due.time):''))+'</p>'+kAsk(ids,'Did it go ahead?')+'<div class="row"><button class="btn sm" data-act="planYes" data-pid="'+pid+'">It happened</button><button class="btn quiet sm" data-act="planNo" data-pid="'+pid+'">It didn\u2019t</button></div>';
   sec.hidden=false;
 }
 
@@ -3435,6 +3501,9 @@ const GI={
   cloud:'<path d="M7.5 18.5h9.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.3 1.7A3.4 3.4 0 0 0 7.5 18.5z"/>',
   news:'<path d="M4 5.5h16v10.5H10l-6 4.5z"/>',
   visit:'<path d="M4 10.5L12 4l8 6.5V20H4z"/><path d="M12 16.6s-3-1.8-3-3.7a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.9-3 3.7-3 3.7z"/>',
+  cup:'<path d="M4 8.5h12.5v5a5 5 0 0 1-5 5h-2.5a5 5 0 0 1-5-5zM16.5 10h1.3a2.6 2.6 0 0 1 0 5.2h-1.3M8.5 3v2.5M12.5 3v2.5"/>',
+  moon:'<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/>',
+  bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
   flag:'<path d="M5.5 21V4M5.5 4.5h12l-2.5 4 2.5 4h-12"/>'
 };
 const gIcon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+GI[k]+'</svg>';
@@ -4123,8 +4192,8 @@ function renderOtd(){
   const sec=$('otdSec'),e=otdPick();if(!e){sec.hidden=true;return}
   const yrs=Number(today().slice(0,4))-Number(e.date.slice(0,4)),who=namesOf(e.ids.filter(id=>friendById(id))),ph=e.photo&&PH.get(e.photo);
   const ago=yrs===1?'A year ago this week':yrs+' years ago this week';
-  const line=e.what?'You and '+who+': '+lc1(e.what.trim().replace(/[.!]$/,''))+'.':'You caught up with '+who+'.';
-  $('otdCard').innerHTML='<p class="k" style="color:var(--soft)">'+esc(ago)+'</p>'+(ph?'<img class="otdph" src="'+esc(ph)+'" alt="">':'')+'<p>'+esc(line)+'</p><div class="row">'+(e.ids.length===1?'<button class="btn sm" data-act="open" data-id="'+esc(e.ids[0])+'">See your story</button>':'')+'<button class="btn sm quiet" data-act="otdNo" data-id="'+esc(e.ids[0])+'">Not for '+esc(first((friendById(e.ids[0])||{}).name))+'</button></div><div class="ctools"><button type="button" class="icb" data-act="otdHide" aria-label="Not now" title="Not now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
+  const ids=e.ids.filter(id=>friendById(id)),line=e.what?cap1(e.what.trim().replace(/[.!]$/,''))+', with '+who+'.':'You caught up with '+who+'.';
+  $('otdCard').innerHTML=kArt('photo')+kHead('lav','heart',esc(ago))+(ph?'<img class="otdph" src="'+esc(ph)+'" alt=""><p>'+esc(line)+'</p>':kAsk(ids,esc(line)))+'<div class="row">'+(ids.length===1?'<button class="btn sm" data-act="open" data-id="'+esc(ids[0])+'">See your story</button>':'')+'<button class="btn sm quiet" data-act="otdNo" data-id="'+esc(e.ids[0])+'">Not for '+esc(first((friendById(e.ids[0])||{}).name))+'</button></div>'+kX('data-act="otdHide"','Not now');
   sec.hidden=false;
 }
 function renderReflect(){if(view==='home')greetLine('home')}
@@ -5194,9 +5263,8 @@ function renderNtLost(){
   if(!st.lost||inClaude){sec.hidden=true;return}
   const denied=pushOk()&&Notification.permission==='denied';
   const rs=st.why==='restore';
-  $('ntLostCard').innerHTML='<p class="k" style="color:var(--soft)">'+(rs?'Notifications':'Notifications stopped')+'</p><p>'+(rs&&!denied?'Notifications aren’t on for this phone yet. Would you like them?':denied?'They’re switched off for Frend in your phone’s settings. You can turn them back on under Settings, Notifications, Frend.':'Your phone switched off Frend’s notifications. Would you like them back?')+'</p>'+
-    (denied?'':'<div class="row"><button class="btn sm pri" data-act="ntBack">'+(rs?'Turn on':'Turn back on')+'</button></div>')+
-    '<div class="ctools"><button type="button" class="icb" data-act="ntLostX" aria-label="Not now" title="Not now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
+  $('ntLostCard').innerHTML=kArt('bell')+kHead('stone','bell',rs?'Notifications':'Notifications stopped')+'<p>'+(rs&&!denied?'They aren’t on for this phone yet. Would you like them?':denied?'They’re off for Frend in your phone’s settings, under Settings, Notifications, Frend.':'Your phone switched them off. Would you like them back?')+'</p>'+
+    (denied?'':'<div class="row"><button class="btn sm" data-act="ntBack">'+(rs?'Turn on':'Turn back on')+'</button></div>')+kX('data-act="ntLostX"','Not now');
   sec.hidden=false;
 }
 /* Opening Frend from a notification takes you straight to the right card. */
@@ -5286,6 +5354,8 @@ document.addEventListener('click',e=>{
   else if(a==='travel'){if(!$('sveil').hidden)closeVeil('sveil');openTravel()}
   else if(a==='tvMsg'&&curTravel){const f=friendById(b.dataset.id);if(f)openComposer('friend',f,'visit',null,null,tripCtx(curTravel))}
   else if(a==='tvAll'&&curTravel){openComposer('circle',{id:'trip',name:'Friends in '+curTravel.place,members:curTravel.friends.map(f=>f.id),ideas:[]},'visit',null,null,tripCtx(curTravel))}
+  else if(a==='mvMore'){mvAll=true;renderMove();const x=$('moveCard').querySelectorAll('.bdi')[3];if(x)x.focus()}
+  else if(a==='mvFarewell'){const ids=mvLocals().map(f=>f.id);if(ids.length)openLog('plan',ids,null,{what:'Farewell before the move'})}
   else if(a==='tvMore'&&curTravel){tvAllKey=curTravel.key;renderTravel();const x=$('tvCard').querySelectorAll('.bdi')[3];if(x)x.focus()}
   else if(a==='tvHide'&&curTravel){S.meta.tvHide=Object.assign({},S.meta.tvHide,{[curTravel.key]:today()});persist();renderTravel()}
   else if(a==='data')openData();
@@ -5551,7 +5621,7 @@ async function cloudPost(path,body){
 var cloudBusy=false,cloudT=null;
 function renderCloudConflict(){
   const sec=$('cloudSec'),cfg=cloudCfg();if(!cfg||!cfg.conflict||inClaude){sec.hidden=true;return}
-  $('cloudCard').innerHTML='<p class="k" style="color:var(--soft)">Backup</p><p>Another device saved a newer backup on '+esc(fmtDay(parse(ymd(new Date(cfg.conflict)))))+'. Which should Frend keep?</p><div class="row"><button class="btn sm pri" data-act="clKeep">Keep this one</button><button class="btn sm" data-act="clUse">Use the newer one</button></div>';
+  $('cloudCard').innerHTML=kArt('cloud')+kHead('stone','cloud','Two backups')+'<p>Another device saved a newer one on '+esc(fmtDay(parse(ymd(new Date(cfg.conflict)))))+'. Which should Frend keep?</p><div class="row"><button class="btn sm" data-act="clKeep">Keep this one</button><button class="btn sm" data-act="clUse">Use the newer one</button></div>';
   sec.hidden=false;
 }
 async function cloudUseNewer(){
@@ -5624,6 +5694,7 @@ render();setTimeout(staggerHome,30);
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
 /* What's new: newest first. The first entry is this version. */
 const WHATSNEW=[
+  {v:'99',items:['Every Home card now shares one simple shape: a soft colour, a short title, faces, and one clear button.','A regular catch-up shows faces. Tap anyone who missed it.','Moving soon? Plan a farewell with everyone at once.']},
   {v:'98',items:['A shorter travel card, like the Birthdays card: the place, when, and a row of faces. Tap someone to message them.']},
   {v:'97',items:['Visits: plan or note several days with someone as one entry, like a week with Gran in Adelaide.','While you’re together, Home shows a quiet line with a way to note a moment.','A visit somewhere else brings friends who live there to mind.']},
   {v:'96',items:['Today’s check-in skips anyone you’ve just caught up with, or are about to.','Log being in touch for an earlier day and the suggestion moves on to someone else straight away.']},

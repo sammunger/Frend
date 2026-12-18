@@ -81,7 +81,9 @@ test.describe('Visits', () => {
   test('afterwards, one tap notes it as one catch-up dated the last day', async ({ page }) => {
     await seed(page, book(people(), { meta: meta(), plans: [visit({ date: '2026-12-03', end: '2026-12-07' })] }));
     await open(page);
-    await expect(page.locator('#planCard')).toContainText('How was your time with Gran in Adelaide? Thu 3 to Mon 7 Dec.');
+    await expect(page.locator('#planCard h3')).toHaveText('Visit with Gran');
+    await expect(page.locator('#planCard')).toContainText('Thu 3 to Mon 7 Dec · Adelaide');
+    await expect(page.locator('#planCard')).toContainText('How was your time together?');
     await page.locator('#planCard [data-act=planYes]').click();
     await expect(page.locator('#lTitle')).toHaveText('Log a visit');
     await expect(page.locator('#lDate')).toHaveValue('2026-12-03');
