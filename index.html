@@ -447,6 +447,12 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
 .vline .vic{flex:none;width:30px;height:30px;border-radius:50%;background:light-dark(#ddd2f7,#3a3150);color:light-dark(#5b3fb5,#c9b8f5);display:grid;place-items:center}
 .vline .vic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .vline .btn{flex:none}
+.vline.stack{padding:10px 10px 12px}
+.vline.stack .vtx{flex-basis:100%;align-items:flex-start}
+.vline.stack .vic{margin-top:1px}
+.vline.stack>.btn{margin-inline-start:40px}
+.vline.stack .vwho{padding-inline-start:40px}
+.vline .vt b{text-wrap:pretty}
 .vline .vwho{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 2px 2px}
 .vline .vwho .muted{font-size:0.8235rem;font-weight:700;margin-right:2px}
 
@@ -1059,6 +1065,7 @@ button.xe:active{opacity:.7}
 .nlink{background:none;border:0;padding:0;margin:0;font:inherit;font-weight:800;color:inherit;text-align:inherit;cursor:pointer;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent)}
 .hname{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:start;cursor:pointer;overflow-wrap:anywhere}
 .hname:active,.nlink:active,.tapname:active{opacity:.6}
+.nlw{white-space:nowrap}
 .tapname{cursor:pointer}
 .think h3.long{font-size:clamp(32px,9.5vw,42px)}
 .ci h3.long{font-size:clamp(26px,8vw,32px)}
@@ -1688,7 +1695,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
 </div>
 <script>
 /* Safety net: if Frend breaks while opening, offer a calm way out that keeps everyone safe. Later slips get a gentle note instead. */
-const APP_VERSION='101';
+const APP_VERSION='102';
 (()=>{
   const KEY='frend-diag',diag=[];window.__frendDiag=diag;let lastToast=0;
   try{(JSON.parse(localStorage.getItem(KEY)||'[]')||[]).slice(-6).forEach(x=>diag.push(x))}catch(e){}
@@ -3401,7 +3408,9 @@ $('calAdd').onclick=async()=>{
 };
 
 /* ---------- names you can tap, and lists you can edit where they are ---------- */
-const nameLinks=ids=>{const fs=ids.map(friendById).filter(Boolean).map(f=>'<button type="button" class="nlink" data-act="open" data-id="'+esc(f.id)+'">'+esc(first(f.name))+'</button>');return fs.length>2?fs.slice(0,-1).join(', ')+' and '+fs[fs.length-1]:fs.join(' and ')};
+const nameLinks=ids=>{const fs=ids.map(friendById).filter(Boolean).map(f=>'<button type="button" class="nlink" data-act="open" data-id="'+esc(f.id)+'">'+esc(first(f.name))+'</button>');
+  /* Each comma is tied to the name before it, so a wrapped line never starts with punctuation. */
+  return fs.length>2?fs.slice(0,-1).map((x,i,a)=>i<a.length-1?'<span class="nlw">'+x+',</span>':x).join(' ')+' and '+fs[fs.length-1]:fs.join(' and ')};
 const agoS=d=>ago(d).replace(/^about\s/,'');
 function inlineEdit(span,o){
   const li=span.closest('li'),box=document.createElement('div');box.className='edrow';
@@ -4700,7 +4709,8 @@ function renderVisitLine(){
   const el=$('visitLine');if(!el)return;const v=activeVisits()[0];
   if(!v){el.hidden=true;el.innerHTML='';return}
   const ids=v.ids.filter(id=>friendById(id)),n=daysBetween(v.date,v.end)+1,k=daysBetween(v.date,today())+1;
-  el.innerHTML='<p class="vtx"><span class="vic">'+gIcon('visit')+'</span><span class="vt"><b>With '+nameLinks(ids)+(v.place?' in '+esc(v.place):'')+'</b><small>'+(k>=n?'Last day':'Day '+k+' of '+n)+'</small></span></p><button type="button" class="btn sm" data-act="visitNote" data-pid="'+esc(v.id)+'"'+(ids.length>1?' aria-expanded="false"':'')+'>Note a moment</button>'+(ids.length>1?'<div class="vwho" hidden><span class="muted">About</span>'+ids.map(id=>'<button type="button" class="chip" data-act="visitNoteFor" data-id="'+esc(id)+'">'+esc(first(friendById(id).name))+'</button>').join('')+'</div>':'');
+  const lead='With '+namesOf(ids)+(v.place?' in '+v.place:'');el.classList.toggle('stack',ids.length>2||lead.length>16);
+  el.innerHTML='<p class="vtx"><span class="vic">'+gIcon('visit')+'</span><span class="vt"><b>With '+nameLinks(ids)+(v.place?' <span class="nlw">in '+esc(v.place)+'</span>':'')+'</b><small>'+(k>=n?'Last day':'Day '+k+' of '+n)+'</small></span></p><button type="button" class="btn sm" data-act="visitNote" data-pid="'+esc(v.id)+'"'+(ids.length>1?' aria-expanded="false"':'')+'>Note a moment</button>'+(ids.length>1?'<div class="vwho" hidden><span class="muted">About</span>'+ids.map(id=>'<button type="button" class="chip" data-act="visitNoteFor" data-id="'+esc(id)+'">'+esc(first(friendById(id).name))+'</button>').join('')+'</div>':'');
   el.hidden=false;
 }
 function noteMoment(id){if(!friendById(id))return;openSheet(id);pAddOpen(true)}
@@ -5858,6 +5868,7 @@ render();setTimeout(staggerHome,30);
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
 /* What's new: newest first. The first entry is this version. */
 const WHATSNEW=[
+  {v:'102',items:['Tidier visit line: names keep their commas, and longer lines get the full width with the button underneath.']},
   {v:'101',items:['A gentle reminder the evening before a planned catch-up or visit, if notifications are on.','Adding a plan to your calendar is now your choice each time, unticked to start.']},
   {v:'100',items:['Cards now have their own shapes: friends lead with faces, quick questions answer in one tap, memories read like keepsakes.','Backups and notifications sit quietly below the week ahead.','Home shows three cards at most, the most timely first.']},
   {v:'99',items:['Every Home card now shares one simple shape: a soft colour, a short title, faces, and one clear button.','A regular catch-up shows faces. Tap anyone who missed it.','Moving soon? Plan a farewell with everyone at once.']},

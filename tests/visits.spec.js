@@ -68,6 +68,19 @@ test.describe('Visits', () => {
     await expect(page.locator('#pText')).toBeFocused();
   });
 
+  test('a long visit line keeps commas with names and puts the button underneath', async ({ page }) => {
+    const ps = people().concat([{ id: 'f-amy', name: 'Amy Fox', tier: 'close' }]);
+    await seed(page, book(ps, { meta: meta(), plans: [visit({ ids: ['f-gran', 'f-ben', 'f-mia', 'f-amy'] })] }));
+    await open(page);
+    const line = page.locator('#visitLine');
+    await expect(line).toHaveClass(/stack/);
+    await expect(line.locator('.vt b')).toHaveText('With Gran, Ben, Mia and Amy in Adelaide');
+    // Every comma sits inside the same unbreakable span as the name before it.
+    expect(await line.locator('.nlw').evaluateAll(els => els.map(e => e.textContent))).toEqual(['Gran,', 'Ben,', 'in Adelaide']);
+    const [t, b] = await Promise.all([line.locator('.vtx').boundingBox(), line.locator('[data-act=visitNote]').boundingBox()]);
+    expect(b.y).toBeGreaterThanOrEqual(t.y + t.height - 1);
+  });
+
   test('friends who live in the visit’s place come up, the person you’re visiting doesn’t', async ({ page }) => {
     const ps = people();
     ps[0].place = 'Adelaide'; ps[0].geo = AD;
