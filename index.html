@@ -447,13 +447,13 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
 .vline .vic{flex:none;width:30px;height:30px;border-radius:50%;background:light-dark(#ddd2f7,#3a3150);color:light-dark(#5b3fb5,#c9b8f5);display:grid;place-items:center}
 .vline .vic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .vline .btn{flex:none}
-.vline.stack{padding:10px 10px 12px}
-.vline.stack .vtx{flex-basis:100%;align-items:flex-start}
-.vline.stack .vic{margin-top:1px}
-.vline.stack>.btn{margin-inline-start:40px}
-.vline.stack .vwho{padding-inline-start:40px}
+.vline .vtx{flex:1 1 0!important;min-width:0}
+.vline .vnote{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);color:light-dark(#5b3fb5,#c9b8f5);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 3px rgba(25,23,20,.1)}
+.vline .vnote svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vline .vnote:active{transform:scale(.94)}
+.vline .vnote[aria-expanded=true]{background:light-dark(#5b3fb5,#c9b8f5);color:var(--bg)}
 .vline .vt b{text-wrap:pretty}
-.vline .vwho{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 2px 2px}
+.vline .vwho{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 2px 2px 40px}
 .vline .vwho .muted{font-size:0.8235rem;font-weight:700;margin-right:2px}
 
 .foot-links{display:flex;justify-content:center;gap:18px;margin-top:32px}
@@ -1695,7 +1695,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
 </div>
 <script>
 /* Safety net: if Frend breaks while opening, offer a calm way out that keeps everyone safe. Later slips get a gentle note instead. */
-const APP_VERSION='102';
+const APP_VERSION='103';
 (()=>{
   const KEY='frend-diag',diag=[];window.__frendDiag=diag;let lastToast=0;
   try{(JSON.parse(localStorage.getItem(KEY)||'[]')||[]).slice(-6).forEach(x=>diag.push(x))}catch(e){}
@@ -3660,6 +3660,7 @@ const GI={
   news:'<path d="M4 5.5h16v10.5H10l-6 4.5z"/>',
   visit:'<path d="M4 10.5L12 4l8 6.5V20H4z"/><path d="M12 16.6s-3-1.8-3-3.7a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.9-3 3.7-3 3.7z"/>',
   check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  pencil:'<path d="M4.5 19.5l1-4 10-10a2.1 2.1 0 0 1 3 3l-10 10zM13.5 7.5l3 3"/>',
   cup:'<path d="M4 8.5h12.5v5a5 5 0 0 1-5 5h-2.5a5 5 0 0 1-5-5zM16.5 10h1.3a2.6 2.6 0 0 1 0 5.2h-1.3M8.5 3v2.5M12.5 3v2.5"/>',
   moon:'<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/>',
   bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
@@ -4709,9 +4710,14 @@ function renderVisitLine(){
   const el=$('visitLine');if(!el)return;const v=activeVisits()[0];
   if(!v){el.hidden=true;el.innerHTML='';return}
   const ids=v.ids.filter(id=>friendById(id)),n=daysBetween(v.date,v.end)+1,k=daysBetween(v.date,today())+1;
-  const lead='With '+namesOf(ids)+(v.place?' in '+v.place:'');el.classList.toggle('stack',ids.length>2||lead.length>16);
-  el.innerHTML='<p class="vtx"><span class="vic">'+gIcon('visit')+'</span><span class="vt"><b>With '+nameLinks(ids)+(v.place?' <span class="nlw">in '+esc(v.place)+'</span>':'')+'</b><small>'+(k>=n?'Last day':'Day '+k+' of '+n)+'</small></span></p><button type="button" class="btn sm" data-act="visitNote" data-pid="'+esc(v.id)+'"'+(ids.length>1?' aria-expanded="false"':'')+'>Note a moment</button>'+(ids.length>1?'<div class="vwho" hidden><span class="muted">About</span>'+ids.map(id=>'<button type="button" class="chip" data-act="visitNoteFor" data-id="'+esc(id)+'">'+esc(first(friendById(id).name))+'</button>').join('')+'</div>':'');
+  el.innerHTML='<p class="vtx"><span class="vic">'+gIcon('visit')+'</span><span class="vt"><b>With '+nameLinksShort(ids)+(v.place?' <span class="nlw">in '+esc(v.place)+'</span>':'')+'</b><small>'+(k>=n?'Last day':'Day '+k+' of '+n)+'</small></span></p><button type="button" class="vnote" data-act="visitNote" data-pid="'+esc(v.id)+'"'+(ids.length>1?' aria-expanded="false"':'')+' aria-label="Note a moment" title="Note a moment">'+gIcon('pencil')+'</button>'+(ids.length>1?'<div class="vwho" hidden><span class="muted">About</span>'+ids.map(id=>'<button type="button" class="chip" data-act="visitNoteFor" data-id="'+esc(id)+'">'+esc(first(friendById(id).name))+'</button>').join('')+'</div>':'');
   el.hidden=false;
+}
+/* Up to three names in full; beyond that, the first two and how many others. */
+function nameLinksShort(ids){
+  const fs=ids.filter(id=>friendById(id));if(fs.length<=3)return nameLinks(fs);
+  const a=fs.slice(0,2).map(id=>'<button type="button" class="nlink" data-act="open" data-id="'+esc(id)+'">'+esc(first(friendById(id).name))+'</button>');
+  return '<span class="nlw">'+a[0]+',</span> '+a[1]+' and <span class="nlw">'+(fs.length-2)+NB+'others</span>';
 }
 function noteMoment(id){if(!friendById(id))return;openSheet(id);pAddOpen(true)}
 function pin(el,dir){if(!el||RM.matches)return;el.classList.remove('pin','pin-l','pin-r');void el.offsetWidth;el.classList.add(dir>0?'pin-r':dir<0?'pin-l':'pin')}
@@ -5868,6 +5874,7 @@ render();setTimeout(staggerHome,30);
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
 /* What's new: newest first. The first entry is this version. */
 const WHATSNEW=[
+  {v:'103',items:['A shorter visit line: the first few names, then how many others, with a small pencil to note a moment.']},
   {v:'102',items:['Tidier visit line: names keep their commas, and longer lines get the full width with the button underneath.']},
   {v:'101',items:['A gentle reminder the evening before a planned catch-up or visit, if notifications are on.','Adding a plan to your calendar is now your choice each time, unticked to start.']},
   {v:'100',items:['Cards now have their own shapes: friends lead with faces, quick questions answer in one tap, memories read like keepsakes.','Backups and notifications sit quietly below the week ahead.','Home shows three cards at most, the most timely first.']},
