@@ -112,4 +112,28 @@ test.describe('Home cards', () => {
     expect(shown).toContain('moveSec');
     await expect(page.locator('#alsoDots i')).toHaveCount(shown.length);
   });
+
+  test('cards on Home keep one rhythm: 16 between cards, 28 before a section, 8 between strips', async ({ page }) => {
+    await seed(page, book(people(), { meta: meta({ firstUse: '2026-10-01', skips: ['2026-12-01', '2026-12-03', '2026-12-05', '2026-12-07'] }),
+      plans: [{ id: 'p-1', ids: ['f-tom'], date: '2026-12-07', time: '', what: '' }] }));
+    await open(page);
+    const gaps = await page.evaluate(() => {
+      const box = el => el.getBoundingClientRect();
+      const card = id => { const s = document.getElementById(id); return s && !s.hidden ? s.firstElementChild : null; };
+      const shelf = [...document.querySelectorAll('#also>section')].find(s => !s.hidden && !s.hasAttribute('data-wait')).firstElementChild;
+      const stack = [card('thinkSec'), card('regSec'), card('ciSec'), shelf].filter(x => x && x.getBoundingClientRect().height);
+      const strips = [...document.querySelectorAll('#strips>section')].filter(s => !s.hidden).map(s => s.firstElementChild);
+      const dots = document.getElementById('alsoDots'), after = dots.children.length ? dots : shelf;
+      return {
+        stack: stack.slice(1).map((c, i) => Math.round(box(c).top - box(stack[i]).bottom)),
+        toWeek: Math.round(box(document.getElementById('bdaySec')).top - box(after).bottom),
+        strips: strips.slice(1).map((s, i) => Math.round(box(s).top - box(strips[i]).bottom)),
+      };
+    });
+    expect(gaps.stack.length).toBeGreaterThan(0);
+    for (const g of gaps.stack) expect(g).toBe(16);
+    expect(gaps.toWeek).toBe(28);
+    expect(gaps.strips.length).toBeGreaterThan(0);
+    for (const g of gaps.strips) expect(g).toBe(8);
+  });
 });

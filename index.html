@@ -193,7 +193,8 @@ html.pg-on .ridge *{animation-play-state:paused!important}
 #tbTitle{text-align:center;font:600 1.1176rem/1.15 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 1;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tbgear{width:36px;height:36px;border-radius:50%;border:0;background:var(--card);color:var(--soft);display:grid;place-items:center;justify-self:end;padding:0}
 .tbgear svg{width:19px;height:19px}
-.hello{margin:18px 0 0}
+.hello{margin:18px 0 0;padding-bottom:4px}
+.hello:has(>.vline:not([hidden])){padding-bottom:0}
 .hello h2{font-size:clamp(28px,8vw,36px)}
 .hello p{margin:4px 0 0;color:var(--soft)}
 </style>
@@ -344,7 +345,7 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
       <div id="reflectChips"></div>
     </div>
     <div id="visitLine" class="vline" hidden></div></div>
-  <section id="thinkSec" aria-live="polite" style="margin-top:22px">
+  <section id="thinkSec" aria-live="polite">
     <div id="think" class="think"></div>
   </section>
 
@@ -363,8 +364,10 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
 <style>
 .reg{background:var(--card);border-radius:var(--r-hero);padding:20px;position:relative}
 #regs>*+*{margin-top:16px}
-#regSec,#ciSec{margin-top:16px}
-.also{margin-top:4px}
+/* Spacing on Home: 20px under the greeting, 16px between cards, 28px before a new section, 8px within the strips. */
+#thinkSec,#regSec,#ciSec{margin-top:16px}
+.also:not(.shelf)>section{margin-top:16px}
+.also{margin-top:0}
 .reg.mini{border-radius:var(--r-card);padding:14px 16px}
 .reg.mini>.k{font-size:0.7647rem;color:var(--soft);margin:0 0 2px;padding-inline-end:44px}
 .reg.mini>p{margin:0 0 8px}
@@ -440,7 +443,7 @@ html.evening .think{filter:saturate(.92) brightness(.96)}
 .greetq[aria-expanded=true] .gqchev{transform:rotate(180deg)}
 .greetq:active #greetQt{opacity:.7}
 .greetpick{margin:12px 0 2px}
-.vline{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:14px 0 0;padding:8px 8px 8px 10px;border-radius:var(--r-tile);background:light-dark(#efeafb,#221e2e)}
+.vline{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:16px 0 0;padding:8px 8px 8px 10px;border-radius:var(--r-tile);background:light-dark(#efeafb,#221e2e)}
 .hello .vline .vtx{flex:1 1 170px;margin:0;display:flex;align-items:center;gap:10px;color:var(--ink);font-size:0.9412rem;line-height:1.3}
 .vline .vt{display:flex;flex-direction:column;gap:1px;min-width:0}
 .vline .vt small{color:var(--soft);font-weight:600;font-size:0.8235rem}
@@ -940,7 +943,8 @@ button.xe:active{opacity:.7}
 .pola{position:relative;margin:0 0 12px;padding:6px 6px 20px;background:#fffdf8;border-radius:3px;box-shadow:0 3px 12px rgba(25,23,20,.14);transform:rotate(-2deg);width:80%}
 .pola img{display:block;width:100%;max-height:150px;object-fit:cover;border-radius:2px}
 /* housekeeping: slim strips below the week ahead */
-.strips{display:grid;gap:8px;margin-top:16px}
+.strips{display:grid;gap:8px;margin-top:28px}
+.strips>section{margin:0}
 .strips:not(:has(>section:not([hidden]))){display:none}
 .strip{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border-radius:var(--r-tile);background:var(--card)}
 .strip .gic{width:30px;height:30px}
@@ -1695,7 +1699,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
 </div>
 <script>
 /* Safety net: if Frend breaks while opening, offer a calm way out that keeps everyone safe. Later slips get a gentle note instead. */
-const APP_VERSION='103';
+const APP_VERSION='104';
 (()=>{
   const KEY='frend-diag',diag=[];window.__frendDiag=diag;let lastToast=0;
   try{(JSON.parse(localStorage.getItem(KEY)||'[]')||[]).slice(-6).forEach(x=>diag.push(x))}catch(e){}
@@ -5874,6 +5878,7 @@ render();setTimeout(staggerHome,30);
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
 /* What's new: newest first. The first entry is this version. */
 const WHATSNEW=[
+  {v:'104',items:['Even spacing on Home: the same gap between every card, a little more before each new section.']},
   {v:'103',items:['A shorter visit line: the first few names, then how many others, with a small pencil to note a moment.']},
   {v:'102',items:['Tidier visit line: names keep their commas, and longer lines get the full width with the button underneath.']},
   {v:'101',items:['A gentle reminder the evening before a planned catch-up or visit, if notifications are on.','Adding a plan to your calendar is now your choice each time, unticked to start.']},
