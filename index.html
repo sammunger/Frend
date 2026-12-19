@@ -1453,7 +1453,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
     <div class="f" id="lWhatBox"><span id="lWhatLbl">What did you do? <em class="muted" style="font-style:normal;font-weight:600">(optional)</em></span><input id="lWhat" class="in-t" maxlength="120" aria-label="What you did">
       <div id="lWhatIdeas" class="chips" style="margin:8px 0 0"></div><small id="lWhatHint">It shows on your timeline.</small></div>
     <div class="f" id="lPhotoBox" hidden><span>A photo to remember it by <em class="muted" style="font-style:normal;font-weight:600">(optional)</em></span><div class="phslot" id="lPhotoSlot"></div></div>
-    <label class="check" id="lCalBox" hidden><input type="checkbox" id="lCal" checked> Add to my calendar, with a reminder</label>
+    <label class="check" id="lCalBox" hidden><input type="checkbox" id="lCal"> Add to my calendar, with a reminder</label>
     <div id="lNew">
     <div class="f" style="margin:4px 0 6px"><span>Anything new? <em class="muted" style="font-style:normal;font-weight:600">(optional)</em></span></div>
     <div class="lsec">
@@ -1688,7 +1688,7 @@ input.in-t:not([type=date]):not([type=time]),input.search,textarea.in-t{padding-
 </div>
 <script>
 /* Safety net: if Frend breaks while opening, offer a calm way out that keeps everyone safe. Later slips get a gentle note instead. */
-const APP_VERSION='100';
+const APP_VERSION='101';
 (()=>{
   const KEY='frend-diag',diag=[];window.__frendDiag=diag;let lastToast=0;
   try{(JSON.parse(localStorage.getItem(KEY)||'[]')||[]).slice(-6).forEach(x=>diag.push(x))}catch(e){}
@@ -5311,10 +5311,21 @@ function nudgeDay(off,prev,assumed,recent){
     /* "Not today" means no check-in nudges today, morning or evening. */
     const ci=isCheckinDay()&&S.meta.ciDone!==d&&S.meta.snooze!==d?ciCurrent():null;
     if(!out.m&&ci)out.m=ciNudge(ci,d,recent);
+    /* The evening before a plan, a gentle reminder so it doesn't sneak up on you. It takes the evening spot,
+       and stays on in a busy season, because it's about something you've already chosen to do. */
+    const tmr=addDays(d,1),pt=(S.plans||[]).filter(x=>x.date===tmr&&x.ids.some(id=>friendById(id))).sort((a,b)=>(a.time||'').localeCompare(b.time||''))[0];
+    let pe=null;
+    if(pt){
+      const ids=pt.ids.filter(id=>friendById(id)),nm=namesOf(ids),one=ids.length===1,u=one?'#go=friend&id='+ids[0]:'#go=plan&id='+pt.id;
+      const tap=one?'Tap for anything you’ve noted about '+first(friendById(ids[0]).name)+'.':'Tap to see the plan.',at=pt.time?' at '+fmtTime(pt.time):'';
+      pe=isVisit(pt)?{t:'Your visit with '+nm+' starts tomorrow',b:(pt.place?'Off to '+pt.place.trim()+'. ':'')+tap,n:{t:'Your visit with '+nm+' starts tomorrow',b:tap},u,p:{t:'A visit starts tomorrow',b:'Tap to see the plan.',u:'#go=plan&id='+pt.id}}
+        :{t:(pt.what?pt.what.trim():'Catch-up')+' with '+nm+' tomorrow'+at,b:'Looking forward to it? '+tap,n:{t:'Seeing '+nm+' tomorrow'+at,b:'Looking forward to it? '+tap},u,p:{t:'A catch-up tomorrow',b:'Tap to see the plan.',u:'#go=plan&id='+pt.id}};
+    }
     /* Evening, only if something is still open. */
-    if(ci)out.e={t:'Did you say hi to '+shortName(ci)+'?',b:'If you already did, tap to note it. If not, no worries.',u:'#go=ci',p:{t:'Did you check in today?',b:'If you already did, tap to note it. If not, no worries.',u:'#go=ci'}};
+    if(pe)out.e=pe;
+    else if(ci)out.e={t:'Did you say hi to '+shortName(ci)+'?',b:'If you already did, tap to note it. If not, no worries.',u:'#go=ci',p:{t:'Did you check in today?',b:'If you already did, tap to note it. If not, no worries.',u:'#go=ci'}};
     else if(dow===0&&S.meta.reflected!==d&&live.length)out.e={t:'A moment to reflect',b:reflectionToday()[0],u:'#go=reflect'};
-    if(busyOn())out.e=null;
+    if(busyOn()&&!pe)out.e=null;
     out.said=[ci&&ci.id,...bd.map(f=>f.id)].filter(Boolean);
     return out;
   },assumed);
@@ -5421,6 +5432,7 @@ function nudgeGo(u){
   const q=new URLSearchParams((u||'').replace(/^#/,''));const go=q.get('go');if(!go)return;
   if(go==='friend'&&friendById(q.get('id'))){openSheet(q.get('id'));return}
   if(go==='trips'){openTravel();return}
+  if(go==='plan'&&(S.plans||[]).some(x=>x.id===q.get('id'))){if(!$('veil').hidden)closeVeil('veil');if(view!=='home')showNow('home');openPlan(q.get('id'));return}
   if(go==='reflect'){if(!$('veil').hidden)closeVeil('veil');if(view!=='home')showNow('home');else render();setTimeout(()=>{if($('greetQ').hidden)return;$('greetQ').scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});greetPickOpen(true)},150);return}
   const sec={ci:'ciSec',regs:'regSec',plancheck:'planSec',focus:'thinkSec'}[go]||'ciSec';
   if(!$('veil').hidden)closeVeil('veil');
@@ -5547,7 +5559,7 @@ function openLog(type,ids,date,x){
   x=x||{};
   logCtx={type,ids:ids.slice(),date:date||(type==='plan'?nextFree():today()),items:[],kind:'note',forId:ids[0]||null,planId:x.planId||null,edit:!!x.edit,reg:x.reg||null,circle:x.circle||null,multi:!!x.end,end:x.end||''};
   ppSet('lPlace',x.place||'',x.geo||null);
-  pickerClear('lWho');$('lText').value='';$('lDayDate').value='';$('lYearly').checked=false;$('lHard').checked=false;delete $('lHard').dataset.touched;$('lWhat').value=x.what||'';$('lTime').value=x.time||'';$('lCal').checked=!x.edit;
+  pickerClear('lWho');$('lText').value='';$('lDayDate').value='';$('lYearly').checked=false;$('lHard').checked=false;delete $('lHard').dataset.touched;$('lWhat').value=x.what||'';$('lTime').value=x.time||'';$('lCal').checked=false;
   renderLog();openVeil('lveil');
 }
 function logOrder(){
@@ -5846,6 +5858,7 @@ render();setTimeout(staggerHome,30);
 /* ---------- updates: check for a newer version whenever Frend is opened ---------- */
 /* What's new: newest first. The first entry is this version. */
 const WHATSNEW=[
+  {v:'101',items:['A gentle reminder the evening before a planned catch-up or visit, if notifications are on.','Adding a plan to your calendar is now your choice each time, unticked to start.']},
   {v:'100',items:['Cards now have their own shapes: friends lead with faces, quick questions answer in one tap, memories read like keepsakes.','Backups and notifications sit quietly below the week ahead.','Home shows three cards at most, the most timely first.']},
   {v:'99',items:['Every Home card now shares one simple shape: a soft colour, a short title, faces, and one clear button.','A regular catch-up shows faces. Tap anyone who missed it.','Moving soon? Plan a farewell with everyone at once.']},
   {v:'98',items:['A shorter travel card, like the Birthdays card: the place, when, and a row of faces. Tap someone to message them.']},
